@@ -2,38 +2,39 @@
  * vapor-tag 样式
  * 说明：蒸汽模式仅支持 class 选择器，朴素/实心两种风格通过复合 class 组合，
  * 保证各端（App 单 class 按书写顺序定优先级）表现一致。
- * 配色统一来自 ../../theme.scss，朴素底/边框由 mix() 派生。
+ * 配色统一来自 ../../theme.scss，朴素风格对齐 uView Pro 的 light 模式：
+ * 浅色底 + 禁用色描边 + 文字色文字。
  */
 @import '../../theme.scss';
 
 /* 类型配色：(朴素底色, 朴素边框色, 朴素文字色, 实心底色, 实心文字色)
-   朴素底/边框由 mix() 从基准色派生；朴素文字压在浅底上，需用加深档（对浅底 ≥ 5.3）；
-   实心底用基准色配白字（对白 ≥ 4.76）。 */
+   朴素风格对应 uView 的 --u-type-*-light / --u-type-*-disabled / 文字色：
+   浅底 + 禁用色描边 + 文字色文字（对浅底 ≥ 4.5:1）；
+   实心风格用品牌色配白字。 */
 $vapor-tag-colors: (
-	primary: (mix($vapor-color-primary, #ffffff, 12%), mix($vapor-color-primary, #ffffff, 40%), $vapor-color-primary-strong, $vapor-color-primary, #ffffff),
-	success: (mix($vapor-color-success, #ffffff, 12%), mix($vapor-color-success, #ffffff, 40%), $vapor-color-success-strong, $vapor-color-success, #ffffff),
-	warning: (mix($vapor-color-warning, #ffffff, 12%), mix($vapor-color-warning, #ffffff, 40%), $vapor-color-warning-strong, $vapor-color-warning, #ffffff),
-	danger: (mix($vapor-color-danger, #ffffff, 12%), mix($vapor-color-danger, #ffffff, 40%), $vapor-color-danger-strong, $vapor-color-danger, #ffffff),
-	info: (mix($vapor-color-info, #ffffff, 12%), mix($vapor-color-info, #ffffff, 40%), $vapor-color-info-strong, $vapor-color-info, #ffffff)
+	primary: ($vapor-color-primary-light, $vapor-color-primary-disabled, $vapor-color-primary-text, $vapor-color-primary, #ffffff),
+	success: ($vapor-color-success-light, $vapor-color-success-disabled, $vapor-color-success-text, $vapor-color-success, #ffffff),
+	warning: ($vapor-color-warning-light, $vapor-color-warning-disabled, $vapor-color-warning-text, $vapor-color-warning, #ffffff),
+	danger: ($vapor-color-danger-light, $vapor-color-danger-disabled, $vapor-color-danger-text, $vapor-color-danger, #ffffff),
+	info: ($vapor-color-info-light, $vapor-color-info-disabled, $vapor-color-info-text, $vapor-color-info, #ffffff)
 );
 
-/* 类型配色（深色模式）：深色底上叠加功能色的暗色变体。
-   朴素风格：底色 mix(暗色功能色, 深底) + 暗色功能色文字（对浅底 ≥ 5.1）。
-   实心风格：底色改用浅色基准色而非暗色亮色——暗色亮色配白字只有 1.7~2.8，几乎不可见。 */
+/* 类型配色（深色模式）：朴素风格用亮色叠深底，实心风格用亮色底 + 深底文字
+   （暗色亮色配白字只有 1.7~2.8，几乎不可见）。 */
 $vapor-tag-colors-dark: (
-	primary: (mix($vapor-color-primary-dark, $vapor-bg-dark, 18%), mix($vapor-color-primary-dark, $vapor-bg-dark, 45%), $vapor-color-primary-dark, $vapor-color-primary, #ffffff),
-	success: (mix($vapor-color-success-dark, $vapor-bg-dark, 18%), mix($vapor-color-success-dark, $vapor-bg-dark, 45%), $vapor-color-success-dark, $vapor-color-success, #ffffff),
-	warning: (mix($vapor-color-warning-dark, $vapor-bg-dark, 18%), mix($vapor-color-warning-dark, $vapor-bg-dark, 45%), $vapor-color-warning-dark, $vapor-color-warning, #ffffff),
-	danger: (mix($vapor-color-danger-dark, $vapor-bg-dark, 18%), mix($vapor-color-danger-dark, $vapor-bg-dark, 45%), $vapor-color-danger-dark, $vapor-color-danger, #ffffff),
-	info: (mix($vapor-color-info-dark, $vapor-bg-dark, 18%), mix($vapor-color-info-dark, $vapor-bg-dark, 45%), $vapor-color-info-dark, $vapor-color-info, #ffffff)
+	primary: (mix($vapor-color-primary-dark, $vapor-bg-dark, 18%), mix($vapor-color-primary-dark, $vapor-bg-dark, 45%), $vapor-color-primary-dark, $vapor-color-primary-dark, $vapor-bg-dark),
+	success: (mix($vapor-color-success-dark, $vapor-bg-dark, 18%), mix($vapor-color-success-dark, $vapor-bg-dark, 45%), $vapor-color-success-dark, $vapor-color-success-dark, $vapor-bg-dark),
+	warning: (mix($vapor-color-warning-dark, $vapor-bg-dark, 18%), mix($vapor-color-warning-dark, $vapor-bg-dark, 45%), $vapor-color-warning-dark, $vapor-color-warning-dark, $vapor-bg-dark),
+	danger: (mix($vapor-color-danger-dark, $vapor-bg-dark, 18%), mix($vapor-color-danger-dark, $vapor-bg-dark, 45%), $vapor-color-danger-dark, $vapor-color-danger-dark, $vapor-bg-dark),
+	info: (mix($vapor-color-info-dark, $vapor-bg-dark, 18%), mix($vapor-color-info-dark, $vapor-bg-dark, 45%), $vapor-color-info-dark, $vapor-color-info-dark, $vapor-bg-dark)
 );
 
 /* 尺寸：(内边距X, 内边距Y, 字号, 行高, 圆角)，取值来自 theme.scss 公用尺寸 token */
 $vapor-tag-sizes: (
-	mini: (map-get($vapor-size-padding-x-tag, mini), map-get($vapor-size-padding-y-tag, mini), map-get($vapor-size-font, mini), map-get($vapor-size-line-height, mini), map-get($vapor-size-radius, mini)),
-	small: (map-get($vapor-size-padding-x-tag, small), map-get($vapor-size-padding-y-tag, small), map-get($vapor-size-font, small), map-get($vapor-size-line-height, small), map-get($vapor-size-radius, small)),
-	medium: (map-get($vapor-size-padding-x-tag, medium), map-get($vapor-size-padding-y-tag, medium), map-get($vapor-size-font, medium), map-get($vapor-size-line-height, medium), map-get($vapor-size-radius, medium)),
-	large: (map-get($vapor-size-padding-x-tag, large), map-get($vapor-size-padding-y-tag, large), map-get($vapor-size-font, large), map-get($vapor-size-line-height, large), map-get($vapor-size-radius, large))
+	mini: (map-get($vapor-size-padding-x-tag, mini), map-get($vapor-size-padding-y-tag, mini), map-get($vapor-size-font-tag, mini), map-get($vapor-size-line-height-tag, mini), map-get($vapor-size-radius-tag, mini)),
+	small: (map-get($vapor-size-padding-x-tag, small), map-get($vapor-size-padding-y-tag, small), map-get($vapor-size-font-tag, small), map-get($vapor-size-line-height-tag, small), map-get($vapor-size-radius-tag, small)),
+	medium: (map-get($vapor-size-padding-x-tag, medium), map-get($vapor-size-padding-y-tag, medium), map-get($vapor-size-font-tag, medium), map-get($vapor-size-line-height-tag, medium), map-get($vapor-size-radius-tag, medium)),
+	large: (map-get($vapor-size-padding-x-tag, large), map-get($vapor-size-padding-y-tag, large), map-get($vapor-size-font-tag, large), map-get($vapor-size-line-height-tag, large), map-get($vapor-size-radius-tag, large))
 );
 
 /* 基础样式取 medium 档 token，与 .vapor-tag--medium 的取值同源，改一处即全局联动 */
@@ -44,9 +45,9 @@ $vapor-tag-sizes: (
 	padding-bottom: map-get($vapor-size-padding-y-tag, medium);
 	border-width: 1px;
 	border-style: solid;
-	border-radius: map-get($vapor-size-radius, medium);
-	font-size: map-get($vapor-size-font, medium);
-	line-height: map-get($vapor-size-line-height, medium);
+	border-radius: map-get($vapor-size-radius-tag, medium);
+	font-size: map-get($vapor-size-font-tag, medium);
+	line-height: map-get($vapor-size-line-height-tag, medium);
 	text-align: center;
 	white-space: nowrap;
 }
@@ -70,8 +71,6 @@ $vapor-tag-sizes: (
 		padding-top: $padding-y;
 		padding-bottom: $padding-y;
 		border-radius: $radius;
-		font-size: $font-size;
-		line-height: $line-height;
 	}
 
 	.vapor-tag__inner--#{$size} {

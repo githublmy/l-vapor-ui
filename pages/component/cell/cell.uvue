@@ -88,7 +88,7 @@
 		margin-bottom: 12px;
 		font-size: 15px;
 		font-weight: 600;
-		color: #1f2329;
+		color: #303133;
 	}
 
 	/* 块级组件（卡片 / 单元格）的外层容器：只负责间距，
@@ -105,27 +105,27 @@
 	.demo-custom-title-text {
 		font-size: 16px;
 		font-weight: 600;
-		color: #1677ff;
+		color: #2979ff;
 	}
 
 	.demo-custom-value {
 		font-size: 14px;
-		color: #00b42a;
+		color: #107a45;
 	}
 
 	.demo-custom-cell {
-		background-color: #f7f8fa;
+		background-color: #f3f4f6;
 	}
 
 	.demo-custom-title-color {
-		color: #1677ff;
+		color: #2979ff;
 	}
 
 	.demo-custom-value-color {
-		color: #00b42a;
+		color: #107a45;
 	}
 
 	.demo-custom-label-color {
-		color: #ff7d00;
+		color: #c2410c;
 	}
 </style>

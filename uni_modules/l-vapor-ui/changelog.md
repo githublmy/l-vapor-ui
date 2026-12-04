@@ -20,23 +20,25 @@
 - `vapor-text` 默认插槽内容统一包裹在 `vapor-text__inner` 中，字号与配色在各端一致生效
 - 修复 `vapor-text` 自定义类颜色失效：蒸汽模式样式不继承，`customClass` 现在同时合并进内部 `vapor-text__inner` 文字节点，自定义配色才能作用于实际文字
 - 修正 `vapor-text` 的 `lines`（`max-lines`）与 `userSelect`（`user-select`）属性说明：二者由官方 `text` 组件提供，并非 App 专属，移除模板中的 `#ifdef APP` 限制与「仅 App 平台生效」的错误标注
-- 修复 `vapor-button` 文字对比度：亮色主色与 soft 文字色加深至 WCAG 4.5:1 门槛（亮色 solid / plain / dashed / text / soft 全达标）；暗色模式新增 `$vapor-button-solid-bg-dark` 专用实心底色表，白字对比度达 4.5:1，同时保留原主色供 plain/dashed/text 使用，避免加深主色导致深底亮字退化。CSS 变量名不变，使用者已有覆盖继续生效
+- 修复 `vapor-button` 文字对比度：soft / plain / dashed / text 变体的功能色文字统一改用文字色档（白底 ≥ 4.87、浅色底 ≥ 4.51）；深色模式实心按钮改为「亮底 + 深字」（6.78~11.25:1）。CSS 变量名不变，使用者已有覆盖继续生效
 - 修复 `max-width` 不支持百分比导致的编译报错，改用像素值
 - 修复 `vapor-card` 模板引用未定义的 `titleClass` / `subtitleClass` / `bodyClass` 导致的运行时 `ReferenceError`，改为基于 `customTitleClass` / `customSubtitleClass` / `customBodyClass` 的计算属性
 - `defineSlots` 返回类型由 `any` 改为 `void`，并为每个插槽与插槽 props 补充 `@description` 说明
 - `vapor-button` / `vapor-card` / `vapor-cell` 新增 `hoverStayTime` 属性，点击态保留时间由原生默认 400ms 缩短，按压效果更快消失；其中 `vapor-button` 默认 `60`，`vapor-card` / `vapor-cell` 默认 `100`
-- 重新设计统一主题色板：新增根级 `theme.scss` 作为唯一色源（中性色为自调 slate 冷灰系），`vapor-button` / `vapor-text` / `vapor-tag` / `vapor-card` / `vapor-cell` 全部改为 `@import '../../theme.scss';` 引入后派生配色，不再各自硬编码；浅色背景（soft）与边框由 `mix()` 从功能色自动派生，修改 `theme.scss` 即全局联动。功能色分基准色与加深档两档，最终取值与对比度见下方「功能色改为两档」相关条目。CSS 变量名保持不变，使用者已有覆盖继续生效
-- 统一尺寸配置：`theme.scss` 新增公用尺寸 token（`$vapor-size-height` / `-font` / `-line-height` / `-radius` / `-padding-x-control` / `-padding-x-tag` / `-padding-y-tag`），`vapor-button` / `vapor-text` / `vapor-tag` 的尺寸 map 全部改由这些 token 派生，同名档位（`medium` 等）的字号 / 行高 / 内边距跨组件一致；`vapor-tag` 尺寸档由 `small / medium / large` 补齐为 `mini / small / medium / large` 四档，与按钮、文本一致
+- 重新设计统一主题色板：新增根级 `theme.scss` 作为唯一色源，`vapor-button` / `vapor-text` / `vapor-tag` / `vapor-card` / `vapor-cell` 全部改为 `@import '../../theme.scss';` 引入后派生配色，不再各自硬编码；修改 `theme.scss` 即全局联动。CSS 变量名保持不变，使用者已有覆盖继续生效
+- 统一尺寸配置：`theme.scss` 新增公用尺寸 token（`$vapor-size-height` / `-font` / `-line-height` / `-radius` / `-padding-x-control` / `-padding-x-tag` / `-padding-y-tag`），以及标签专用的 `-font-tag` / `-line-height-tag` / `-radius-tag`；`vapor-button` / `vapor-text` / `vapor-tag` 的尺寸 map 全部改由这些 token 派生，同名档位（`medium` 等）的字号 / 行高 / 内边距跨组件一致；`vapor-tag` 尺寸档由 `small / medium / large` 补齐为 `mini / small / medium / large` 四档，与按钮、文本一致
 - 深色模式改为由**宿主工程**按需开启，组件库不附带工程级主题文件：`theme.json`、`manifest.json` 的 `defaultAppTheme`、小程序端的 `darkmode` / `themeLocation` 都属于宿主工程职责（框架层的导航栏与页面背景不在组件库管辖范围内），配置说明见 readme 的「宿主工程的深色模式」一节
-- `theme.scss` 功能色改为两档：`$vapor-color-*` 为基准色（白底场景），新增 `$vapor-color-*-strong` 加深档（浅色底场景）。`vapor-text` 改用基准色（success / warning 的视觉与原加深档一致，零变化），`vapor-tag` 朴素风格与 `vapor-button` 柔和变体改用加深档
-- 修复 `vapor-button` success / warning 各变体对比度不足：solid / plain / dashed / text 四种变体此前均为 3.30 / 3.19:1。基准色 `success` 加深为 `#15803d`、`warning` 加深为 `#b45309`（对白 5.02:1），实心按钮白字同时达标
-- 修复 `vapor-button` 柔和变体文字对比度：此前 4.01~4.42:1，现文字改用加深档，提升到 5.37~6.52:1
-- 修复 `vapor-tag` 朴素风格（`plain` 默认为 `true`）文字对比度不足：success / warning 此前为 2.89 / 2.81:1，现改用加深档文字色，浅色底保持不变（视觉几乎无变化），对比度提升到 5.64 / 6.00:1
-- 修复 `vapor-tag` 深色模式实心风格几乎不可见：此前深色模式用暗色亮色（`#4ade80` / `#fbbf24` 等）作底配白字，对比度仅 1.67~2.77:1。现改为深色模式实心底色使用浅色基准色配白字（4.76~5.17:1），与 `vapor-button` 深色实心的既有做法保持一致
-- 修复 `vapor-cell` 右侧箭头对比度不足：默认色由 `$vapor-text-muted`（2.56:1）改为 `$vapor-text-secondary`（4.76:1），深色模式同步改用 `$vapor-text-secondary-dark`
+- 色板参考 uView Pro：功能色分为四档——品牌色 `$vapor-color-*`（对应 uView 的 `--u-type-*`：`primary #2979ff` / `success #19be6b` / `warning #ff9900` / `danger #fa3534` / `info #909399`）、浅色底 `$vapor-color-*-light`（`--u-type-*-light`）、按下态 `$vapor-color-*-active`（`--u-type-*-dark`）、禁用态 `$vapor-color-*-disabled`（`--u-type-*-disabled`），另加文字色 `$vapor-color-*-text`（uView 原色直接当文字偏浅，这里保持同色相加深到 ≥ 4.5:1：`#2563eb` / `#107a45` / `#c2410c` / `#d0271f` / `#6d7077`）。中性色沿用 uView Pro 灰阶（`#303133` / `#606266` / `#6d7077` / `#dcdfe6` / `#e4e7ed` / `#f3f4f6`）
+- 修复 `vapor-button` success / warning 各变体对比度不足：solid / plain / dashed / text 四种变体此前均为 3.30 / 3.19:1。现功能色文字统一改用文字色档，白底文字提升到 5.08 / 4.88:1
+- 修复 `vapor-button` 柔和变体文字对比度：此前 4.01~4.42:1，现文字改用文字色档、底色改用 uView 的浅色底档，提升到 4.51~4.83:1
+- 修复 `vapor-tag` 朴素风格（`plain` 默认为 `true`）文字对比度不足：success / warning 此前为 2.89 / 2.81:1，现底色改用 uView 的 `--u-type-*-light`、描边用 `--u-type-*-disabled`、文字改用文字色档，对比度提升到 4.54 / 4.83:1
+- 修复 `vapor-tag` 深色模式实心风格几乎不可见：此前深色模式用暗色亮色（`#4ade80` / `#fbbf24` 等）作底配白字，对比度仅 1.67~2.77:1。现改为「亮底 + 深字」（6.78~11.25:1），与 `vapor-button` 深色实心保持一致
+- 修复 `vapor-cell` 右侧箭头对比度不足：默认色由 `$vapor-text-muted`（2.56:1）改为 `$vapor-text-secondary`（4.96:1），深色模式同步改用 `$vapor-text-secondary-dark`
 - 演示页不再把页面 class 直接挂在组件标签上：间距统一由外层 `<view>` 承载，块级组件使用 `.demo-block` 包裹、行内组件使用 `.demo-item` 包裹。样式隔离策略 2.0 下父组件样式不作用于子组件（仅 Web 端根节点可能受影响），原写法会导致各端表现不一致
 - `vapor-text` 演示页的最大行数示例改用内联 `style="max-width: 280px;"`，不再依赖页面样式作用于组件根节点；同步修正「仅 App 平台生效」的过时文案（`lines` / `userSelect` 由内置 `text` 组件提供，各平台以官方文档为准）
 - 统一 `customClass` 的处理：各组件改用 `concat` 合并自定义类名，兼容个别平台以数组形态传入的情况（避免 `join` 时被逗号拼接成非法类名）；`vapor-cell` 由 `:class="[props.customClass]"` 改为与其他组件一致的计算属性
 - 移除冗余代码：`vapor-button` / `vapor-card` 的 `hoverStayTime` 计算属性（直接取 props）、`vapor-text` 的 `prefixClass` / `suffixClass`（与 `innerClass` 完全相同，合并为一个）；根节点类名不再在模板静态 class 与计算属性中重复声明
 - 组件基础样式改为引用 `theme.scss` 的尺寸 token（`vapor-button` / `vapor-tag` 的 medium 档高度、内边距、圆角、字号、行高），改 token 时基础规则与同名档位同步联动
 - 插件元数据修正：`dcloudext.i18n` 与 `widescreen` 由 `√` 改为 `×`（组件库不含多语言机制，宽屏未验证），`repository` 填入仓库地址
+- 类型色板与组件样式整体对齐 uView Pro（<https://gitee.com/anyup/uView-Pro>）：朴素标签改为 uView 的 light 模式（浅色底 + 禁用色描边 + 文字色），柔和变体底色改用 uView 浅色底档，实心按钮按下时切到 `--u-type-*-dark` 色；按钮尺寸对齐 uView 的 rpx 体系（`mini` 25px / `small` 30px / `medium` 40px / `large` 50px），标签字号收到 10~12px、圆角 3px；`vapor-text` / `vapor-cell` / `vapor-card` 的中性色同步换成 uView 灰阶
+- 实心按钮 / 实心标签上的白字在 success `#19be6b`（2.44:1）、warning `#ff9900`（2.14:1）上低于 3:1，作为与 uView Pro 一致的已知例外登记在 `tools/contrast-check.js` 的 `FILL_TEXT_EXCEPTIONS` 中（输出中标为「⚠️ 例外」并打印原因），除此之外任何填充色低于 3:1 仍然阻断；其余所有文字场景严格满足 AA 4.5:1

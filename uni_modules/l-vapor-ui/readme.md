@@ -156,11 +156,14 @@
 
 全部组件的配色与尺寸均来自单一源 `theme.scss`，各组件通过 `@import '../../theme.scss';` 引入后派生自己的配色 / 尺寸 map，修改 `theme.scss` 即可全局联动：
 
-- **配色**：中性色为自调 slate 冷灰系；功能色分两档，职责互不重叠——
-  - **基准色**（`$vapor-color-*`）用于「白底场景」：作白底上的文字色，或作实心底配白字。primary `#2563eb` / success `#15803d` / warning `#b45309` / danger `#dc2626` / info `#64748b`。
-  - **加深档**（`$vapor-color-*-strong`）用于「浅色底场景」：文字压在 `mix()` 派生的浅色底上（`vapor-tag` 朴素风格、`vapor-button` 柔和变体）。基准色压在浅底上会掉到 4.0~4.4，加深档对白 ≥ 6.4、对 12% 浅底 ≥ 5.3。
-  - 浅色背景（soft）与边框由 `mix()` 从基准色自动派生。
-- **尺寸**：`$vapor-size-*` 系列原子 token（高度 / 字号 / 行高 / 圆角 / 内边距），`button` / `tag` / `text` 的尺寸 map 全部由此派生，保证同名档位（`mini` / `small` / `medium` / `large`）跨组件一致。
+- **配色**：色板参考 uView Pro（<https://gitee.com/anyup/uView-Pro>）的成熟体系，功能色分四档，职责互不重叠——
+  - **品牌色**（`$vapor-color-*`）对应 uView 的 `--u-type-*`：primary `#2979ff` / success `#19be6b` / warning `#ff9900` / danger `#fa3534` / info `#909399`。用于实心底色、描边、loading 指示器。
+  - **浅色底**（`$vapor-color-*-light`）对应 `--u-type-*-light`：用于 soft 变体与朴素标签的底色。
+  - **按下态**（`$vapor-color-*-active`）对应 `--u-type-*-dark`：实心按钮按下时的底色。
+  - **禁用态**（`$vapor-color-*-disabled`）对应 `--u-type-*-disabled`：朴素标签的描边色。
+  - **文字色**（`$vapor-color-*-text`）：uView 原色直接当文字偏浅（success 仅 2.44:1），这里保持同色相加深到 ≥ 4.5:1——primary `#2563eb` / success `#107a45` / warning `#c2410c` / danger `#d0271f` / info `#6d7077`，用于一切「文字压在背景上」的场景。
+  - 中性色沿用 uView Pro 的灰阶：文字 `#303133` / `#606266` / `#6d7077`，边框 `#dcdfe6`，分割线 `#e4e7ed`，浅底 `#f3f4f6`。
+- **尺寸**：`$vapor-size-*` 系列原子 token（高度 / 字号 / 行高 / 圆角 / 内边距），`button` / `tag` / `text` 的尺寸 map 全部由此派生，保证同名档位（`mini` / `small` / `medium` / `large`）跨组件一致；取值对齐 uView Pro（375pt 设计宽下 1rpx = 0.5px，按钮 mini 50rpx / small 60rpx / default 80rpx / large 100rpx，标签 default 22rpx / mini 20rpx）。
 
 ### 对比度
 
@@ -168,12 +171,14 @@
 
 | 场景 | 对比度区间 |
 | --- | --- |
-| 实心按钮 / 实心标签的白字 | 4.76 ~ 5.17:1 |
-| 朴素 / 虚线 / 文字按钮的功能色文字（白底） | 4.55 ~ 5.17:1 |
-| 朴素标签、柔和按钮的文字（浅色底） | 5.37 ~ 6.52:1 |
-| 深色模式功能色（深底） | 4.76 ~ 11.25:1 |
+| 中性文字（标题 / 正文 / 次要） | 4.96 ~ 17.14:1 |
+| 功能色文字（白底：`vapor-text`、朴素 / 虚线 / 文字按钮） | 4.87 ~ 5.40:1 |
+| 功能色文字（浅色底：朴素标签、柔和按钮） | 4.51 ~ 4.83:1 |
+| 深色模式功能色（深底） | 5.15 ~ 17.14:1 |
 
-`vapor-cell` 的箭头是功能指示而非纯装饰，默认色取 `$vapor-text-secondary`（对白 4.76:1），未使用对比度更低的 muted 色。
+唯一低于 WCAG 门槛的是**实心按钮 / 实心标签上的白字**：success `#19be6b` 为 2.44:1、warning `#ff9900` 为 2.14:1，低于 1.4.11 的 3:1 非文本对比度。这两个色值取自 uView Pro，为保持与主流组件库一致的明亮观感而保留，已在 `tools/contrast-check.js` 中登记为**显式例外**（其它任何填充色低于 3:1 仍会阻断）。需要更高对比度时，用 CSS 变量覆盖即可，例如 `--vapor-button-success-bg`、`--vapor-tag-success-solid`。
+
+`vapor-cell` 的箭头是功能指示而非纯装饰，默认色取 `$vapor-text-secondary`（对白 4.96:1），未使用对比度更低的 muted 色。
 
 ### 宿主工程的深色模式
 

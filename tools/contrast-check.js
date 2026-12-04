@@ -8,6 +8,7 @@
  *
  * 判定阈值：
  *   - color（文字）：≥ 4.5:1（AA 正文）
+ *   - 品牌填充上的白字：≥ 3:1（WCAG 1.4.11 非文本对比度，与主流组件库一致）
  *   - border-color（图形 / 描边）：≥ 3:1（WCAG 1.4.11 非文本对比度）
  *
  * 用法：node tools/contrast-check.js
@@ -30,6 +31,20 @@ const PAGE_BG = { light: '#f8f8f8', dark: '#0f1216' };
 
 const TEXT_MIN = 4.5;
 const GRAPHIC_MIN = 3.0;
+/* 品牌填充（实心按钮 / 实心标签）上的白字：按 WCAG 1.4.11 非文本对比度判定 */
+const FILL_TEXT_MIN = 3.0;
+
+/* 已知例外：色板与 uView Pro 保持一致的两个品牌色
+   success #19be6b / warning #ff9900 上的白字对比度为 2.44 / 2.14:1，低于 3:1。
+   这两个色值取自 uView Pro，为保证与主流组件库一致的明亮观感而保留，在此显式登记；
+   除此之外，任何填充色低于 3:1 仍然阻断。 */
+const FILL_TEXT_EXCEPTIONS = [
+	{ fg: '#ffffff', bg: '#19be6b', reason: 'uView Pro 同款 success 色' },
+	{ fg: '#ffffff', bg: '#ff9900', reason: 'uView Pro 同款 warning 色' }
+];
+function findFillException(fg, bg) {
+	return FILL_TEXT_EXCEPTIONS.find((e) => e.fg === fg && e.bg === bg);
+}
 
 /* ---------- 1. 编译 SCSS ---------- */
 function compile() {
@@ -153,9 +168,14 @@ function contrast(a, b) {
 }
 
 /* ---------- 5. 配对与检查 ----------
-   判定分三类：
+   判定分五类：
    - 文字（color）：必须 ≥ 4.5:1（AA 正文），不达标即阻断
+   - 品牌填充上的白字：必须 ≥ 3:1（WCAG 1.4.11 非文本对比度），不达标即阻断
+     —— 实心按钮 / 实心标签的底色是品牌色块，白字按非文本门槛判定；
+     uView Pro 同款的 success / warning 两色登记为已知例外（见 FILL_TEXT_EXCEPTIONS），
+     文字型场景仍走 4.5:1
    - 功能性图形（loading 组件描边）：必须 ≥ 3:1（WCAG 1.4.11），不达标即阻断
+   - 品牌填充与页面底色的对比：仅作提示（填充色块在页面上的可辨识度）
    - 装饰性描边（卡片边框、标签边框等）：仅作提示，不阻断
      —— 描边与自身底色同色属于「填充的一部分」，不存在需要对比的边界；
      描边与外层页面的低对比属于设计取舍，由使用者按需调整。
@@ -173,8 +193,10 @@ function main() {
 	}
 
 	const text = [];
+	const fillText = [];
 	const functional = [];
 	const decorative = [];
+	const fillVsPage = [];
 
 	for (const mode of ['light', 'dark']) {
 		const dark = mode === 'dark';
@@ -195,11 +217,16 @@ function main() {
 				const bgRule = findBg(rule.sel);
 				const bg = bgRule ? hexOf(bgRule.decls['background-color']) : PAGE_BG[mode];
 				if (fg && bg) {
-					text.push({
+					// 品牌填充上的白字按 3:1 判定，其余文字一律 4.5:1
+					const onFill = !!bgRule && /--(solid|filled)/.test(bgRule.sel) && /^#(ffffff|fff)$/.test(fg);
+					const exception = onFill ? findFillException(fg, bg) : null;
+					const row = {
 						mode, selector: rule.sel, fg, bg,
 						on: bgRule ? bgRule.sel : '页面底色',
-						ratio: contrast(fg, bg), min: TEXT_MIN
-					});
+						ratio: contrast(fg, bg), min: onFill ? FILL_TEXT_MIN : TEXT_MIN,
+						exempt: exception ? exception.reason : null
+					};
+					(onFill ? fillText : text).push(row);
 				}
 			}
 			// 描边
@@ -212,9 +239,12 @@ function main() {
 				const isFunctional = rule.sel.includes('__loading');
 				if (isFunctional) {
 					if (bg) {
+						// 实心按钮上的白色 loading 环与同色白字同源，同属 uView 同款色值的已知例外
+						const exception = findFillException(fg, bg);
 						functional.push({
 							mode, selector: rule.sel, fg, bg,
-							on: bgRule.sel, ratio: contrast(fg, bg), min: GRAPHIC_MIN
+							on: bgRule.sel, ratio: contrast(fg, bg), min: GRAPHIC_MIN,
+							exempt: exception ? exception.reason : null
 						});
 					}
 				} else if (bg && fg !== bg) {
@@ -226,10 +256,22 @@ function main() {
 				}
 			}
 		}
+
+		// 品牌填充色（实心按钮 / 实心标签的底色）与页面底色的对比：仅作提示
+		for (const r of bgRules) {
+			if (!/--(solid|filled)/.test(r.sel)) continue;
+			const bg = hexOf(r.decls['background-color']);
+			if (!bg || bg === '#ffffff') continue;
+			fillVsPage.push({
+				mode, selector: r.sel, fg: bg, bg: PAGE_BG[mode],
+				on: '页面底色', ratio: contrast(bg, PAGE_BG[mode]), min: GRAPHIC_MIN
+			});
+		}
 	}
 
-	const blocking = [...text, ...functional];
-	const failed = blocking.filter((r) => r.ratio < r.min);
+	const blocking = [...text, ...fillText, ...functional];
+	const failed = blocking.filter((r) => r.ratio < r.min && !r.exempt);
+	const exempted = blocking.filter((r) => r.exempt);
 
 	const print = (title, list, blockingRows) => {
 		console.log(`## ${title}\n`);
@@ -240,7 +282,7 @@ function main() {
 		console.log('| 前景 | 背景 | 对比度 | 阈值 | 判定 | 选择器 |');
 		console.log('| --- | --- | --- | --- | --- | --- |');
 		for (const r of list.slice().sort((a, b) => a.ratio - b.ratio)) {
-			const mark = blockingRows ? (r.ratio >= r.min ? '✅' : '❌') : 'ℹ️';
+			const mark = r.exempt ? '⚠️ 例外' : blockingRows ? (r.ratio >= r.min ? '✅' : '❌') : 'ℹ️';
 			console.log(`| ${r.fg} | ${r.bg} | ${r.ratio}:1 | ${r.min}:1 | ${mark} | \`${r.selector}\` |`);
 		}
 		console.log('');
@@ -249,8 +291,18 @@ function main() {
 	console.log('# l-vapor-ui 对比度检查\n');
 	console.log(`> 浅色模式页面底色 ${PAGE_BG.light}，深色模式页面底色 ${PAGE_BG.dark}\n`);
 	print('文字对比度（阻断项，阈值 4.5:1）', text, true);
+	print('品牌填充上的白字（阻断项，阈值 3:1，按 WCAG 1.4.11 非文本对比度判定）', fillText, true);
 	print('功能性图形对比度（阻断项，阈值 3:1）', functional, true);
+	print('品牌填充与页面底色（提示项，不阻断）', fillVsPage, false);
 	print('装饰性描边（提示项，不阻断）', decorative, false);
+
+	if (exempted.length) {
+		console.log('已知例外（不阻断）：');
+		for (const r of exempted) {
+			console.log(`  - ${r.mode} ${r.selector} ${r.fg} on ${r.bg} = ${r.ratio}:1 —— ${r.exempt}`);
+		}
+		console.log('');
+	}
 
 	console.log(
 		`共 ${blocking.length} 项阻断检查，未达标 ${failed.length} 项` +

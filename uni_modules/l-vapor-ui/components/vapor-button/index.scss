@@ -2,22 +2,25 @@
  * vapor-button 样式
  * 说明：蒸汽模式仅支持 class 选择器，SCSS 嵌套产物必须为独立或复合 class，
  * 因此这里不使用 `& .child` 形式，尺寸/状态均通过复合 class 显式组合。
- * 配色统一来自 ../../theme.scss，soft 变体底色由 mix() 派生。
+ * 配色统一来自 ../../theme.scss，soft 变体底色取品牌色的浅色底档（uView Pro 观感）。
  */
 @import '../../theme.scss';
 
-/* 类型配色：(实心底色, soft 变体底色, soft 变体文字色)
-   实心底用基准色配白字（对白 ≥ 4.76，AA 达标）；
-   soft 变体文字压在 mix() 派生的浅底上，需用加深档，否则掉到 4.0~4.4。 */
+/* 类型配色：(品牌色, 浅色底, 文字色, 按下态色)
+   品牌色作实心底（配白字）；浅色底用于 soft 变体；
+   文字色（uView 同色相加深档）用于 plain / dashed / text / soft 的功能色文字，
+   白底 ≥ 4.6:1、浅色底 ≥ 4.5:1，均满足 AA；
+   按下态色对齐 uView Pro 的 --u-type-*-dark。 */
 $vapor-button-colors: (
-	primary: ($vapor-color-primary, mix($vapor-color-primary, #ffffff, 12%), $vapor-color-primary-strong),
-	success: ($vapor-color-success, mix($vapor-color-success, #ffffff, 12%), $vapor-color-success-strong),
-	warning: ($vapor-color-warning, mix($vapor-color-warning, #ffffff, 12%), $vapor-color-warning-strong),
-	danger: ($vapor-color-danger, mix($vapor-color-danger, #ffffff, 12%), $vapor-color-danger-strong),
-	info: ($vapor-color-info, mix($vapor-color-info, #ffffff, 12%), $vapor-color-info-strong)
+	primary: ($vapor-color-primary, $vapor-color-primary-light, $vapor-color-primary-text, $vapor-color-primary-active),
+	success: ($vapor-color-success, $vapor-color-success-light, $vapor-color-success-text, $vapor-color-success-active),
+	warning: ($vapor-color-warning, $vapor-color-warning-light, $vapor-color-warning-text, $vapor-color-warning-active),
+	danger: ($vapor-color-danger, $vapor-color-danger-light, $vapor-color-danger-text, $vapor-color-danger-active),
+	info: ($vapor-color-info, $vapor-color-info-light, $vapor-color-info-text, $vapor-color-info-active)
 );
 
-/* 类型配色（深色模式）：soft 变体底色叠加在深色背景上，文字用深色亮字 */
+/* 类型配色（深色模式）：(亮色, 浅色底, 亮色)
+   深色模式下 soft 底色叠加在深色背景上，功能色文字用深色亮字 */
 $vapor-button-colors-dark: (
 	primary: ($vapor-color-primary-dark, mix($vapor-color-primary-dark, $vapor-bg-dark, 18%), $vapor-color-primary-dark),
 	success: ($vapor-color-success-dark, mix($vapor-color-success-dark, $vapor-bg-dark, 18%), $vapor-color-success-dark),
@@ -26,9 +29,18 @@ $vapor-button-colors-dark: (
 	info: ($vapor-color-info-dark, mix($vapor-color-info-dark, $vapor-bg-dark, 18%), $vapor-color-info-dark)
 );
 
-/* 暗色模式实心底色：实心按钮统一白字，复用浅色基准色即可保证白字对基准色 ≥ 4.76，
-   与深色 soft 变体的亮字互不干扰。 */
+/* 深色模式实心底色：改用深色亮色作底 + 深底文字（与浅色模式「深底 + 白字」相反），
+   对比度 6.78~11.25:1，深色模式下更醒目也更好读。 */
 $vapor-button-solid-bg-dark: (
+	primary: $vapor-color-primary-dark,
+	success: $vapor-color-success-dark,
+	warning: $vapor-color-warning-dark,
+	danger: $vapor-color-danger-dark,
+	info: $vapor-color-info-dark
+);
+
+/* 深色模式按下态：亮底切回品牌色，文字仍为深底色 */
+$vapor-button-active-dark: (
 	primary: $vapor-color-primary,
 	success: $vapor-color-success,
 	warning: $vapor-color-warning,
@@ -61,14 +73,14 @@ $vapor-button-sizes: (
 }
 
 .vapor-button__text {
-	font-size: 14px;
+	font-size: 15px;
 	line-height: 22px;
 	color: $vapor-text-primary;
 	text-align: center;
 }
 
 .vapor-button__label {
-	font-size: 14px;
+	font-size: 15px;
 	line-height: 22px;
 }
 
@@ -129,8 +141,9 @@ $vapor-button-sizes: (
 /* 类型 × 变体 */
 @each $type, $cfg in $vapor-button-colors {
 	$main: nth($cfg, 1);
-	$soft-bg: nth($cfg, 2);
-	$soft-fg: nth($cfg, 3);
+	$light-bg: nth($cfg, 2);
+	$text-fg: nth($cfg, 3);
+	$active: nth($cfg, 4);
 
 	.vapor-button--solid.vapor-button--#{$type} {
 		background-color: var(--vapor-button-#{$type}-bg, #{$main});
@@ -153,7 +166,7 @@ $vapor-button-sizes: (
 	}
 
 	.vapor-button--soft.vapor-button--#{$type} {
-		background-color: var(--vapor-button-#{$type}-soft-bg, #{$soft-bg});
+		background-color: var(--vapor-button-#{$type}-soft-bg, #{$light-bg});
 		border-color: transparent;
 	}
 
@@ -165,27 +178,28 @@ $vapor-button-sizes: (
 	.vapor-button__text--plain.vapor-button__text--#{$type},
 	.vapor-button__text--dashed.vapor-button__text--#{$type},
 	.vapor-button__text--text.vapor-button__text--#{$type} {
-		color: var(--vapor-button-#{$type}-fg, #{$main});
+		color: var(--vapor-button-#{$type}-fg, #{$text-fg});
 	}
 
 	.vapor-button__label--plain.vapor-button__label--#{$type},
 	.vapor-button__label--dashed.vapor-button__label--#{$type},
 	.vapor-button__label--text.vapor-button__label--#{$type} {
-		color: var(--vapor-button-#{$type}-fg, #{$main});
+		color: var(--vapor-button-#{$type}-fg, #{$text-fg});
 	}
 
 	.vapor-button__text--soft.vapor-button__text--#{$type} {
-		color: var(--vapor-button-#{$type}-soft-fg, #{$soft-fg});
+		color: var(--vapor-button-#{$type}-soft-fg, #{$text-fg});
 	}
 
 	.vapor-button__label--soft.vapor-button__label--#{$type} {
-		color: var(--vapor-button-#{$type}-soft-fg, #{$soft-fg});
+		color: var(--vapor-button-#{$type}-soft-fg, #{$text-fg});
 	}
 
+	/* loading 指示器：实心变体用白色，其余变体用功能色文字色（白底上 ≥ 4.9:1） */
 	.vapor-button__loading--plain.vapor-button__loading--#{$type},
 	.vapor-button__loading--dashed.vapor-button__loading--#{$type},
 	.vapor-button__loading--text.vapor-button__loading--#{$type} {
-		border-color: #{$main};
+		border-color: #{$text-fg};
 	}
 
 	.vapor-button__loading--solid.vapor-button__loading--#{$type} {
@@ -193,7 +207,17 @@ $vapor-button-sizes: (
 	}
 
 	.vapor-button__loading--soft.vapor-button__loading--#{$type} {
-		border-color: #{$soft-fg};
+		border-color: #{$text-fg};
+	}
+
+	/* 按下态：实心按钮切到 uView 的 --u-type-*-dark 色，其余变体沿用透明度反馈 */
+	.vapor-button--pressing.vapor-button--solid {
+		opacity: 1;
+	}
+
+	.vapor-button--pressing.vapor-button--solid.vapor-button--#{$type} {
+		background-color: var(--vapor-button-#{$type}-bg-active, #{$active});
+		border-color: var(--vapor-button-#{$type}-bg-active, #{$active});
 	}
 }
 
@@ -206,7 +230,7 @@ $vapor-button-sizes: (
 	@each $type, $cfg in $vapor-button-colors-dark {
 		$main: nth($cfg, 1);
 		$soft-bg: nth($cfg, 2);
-		$soft-fg: nth($cfg, 3);
+		$text-fg: nth($cfg, 3);
 
 		.vapor-button--solid.vapor-button--#{$type} {
 			$solid-bg: map-get($vapor-button-solid-bg-dark, $type);
@@ -214,12 +238,13 @@ $vapor-button-sizes: (
 			border-color: var(--vapor-button-#{$type}-bg-dark, #{$solid-bg});
 		}
 
+		/* 深色模式实心按钮是「亮底 + 深字」，文字取深色模式页面底色 */
 		.vapor-button__text--solid.vapor-button__text--#{$type} {
-			color: var(--vapor-button-#{$type}-on-bg-dark, #ffffff);
+			color: var(--vapor-button-#{$type}-on-bg-dark, #{$vapor-bg-dark});
 		}
 
 		.vapor-button__label--solid.vapor-button__label--#{$type} {
-			color: var(--vapor-button-#{$type}-on-bg-dark, #ffffff);
+			color: var(--vapor-button-#{$type}-on-bg-dark, #{$vapor-bg-dark});
 		}
 
 		.vapor-button--plain.vapor-button--#{$type},
@@ -251,11 +276,11 @@ $vapor-button-sizes: (
 		}
 
 		.vapor-button__text--soft.vapor-button__text--#{$type} {
-			color: var(--vapor-button-#{$type}-soft-fg-dark, #{$soft-fg});
+			color: var(--vapor-button-#{$type}-soft-fg-dark, #{$text-fg});
 		}
 
 		.vapor-button__label--soft.vapor-button__label--#{$type} {
-			color: var(--vapor-button-#{$type}-soft-fg-dark, #{$soft-fg});
+			color: var(--vapor-button-#{$type}-soft-fg-dark, #{$text-fg});
 		}
 
 		.vapor-button__loading--plain.vapor-button__loading--#{$type},
@@ -265,11 +290,18 @@ $vapor-button-sizes: (
 		}
 
 		.vapor-button__loading--solid.vapor-button__loading--#{$type} {
-			border-color: #ffffff;
+			border-color: #{$vapor-bg-dark};
 		}
 
 		.vapor-button__loading--soft.vapor-button__loading--#{$type} {
-			border-color: #{$soft-fg};
+			border-color: #{$text-fg};
+		}
+
+		/* 深色模式按下态：亮底切回品牌色，文字仍为深底色 */
+		.vapor-button--pressing.vapor-button--solid.vapor-button--#{$type} {
+			$active-dark: map-get($vapor-button-active-dark, $type);
+			background-color: var(--vapor-button-#{$type}-bg-active-dark, #{$active-dark});
+			border-color: var(--vapor-button-#{$type}-bg-active-dark, #{$active-dark});
 		}
 	}
 }
