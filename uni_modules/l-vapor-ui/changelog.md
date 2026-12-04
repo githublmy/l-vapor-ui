@@ -55,6 +55,6 @@
 - 修复 `vapor-input` 的 `labelWidth` 传入数字字符串时触发 `Invalid prop: type check failed` 警告：属性类型改为 `number | string`，内部统一归一化为数字（`parseInt` 后取正数，非法值按 0 处理）；同时在组件库文档新增「属性传值约定」一节，说明数值型属性需用 `:` 绑定
 - `vapor-input` 的边框过渡时长由官方的 200ms 收短到 100ms：App 端原生 `focus` 事件本身约 190ms 才派发，再叠 200ms 过渡会让聚焦反馈明显迟钝；100ms 是 Material 状态切换动画的通用时长，既保留颜色渐变又不拖沓
 - `vapor-input` 的聚焦态改为完全对齐官方 `uni-easyinput-x`：只由原生 `focus` / `blur` 事件驱动，移除原先的「触摸预热」机制。好处是滑动页面、手指划过输入框时不会再误亮聚焦色（此前预热会被划过输入框的触摸触发，而滑动时原生 focus 并未发生，实测 focus 事件 0 次）；代价是 App 端聚焦变色要等原生 focus 事件到达（实测约 190ms），与官方组件行为一致
-- `vapor-input` 的边框实现对齐官方 `uni-easyinput-x`：边框画在容器上（恒为 1px），聚焦态只切换 `border-color`、不改变边框宽度（无布局跳动），颜色变化带过渡动画
+- `vapor-input` 的边框实现对齐官方 `uni-easyinput-x`：边框画在容器上（恒为 1px），聚焦态只切换 `border-color`、不改变边框宽度（无布局跳动），颜色变化带 0.2s 过渡
 - `vapor-input` 演示页新增「密码输入（password）」示例：纯密码框与「标签 + 清除按钮」的密码框各一组，两者独立绑定；密码用布尔属性 `password` 控制（uni-app x 内置 `input` 的 `type` 合法值不含 `password`），实测 App 端掩码渲染正常
 - `vapor-input` 的 `labelWidth` 支持带单位：数字按 px 处理（`64` → `64px`），纯数字字符串同样按 px 处理，带单位的字符串（`"64px"` / `"50%"` / `"300rpx"` / `"2rem"`）原样透传给 CSS；实测 App 端 `:label-width="64"` 与 `label-width="64px"` 渲染位置完全一致，`label-width="30%"` 百分比生效，`label-width="300rpx"` 在 360px 逻辑宽度设备上等于 144px（符合「750rpx = 屏幕宽度」）
