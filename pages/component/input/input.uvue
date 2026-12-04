@@ -38,7 +38,7 @@
 		<text class="demo-section-title">外观（variant）</text>
 
 		<view class="demo-block">
-			<vapor-input v-model="variantText" placeholder="描边 outlined（默认）"></vapor-input>
+			<vapor-input v-model="variantText" placeholder="白底无框 outlined（默认）"></vapor-input>
 		</view>
 
 		<view class="demo-block">

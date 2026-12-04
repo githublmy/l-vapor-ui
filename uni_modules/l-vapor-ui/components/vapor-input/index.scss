@@ -21,15 +21,12 @@ $vapor-input-sizes: (
 	height: map-get($vapor-size-height, medium);
 	padding-left: map-get($vapor-size-padding-x-input, medium);
 	padding-right: map-get($vapor-size-padding-x-input, medium);
-	border-width: 1px;
-	border-style: solid;
-	border-color: var(--vapor-input-border-color, #{$vapor-border});
+	/* 输入框不描边：无框样式，边界由底色（filled）或下划线（underline）表达 */
+	border-width: 0px;
 	border-radius: map-get($vapor-size-radius, medium);
 	background-color: var(--vapor-input-bg, #{$vapor-bg});
-	/* 边框换色过渡：与官方 uni-easyinput-x 同机制（官方为 border-color / 0.2s），
-	   时长收短到 100ms——App 端原生 focus 事件本身约 190ms 才到达，
-	   再叠 0.2s 过渡会让聚焦反馈显得迟钝 */
-	transition-property: border-color, border-bottom-color;
+	/* 下划线底边的颜色过渡：下划线变体聚焦时底边换色 */
+	transition-property: border-bottom-color;
 	transition-duration: 100ms;
 }
 
@@ -165,21 +162,19 @@ $vapor-input-sizes: (
 	}
 }
 
-/* 外观：描边（默认） */
+/* 外观：白底无框（默认） */
 .vapor-input--outlined {
 	background-color: var(--vapor-input-bg, #{$vapor-bg});
-	border-color: var(--vapor-input-border-color, #{$vapor-border});
 }
 
-/* 外观：浅灰底。保留 1px 透明边框，聚焦换色时不产生布局跳动 */
+/* 外观：浅灰底 */
 .vapor-input--filled {
 	background-color: var(--vapor-input-bg-filled, #{$vapor-fill});
-	border-color: transparent;
 }
 
 /* 外观：下划线
-   用复合选择器提高权重，确保圆角与边框一定被覆盖（尺寸档里也设置了 border-radius）；
-   三边透明 + 底边实色，保证只出现一条直线，且与其它变体保持同样的 1px 边框盒模型。 */
+   复合选择器提高权重，确保圆角与边框一定被覆盖（尺寸档里也设置了 border-radius）；
+   三边透明 + 底边实色，保证只出现一条直线。 */
 .vapor-input.vapor-input--underline {
 	border-width: 1px;
 	border-style: solid;
@@ -192,7 +187,6 @@ $vapor-input-sizes: (
 /* 禁用态 */
 .vapor-input--disabled {
 	background-color: var(--vapor-input-bg-disabled, #{$vapor-fill});
-	border-color: var(--vapor-input-border-disabled, #{$vapor-border-lighter});
 }
 
 /* 只读态：外观与正常态一致，仅底色略浅以示不可编辑 */
@@ -200,10 +194,7 @@ $vapor-input-sizes: (
 	background-color: var(--vapor-input-bg-readonly, #{$vapor-bg});
 }
 
-/* 聚焦态：描边换成主题色 */
-.vapor-input--focus {
-	border-color: var(--vapor-input-border-focus-color, #{$vapor-color-primary});
-}
+/* 聚焦态：无框变体没有描边可换色，聚焦反馈由原生光标与下划线变体承担 */
 
 .vapor-input.vapor-input--underline.vapor-input--focus {
 	border-color: transparent;
@@ -214,17 +205,14 @@ $vapor-input-sizes: (
 @media (prefers-color-scheme: dark) {
 	.vapor-input {
 		background-color: var(--vapor-input-bg-dark, #{$vapor-bg-dark});
-		border-color: var(--vapor-input-border-color-dark, #{$vapor-border-dark});
 	}
 
 	.vapor-input--outlined {
 		background-color: var(--vapor-input-bg-dark, #{$vapor-bg-dark});
-		border-color: var(--vapor-input-border-color-dark, #{$vapor-border-dark});
 	}
 
 	.vapor-input--filled {
 		background-color: var(--vapor-input-bg-filled-dark, #{$vapor-fill-dark});
-		border-color: transparent;
 	}
 
 	.vapor-input.vapor-input--underline {
@@ -235,15 +223,10 @@ $vapor-input-sizes: (
 
 	.vapor-input--disabled {
 		background-color: var(--vapor-input-bg-disabled-dark, #{$vapor-fill-2-dark});
-		border-color: var(--vapor-input-border-disabled-dark, #{$vapor-border-lighter-dark});
 	}
 
 	.vapor-input--readonly {
 		background-color: var(--vapor-input-bg-readonly-dark, #{$vapor-bg-dark});
-	}
-
-	.vapor-input--focus {
-		border-color: var(--vapor-input-border-focus-color-dark, #{$vapor-color-primary-dark});
 	}
 
 	.vapor-input.vapor-input--underline.vapor-input--focus {

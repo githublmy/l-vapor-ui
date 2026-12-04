@@ -227,12 +227,12 @@
 | `adjustPosition` | `boolean` | `true` | 软键盘弹出时是否自动上推页面 |
 | `cursorColor` | `string` | `''` | 光标颜色，留空使用系统默认 |
 | `size` | `'mini' \| 'small' \| 'medium' \| 'large'` | `'medium'` | 尺寸档 |
-| `variant` | `'outlined' \| 'filled' \| 'underline'` | `'outlined'` | 外观样式：描边 / 浅灰底 / 下划线 |
+| `variant` | `'outlined' \| 'filled' \| 'underline'` | `'outlined'` | 外观样式：白底无框 / 浅灰底 / 下划线 |
 | `label` | `string` | `''` | 左侧标签文案 |
 | `labelWidth` | `number \| string` | `0` | 左侧标签固定宽度：数字按 px 处理（`64` → `64px`），带单位的字符串原样透传（`"64px"` / `"50%"` / `"300rpx"` / `"2rem"`）；`0` 或空表示自适应 |
 | `prefix` | `string` | `''` | 前缀文本（配合 `prefix` 插槽使用） |
 | `suffix` | `string` | `''` | 后缀文本（配合 `suffix` 插槽使用） |
-| `themeColor` | `string` | `''` | 聚焦时的主题色（描边 / 下划线颜色），留空使用组件库主题色 |
+| `themeColor` | `string` | `''` | 聚焦时的主题色（下划线颜色），留空使用组件库主题色 |
 | `customClass` | `string` | `''` | 根节点样式类 |
 | `customInputClass` | `string` | `''` | 输入框样式类 |
 | `customLabelClass` | `string` | `''` | 标签样式类 |
@@ -255,15 +255,15 @@
 
 组件方法（通过 ref 调用）：`focus()`（获取焦点）、`blur()`（失去焦点）、`clear()`（清空输入值）。
 
-样式变量：`--vapor-input-bg`、`--vapor-input-bg-filled`、`--vapor-input-border-color`、`--vapor-input-border-underline`、`--vapor-input-border-focus-color`、`--vapor-input-color`、`--vapor-input-label-color`、`--vapor-input-prefix-color`、`--vapor-input-suffix-color`、`--vapor-input-placeholder-color`、`--vapor-input-clear-color`、`--vapor-input-clear-hover-bg`，以及深色模式对应的 `-dark` 版本。
+样式变量：`--vapor-input-bg`、`--vapor-input-bg-filled`、`--vapor-input-border-underline`、`--vapor-input-border-focus-color`、`--vapor-input-color`、`--vapor-input-label-color`、`--vapor-input-prefix-color`、`--vapor-input-suffix-color`、`--vapor-input-placeholder-color`、`--vapor-input-clear-color`、`--vapor-input-clear-hover-bg`，以及深色模式对应的 `-dark` 版本。
 
 > **基座依赖**：输入框基于内置 `input` 组件，App 端属 `uni-form` 模块。与 `vapor-tree-view` 的搜索框同理，App 端若提示「uni-form 模块不存在，请重新打自定义基座」，需要重新制作包含 `uni-form` 的自定义调试基座。
 >
 > **实现说明**：内置 `input` 没有 `readonly` 属性，组件以 `disabled` 实现只读，因此只读态下部分平台仍可能把文字显示为系统禁用色；`customClass` 等外部样式类在样式隔离 2.0 下才会作用于组件内部节点，页面里的普通 class 不生效。
 >
-> **边框实现**：与官方 `uni-easyinput-x` 一致——边框画在组件容器上（恒为 1px），聚焦态只切换 `border-color`，不改变边框宽度，因此没有布局跳动；颜色变化带 100ms 过渡（`transition-property: border-color` / `transition-duration: 100ms`，官方为 200ms，此处收短以匹配 App 端原生 focus 事件约 190ms 的派发延迟）。聚焦色默认取组件库品牌色 `$vapor-color-primary`（`#2979ff`），可用 `themeColor` 覆盖。
+> **外观样式**：组件为无框样式，输入框不画描边——边界由底色（`filled` 浅灰底）或下划线（`underline`）表达，因此也不会出现描边聚焦时变色偏晚的问题。仅 `underline` 变体保留一条底线，聚焦时底边换成主题色（默认 `$vapor-color-primary` `#2979ff`，可用 `themeColor` 覆盖），过渡时长 100ms。
 >
-> **聚焦态时机**：聚焦态只由原生 `focus` / `blur` 事件驱动，与官方 `uni-easyinput-x` 完全一致，不做触摸预热。App 端内置 `input` 的 `focus` 事件要等输入法就绪后才派发（实测手指按下 → focus 事件到达约 190ms），因此边框变色的时机比手指抬起略晚，这与官方组件的行为相同；好处是滑动页面、划过输入框时绝不会误亮聚焦色。
+> **聚焦态时机**：聚焦态只由原生 `focus` / `blur` 事件驱动，与官方 `uni-easyinput-x` 完全一致，不做触摸预热。App 端内置 `input` 的 `focus` 事件要等输入法就绪后才派发（实测手指按下 → focus 事件到达约 190ms）；无框样式下聚焦反馈主要来自原生光标，`underline` 变体的底线换色会稍晚一点。好处是滑动页面、划过输入框时绝不会误亮。
 
 ```html
 <!-- 基础用法 -->
