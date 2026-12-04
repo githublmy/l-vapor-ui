@@ -1,5 +1,15 @@
 # 更新日志
 
+## 1.1.0
+
+- 新增 `vapor-icon` 图标组件：支持 `name` / `size` / `type` / `color` / `customClass`，派发 `click` 事件；图标集来自 iconfont.cn 项目「l-vapor-icon」（projectId 5258894），共 599 个字形
+- 字体图标按蒸汽模式要求改为 unicode 直显：新增 `tools/build-icons.js`，从 `tools/icons/iconfont.json` 生成 `components/vapor-icon/icons.ts`（图标名 → unicode 码点映射 + 名称联合类型）与 `components/vapor-icon/fonts.scss`（`@font-face` 声明），不再使用 iconfont 默认的 Font Class 写法（App 平台不支持伪元素）
+- 图标字体按平台分端加载：App 三端用插件自带的 `static/vapor-icons.ttf`（Android 不支持 woff/woff2），Web 用 `static/vapor-icons.woff2`，小程序端因 `@font-face` 无法引用本地字体文件而改用 base64 内嵌 woff2（自包含，不依赖网络）
+- `vapor-icon` 配色接入 `theme.scss` 色板，默认取各色板的「文字色档」，浅色模式对比度 4.67~5.75:1、深色模式 6.78~12.65:1；开放 `--vapor-icon-*-color` 及其深色模式变量
+- `vapor-icon` 的字号与自定义颜色走内联样式（蒸汽模式 `text` 的 `font-size` 与 `color` 不继承父级），类型配色走 class；App 端使用 `line-height: normal`，避免原生 `text` 按行高裁剪字形导致大尺寸图标顶部缺失
+- 组件库新增 `static/` 目录存放图标字体；图标源文件（`iconfont.json` 与字体文件）放在 `tools/icons/`，不随组件库分发
+- 宿主工程新增 `pages/component/icon/icon` 演示页，覆盖基础用法、尺寸、类型配色、自定义颜色、外部样式类、点击事件与全部 599 个图标
+
 ## 1.0.0
 
 - 首个版本
@@ -53,7 +63,7 @@
 - 修复 `vapor-input` 下划线变体（`variant="underline"`）底边呈弧形：尺寸档的 `border-radius` 与下划线变体同为单类选择器、权重相同，圆角未被稳定覆盖。现改用复合选择器 `.vapor-input.vapor-input--underline`（权重更高）并显式置 `border-radius: 0px`，边框改为「三边透明 + 底边实色」，底边为直线且与其它变体保持同样的 1px 边框盒模型
 - 修复 `vapor-input` 点击后聚焦边框延迟出现：App 端内置 `input` 的 `focus` 事件要等输入法就绪后才派发（实测手指按下 → focus 事件到达约 190ms），此前聚焦态完全依赖该事件，导致边框在键盘上屏后才变色。现改为「触摸预热」——容器 `touchstart` 时先点亮聚焦态（实测状态翻转在手指按下后 3ms 完成、21ms 出帧），原生 `focus` 事件到达后接管；若一直等不到 `focus`（点到的是容器留白而非输入框），500ms 后自动还原；触摸事件绑在包裹 `view` 上而非原生 `input`，各平台均支持
 - 修复 `vapor-input` 的 `labelWidth` 传入数字字符串时触发 `Invalid prop: type check failed` 警告：属性类型改为 `number | string`，内部统一归一化为数字（`parseInt` 后取正数，非法值按 0 处理）；同时在组件库文档新增「属性传值约定」一节，说明数值型属性需用 `:` 绑定
-- `vapor-input` 去掉描边框：输入框容器不再绘制 1px 边框线，边界改由底色（`filled` 浅灰底）或下划线（`underline`）表达，`outlined` 变体为白底无框。这样也就没有了「描边聚焦时变色偏晚」的体感问题；仅 `underline` 变体保留底线，聚焦时底边换主题色（过渡 100ms）。CSS 变量 `--vapor-input-border-color` 随之移除（其余变量不变），自定义描边请改用 `customClass`
+- `vapor-input` 聚焦时不再改变边框颜色，常态 1px 描边框保留：此前聚焦态会把描边（及下划线底边）换成主题色，而 App 端原生 `focus` 事件约 190ms 才派发，导致「边框变色偏晚、跟手差」；为消除延迟改用触摸预热，又引入了滑动时误亮的闪烁。最终方案是聚焦不换色——边框颜色全程不变，既无延迟也无闪烁，聚焦反馈由原生光标承担。CSS 变量 `--vapor-input-border-focus-color` 随之移除（`--vapor-input-border-color` 保留），`themeColor` 属性语义改为常态边框色
 - `vapor-input` 的边框过渡时长由官方的 200ms 收短到 100ms：App 端原生 `focus` 事件本身约 190ms 才派发，再叠 200ms 过渡会让聚焦反馈明显迟钝；100ms 是 Material 状态切换动画的通用时长，既保留颜色渐变又不拖沓
 - `vapor-input` 的聚焦态改为完全对齐官方 `uni-easyinput-x`：只由原生 `focus` / `blur` 事件驱动，移除原先的「触摸预热」机制。好处是滑动页面、手指划过输入框时不会再误亮聚焦色（此前预热会被划过输入框的触摸触发，而滑动时原生 focus 并未发生，实测 focus 事件 0 次）；代价是 App 端聚焦变色要等原生 focus 事件到达（实测约 190ms），与官方组件行为一致
 - `vapor-input` 的边框实现对齐官方 `uni-easyinput-x`：边框画在容器上（恒为 1px），聚焦态只切换 `border-color`、不改变边框宽度（无布局跳动），颜色变化带 0.2s 过渡

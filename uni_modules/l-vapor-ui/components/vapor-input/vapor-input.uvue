@@ -1,5 +1,5 @@
 <template>
-	<view class="vapor-input" :class="rootClass" :style="focusStyle">
+	<view class="vapor-input" :class="rootClass" :style="borderStyle">
 		<!-- 左侧标签 -->
 		<text class="vapor-input__label" :class="props.customLabelClass" :style="labelStyle" v-if="props.label != ''">{{ props.label }}</text>
 
@@ -134,7 +134,7 @@
 		 */
 		size? : string
 		/**
-		 * @description 外观样式，可选 outlined（白底无框）/ filled（浅灰底）/ underline（下划线）
+		 * @description 外观样式，可选 outlined（描边）/ filled（浅灰底）/ underline（下划线）
 		 * @default "outlined"
 		 */
 		variant? : string
@@ -159,7 +159,7 @@
 		 */
 		suffix? : string
 		/**
-		 * @description 聚焦时的主题色（下划线颜色），留空使用组件库主题色
+		 * @description 常态边框颜色（下划线变体为底边颜色），留空使用组件库默认边框色；聚焦时不换色
 		 * @default ""
 		 */
 		themeColor? : string
@@ -255,19 +255,6 @@
 	}>()
 
 	const inputRef = ref<UniInputElement | null>(null)
-	/** 原生 focus 事件确认的聚焦态 */
-	const nativeFocused = ref<boolean>(false)
-	/**
-	 * 聚焦态：只由原生 focus / blur 事件驱动，与官方 uni-easyinput-x 一致。
-	 * 组件为无框样式（不画描边），聚焦反馈由原生光标与下划线变体承担。
-	 * 边框机制同样对齐官方：边框画在容器上，聚焦只切换 border-color
-	 * （边框宽度恒为 1px，无布局跳动），颜色变化带 0.2s 过渡。
-	 * App 端内置 input 的 focus 事件要等输入法就绪后才派发（实测约 190ms），
-	 * 因此聚焦变色比手指抬起略晚，这是官方同样的行为。
-	 */
-	const focused = computed<boolean>(() => {
-		return nativeFocused.value
-	})
 	/** 原生输入框是否处于不可编辑状态（内置 input 无 readonly 属性，用 disabled 实现） */
 	const isDisabled = computed<boolean>(() => {
 		return props.disabled || props.readonly
@@ -284,9 +271,6 @@
 			classes.push('vapor-input--disabled')
 		} else if (props.readonly) {
 			classes.push('vapor-input--readonly')
-		}
-		if (focused.value) {
-			classes.push('vapor-input--focus')
 		}
 		if (props.customClass != '') {
 			// customClass 支持空格分隔的多个类名，用 concat 兼容个别平台以数组形态传入的情况
@@ -330,9 +314,9 @@
 		return { width: text }
 	})
 
-	/** 聚焦态的自定义主题色：内联覆盖，避免依赖 CSS 变量注入 */
-	const focusStyle = computed(() => {
-		if (props.themeColor == '' || !focused.value) {
+	/** 常态边框色：内联覆盖，避免依赖 CSS 变量注入 */
+	const borderStyle = computed(() => {
+		if (props.themeColor == '') {
 			return {}
 		}
 		if (props.variant == 'underline') {
@@ -347,12 +331,10 @@
 	}
 
 	function onFocus(event: UniInputFocusEvent) {
-		nativeFocused.value = true
 		emit('focus', event)
 	}
 
 	function onBlur(event: UniInputBlurEvent) {
-		nativeFocused.value = false
 		emit('blur', event)
 	}
 

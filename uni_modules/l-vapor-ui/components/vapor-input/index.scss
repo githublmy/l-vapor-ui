@@ -21,13 +21,11 @@ $vapor-input-sizes: (
 	height: map-get($vapor-size-height, medium);
 	padding-left: map-get($vapor-size-padding-x-input, medium);
 	padding-right: map-get($vapor-size-padding-x-input, medium);
-	/* 输入框不描边：无框样式，边界由底色（filled）或下划线（underline）表达 */
-	border-width: 0px;
+	border-width: 1px;
+	border-style: solid;
+	border-color: var(--vapor-input-border-color, #{$vapor-border});
 	border-radius: map-get($vapor-size-radius, medium);
 	background-color: var(--vapor-input-bg, #{$vapor-bg});
-	/* 下划线底边的颜色过渡：下划线变体聚焦时底边换色 */
-	transition-property: border-bottom-color;
-	transition-duration: 100ms;
 }
 
 /* 左侧标签 */
@@ -162,14 +160,16 @@ $vapor-input-sizes: (
 	}
 }
 
-/* 外观：白底无框（默认） */
+/* 外观：描边（默认） */
 .vapor-input--outlined {
 	background-color: var(--vapor-input-bg, #{$vapor-bg});
+	border-color: var(--vapor-input-border-color, #{$vapor-border});
 }
 
-/* 外观：浅灰底 */
+/* 外观：浅灰底。保留 1px 透明边框，与描边变体保持同样的边框盒模型 */
 .vapor-input--filled {
 	background-color: var(--vapor-input-bg-filled, #{$vapor-fill});
+	border-color: transparent;
 }
 
 /* 外观：下划线
@@ -187,6 +187,7 @@ $vapor-input-sizes: (
 /* 禁用态 */
 .vapor-input--disabled {
 	background-color: var(--vapor-input-bg-disabled, #{$vapor-fill});
+	border-color: var(--vapor-input-border-disabled, #{$vapor-border-lighter});
 }
 
 /* 只读态：外观与正常态一致，仅底色略浅以示不可编辑 */
@@ -194,25 +195,25 @@ $vapor-input-sizes: (
 	background-color: var(--vapor-input-bg-readonly, #{$vapor-bg});
 }
 
-/* 聚焦态：无框变体没有描边可换色，聚焦反馈由原生光标与下划线变体承担 */
-
-.vapor-input.vapor-input--underline.vapor-input--focus {
-	border-color: transparent;
-	border-bottom-color: var(--vapor-input-border-focus-color, #{$vapor-color-primary});
-}
+/* 聚焦态：边框保持常态颜色，不换色。
+   这样边框颜色全程不变，既没有「等原生 focus 事件才变色」的延迟，
+   也没有滑动时的误亮闪烁；聚焦反馈由原生光标承担。 */
 
 /* 深色模式 */
 @media (prefers-color-scheme: dark) {
 	.vapor-input {
 		background-color: var(--vapor-input-bg-dark, #{$vapor-bg-dark});
+		border-color: var(--vapor-input-border-color-dark, #{$vapor-border-dark});
 	}
 
 	.vapor-input--outlined {
 		background-color: var(--vapor-input-bg-dark, #{$vapor-bg-dark});
+		border-color: var(--vapor-input-border-color-dark, #{$vapor-border-dark});
 	}
 
 	.vapor-input--filled {
 		background-color: var(--vapor-input-bg-filled-dark, #{$vapor-fill-dark});
+		border-color: transparent;
 	}
 
 	.vapor-input.vapor-input--underline {
@@ -223,16 +224,13 @@ $vapor-input-sizes: (
 
 	.vapor-input--disabled {
 		background-color: var(--vapor-input-bg-disabled-dark, #{$vapor-fill-2-dark});
+		border-color: var(--vapor-input-border-disabled-dark, #{$vapor-border-lighter-dark});
 	}
 
 	.vapor-input--readonly {
 		background-color: var(--vapor-input-bg-readonly-dark, #{$vapor-bg-dark});
 	}
 
-	.vapor-input.vapor-input--underline.vapor-input--focus {
-		border-color: transparent;
-		border-bottom-color: var(--vapor-input-border-focus-color-dark, #{$vapor-color-primary-dark});
-	}
 
 	.vapor-input__field {
 		color: var(--vapor-input-color-dark, #{$vapor-text-primary-dark});
