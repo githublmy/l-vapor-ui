@@ -7,22 +7,25 @@
 @import '../../theme.scss';
 
 /* 类型配色：(朴素底色, 朴素边框色, 朴素文字色, 实心底色, 实心文字色)
-   朴素底/边框由 mix() 从功能色派生，文字与实心底用官方功能色 */
+   朴素底/边框由 mix() 从基准色派生；朴素文字压在浅底上，需用加深档（对浅底 ≥ 5.3）；
+   实心底用基准色配白字（对白 ≥ 4.76）。 */
 $vapor-tag-colors: (
-	primary: (mix($vapor-color-primary, #ffffff, 12%), mix($vapor-color-primary, #ffffff, 40%), $vapor-color-primary, $vapor-color-primary, #ffffff),
-	success: (mix($vapor-color-success, #ffffff, 12%), mix($vapor-color-success, #ffffff, 40%), $vapor-color-success, $vapor-color-success, #ffffff),
-	warning: (mix($vapor-color-warning, #ffffff, 12%), mix($vapor-color-warning, #ffffff, 40%), $vapor-color-warning, $vapor-color-warning, #ffffff),
-	danger: (mix($vapor-color-danger, #ffffff, 12%), mix($vapor-color-danger, #ffffff, 40%), $vapor-color-danger, $vapor-color-danger, #ffffff),
-	info: (mix($vapor-color-info, #ffffff, 12%), mix($vapor-color-info, #ffffff, 40%), $vapor-color-info, $vapor-color-info, #ffffff)
+	primary: (mix($vapor-color-primary, #ffffff, 12%), mix($vapor-color-primary, #ffffff, 40%), $vapor-color-primary-strong, $vapor-color-primary, #ffffff),
+	success: (mix($vapor-color-success, #ffffff, 12%), mix($vapor-color-success, #ffffff, 40%), $vapor-color-success-strong, $vapor-color-success, #ffffff),
+	warning: (mix($vapor-color-warning, #ffffff, 12%), mix($vapor-color-warning, #ffffff, 40%), $vapor-color-warning-strong, $vapor-color-warning, #ffffff),
+	danger: (mix($vapor-color-danger, #ffffff, 12%), mix($vapor-color-danger, #ffffff, 40%), $vapor-color-danger-strong, $vapor-color-danger, #ffffff),
+	info: (mix($vapor-color-info, #ffffff, 12%), mix($vapor-color-info, #ffffff, 40%), $vapor-color-info-strong, $vapor-color-info, #ffffff)
 );
 
-/* 类型配色（深色模式）：深色底上叠加功能色的暗色变体 */
+/* 类型配色（深色模式）：深色底上叠加功能色的暗色变体。
+   朴素风格：底色 mix(暗色功能色, 深底) + 暗色功能色文字（对浅底 ≥ 5.1）。
+   实心风格：底色改用浅色基准色而非暗色亮色——暗色亮色配白字只有 1.7~2.8，几乎不可见。 */
 $vapor-tag-colors-dark: (
-	primary: (mix($vapor-color-primary-dark, $vapor-bg-dark, 18%), mix($vapor-color-primary-dark, $vapor-bg-dark, 45%), $vapor-color-primary-dark, $vapor-color-primary-dark, #ffffff),
-	success: (mix($vapor-color-success-dark, $vapor-bg-dark, 18%), mix($vapor-color-success-dark, $vapor-bg-dark, 45%), $vapor-color-success-dark, $vapor-color-success-dark, #ffffff),
-	warning: (mix($vapor-color-warning-dark, $vapor-bg-dark, 18%), mix($vapor-color-warning-dark, $vapor-bg-dark, 45%), $vapor-color-warning-dark, $vapor-color-warning-dark, #ffffff),
-	danger: (mix($vapor-color-danger-dark, $vapor-bg-dark, 18%), mix($vapor-color-danger-dark, $vapor-bg-dark, 45%), $vapor-color-danger-dark, $vapor-color-danger-dark, #ffffff),
-	info: (mix($vapor-color-info-dark, $vapor-bg-dark, 18%), mix($vapor-color-info-dark, $vapor-bg-dark, 45%), $vapor-color-info-dark, $vapor-color-info-dark, #ffffff)
+	primary: (mix($vapor-color-primary-dark, $vapor-bg-dark, 18%), mix($vapor-color-primary-dark, $vapor-bg-dark, 45%), $vapor-color-primary-dark, $vapor-color-primary, #ffffff),
+	success: (mix($vapor-color-success-dark, $vapor-bg-dark, 18%), mix($vapor-color-success-dark, $vapor-bg-dark, 45%), $vapor-color-success-dark, $vapor-color-success, #ffffff),
+	warning: (mix($vapor-color-warning-dark, $vapor-bg-dark, 18%), mix($vapor-color-warning-dark, $vapor-bg-dark, 45%), $vapor-color-warning-dark, $vapor-color-warning, #ffffff),
+	danger: (mix($vapor-color-danger-dark, $vapor-bg-dark, 18%), mix($vapor-color-danger-dark, $vapor-bg-dark, 45%), $vapor-color-danger-dark, $vapor-color-danger, #ffffff),
+	info: (mix($vapor-color-info-dark, $vapor-bg-dark, 18%), mix($vapor-color-info-dark, $vapor-bg-dark, 45%), $vapor-color-info-dark, $vapor-color-info, #ffffff)
 );
 
 /* 尺寸：(内边距X, 内边距Y, 字号, 行高, 圆角)，取值来自 theme.scss 公用尺寸 token */
@@ -33,16 +36,17 @@ $vapor-tag-sizes: (
 	large: (map-get($vapor-size-padding-x-tag, large), map-get($vapor-size-padding-y-tag, large), map-get($vapor-size-font, large), map-get($vapor-size-line-height, large), map-get($vapor-size-radius, large))
 );
 
+/* 基础样式取 medium 档 token，与 .vapor-tag--medium 的取值同源，改一处即全局联动 */
 .vapor-tag {
-	padding-left: 10px;
-	padding-right: 10px;
-	padding-top: 3px;
-	padding-bottom: 3px;
+	padding-left: map-get($vapor-size-padding-x-tag, medium);
+	padding-right: map-get($vapor-size-padding-x-tag, medium);
+	padding-top: map-get($vapor-size-padding-y-tag, medium);
+	padding-bottom: map-get($vapor-size-padding-y-tag, medium);
 	border-width: 1px;
 	border-style: solid;
-	border-radius: 5px;
-	font-size: 14px;
-	line-height: 22px;
+	border-radius: map-get($vapor-size-radius, medium);
+	font-size: map-get($vapor-size-font, medium);
+	line-height: map-get($vapor-size-line-height, medium);
 	text-align: center;
 	white-space: nowrap;
 }

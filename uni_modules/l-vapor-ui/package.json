@@ -10,7 +10,7 @@
 		"组件库",
 		"ui"
 	],
-	"repository": "",
+	"repository": "https://github.com/githublmy/l-vapor-ui",
 	"engines": {
 		"HBuilderX": "^5.38",
 		"uni-app-x": "^5.38"
@@ -22,8 +22,8 @@
 		],
 		"type": "component-vue",
 		"darkmode": "√",
-		"i18n": "√",
-		"widescreen": "√",
+		"i18n": "×",
+		"widescreen": "×",
 		"sale": {
 			"regular": {
 				"price": "0.00"

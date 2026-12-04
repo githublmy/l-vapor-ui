@@ -1,0 +1,264 @@
+#!/usr/bin/env node
+/**
+ * l-vapor-ui 对比度回归检查
+ *
+ * 用途：主题色板改动后，自动校验所有组件的文字 / 图形对比度是否仍满足 WCAG AA。
+ * 做法：编译各组件 index.scss → 解析产物 CSS → 按「同一组件 + 同一组修饰类」配对
+ *       前景色与背景色 → 按 WCAG 2.x 相对亮度公式计算对比度。
+ *
+ * 判定阈值：
+ *   - color（文字）：≥ 4.5:1（AA 正文）
+ *   - border-color（图形 / 描边）：≥ 3:1（WCAG 1.4.11 非文本对比度）
+ *
+ * 用法：node tools/contrast-check.js
+ * 退出码：0 = 全部达标；1 = 存在未达标项（可用于 CI 阻断）
+ *
+ * 依赖：sass（通过 npx 自动获取，无需本地 node_modules）
+ */
+
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { execSync } = require('child_process');
+
+const ROOT = path.resolve(__dirname, '..');
+const PLUGIN = path.join(ROOT, 'uni_modules', 'l-vapor-ui');
+const COMPONENTS = path.join(PLUGIN, 'components');
+
+/* 页面底色：与根目录 theme.json 的 bgColor 保持一致 */
+const PAGE_BG = { light: '#f8f8f8', dark: '#0f1216' };
+
+const TEXT_MIN = 4.5;
+const GRAPHIC_MIN = 3.0;
+
+/* ---------- 1. 编译 SCSS ---------- */
+function compile() {
+	const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'l-vapor-ui-sass-'));
+	const files = fs.readdirSync(COMPONENTS)
+		.map((dir) => path.join(COMPONENTS, dir, 'index.scss'))
+		.filter((f) => fs.existsSync(f));
+	if (files.length === 0) {
+		throw new Error('未找到组件样式：' + COMPONENTS);
+	}
+	for (const file of files) {
+		const out = path.join(outDir, path.basename(path.dirname(file)) + '.css');
+		// Windows 下 npx 是 .cmd，Node 18.20+ 起不允许无 shell 直接 spawn，故走 shell
+		const cmd = `npx --yes sass@1.77.8 --no-source-map --style=expanded "${file}" "${out}"`;
+		execSync(cmd, { stdio: ['ignore', 'ignore', 'inherit'] });
+	}
+	return outDir;
+}
+
+/* ---------- 2. 解析 CSS ---------- */
+function parseCss(css) {
+	const rules = [];
+	let i = 0;
+	let buf = '';
+	const stack = [];
+	css = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/@charset[^;]*;/g, '');
+	while (i < css.length) {
+		const c = css[i];
+		if (c === '{') {
+			const header = buf.trim();
+			buf = '';
+			if (header.startsWith('@media')) {
+				stack.push(header);
+				i++;
+				continue;
+			}
+			if (header.startsWith('@')) {
+				let depth = 1, j = i + 1;
+				while (j < css.length && depth > 0) {
+					if (css[j] === '{') depth++;
+					else if (css[j] === '}') depth--;
+					j++;
+				}
+				i = j;
+				continue;
+			}
+			let depth = 1, j = i + 1;
+			while (j < css.length && depth > 0) {
+				if (css[j] === '{') depth++;
+				else if (css[j] === '}') depth--;
+				j++;
+			}
+			const decls = {};
+			for (const line of css.slice(i + 1, j - 1).split(';')) {
+				const idx = line.indexOf(':');
+				if (idx < 0) continue;
+				const p = line.slice(0, idx).trim();
+				const v = line.slice(idx + 1).trim();
+				if (p && v) decls[p] = v;
+			}
+			const dark = stack.some((s) => /prefers-color-scheme:\s*dark/.test(s));
+			for (const sel of header.split(',')) {
+				rules.push({ sel: sel.trim(), decls, dark });
+			}
+			i = j;
+			continue;
+		}
+		if (c === '}') {
+			if (stack.length > 0) stack.pop();
+			buf = '';
+			i++;
+			continue;
+		}
+		buf += c;
+		i++;
+	}
+	return rules;
+}
+
+/* ---------- 3. 选择器特征 ---------- */
+function classesOf(sel) {
+	return (sel.match(/\.[A-Za-z0-9_-]+/g) || []).map((c) => c.slice(1));
+}
+function componentOf(sel) {
+	const first = classesOf(sel)[0];
+	if (!first) return '';
+	const cut = first.search(/__|--/);
+	return cut < 0 ? first : first.slice(0, cut);
+}
+function modifiersOf(sel) {
+	const set = new Set();
+	for (const cls of classesOf(sel)) {
+		const parts = cls.split('--');
+		for (let i = 1; i < parts.length; i++) set.add(parts[i]);
+	}
+	return [...set].sort().join('+');
+}
+
+/* ---------- 4. 颜色工具 ---------- */
+function hexOf(value) {
+	if (!value || value === 'transparent' || value === 'none') return null;
+	let m = value.match(/var\([^,]+,\s*(#[0-9a-fA-F]{3,8})\s*\)/);
+	if (!m) m = value.match(/(#[0-9a-fA-F]{3,8})\b/);
+	if (!m) return null;
+	let hex = m[1];
+	if (hex.length === 4) hex = '#' + hex[1] + hex[1] + hex[2] + hex[2] + hex[3] + hex[3];
+	return hex.slice(0, 7).toLowerCase();
+}
+function luminance(hex) {
+	const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((s) =>
+		s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4)
+	);
+	return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+}
+function contrast(a, b) {
+	const l1 = luminance(a);
+	const l2 = luminance(b);
+	const hi = Math.max(l1, l2);
+	const lo = Math.min(l1, l2);
+	return Math.round(((hi + 0.05) / (lo + 0.05)) * 100) / 100;
+}
+
+/* ---------- 5. 配对与检查 ----------
+   判定分三类：
+   - 文字（color）：必须 ≥ 4.5:1（AA 正文），不达标即阻断
+   - 功能性图形（loading 组件描边）：必须 ≥ 3:1（WCAG 1.4.11），不达标即阻断
+   - 装饰性描边（卡片边框、标签边框等）：仅作提示，不阻断
+     —— 描边与自身底色同色属于「填充的一部分」，不存在需要对比的边界；
+     描边与外层页面的低对比属于设计取舍，由使用者按需调整。
+*/
+function main() {
+	const outDir = compile();
+	let rules = [];
+	try {
+		for (const file of fs.readdirSync(outDir)) {
+			if (!file.endsWith('.css')) continue;
+			rules = rules.concat(parseCss(fs.readFileSync(path.join(outDir, file), 'utf8')));
+		}
+	} finally {
+		fs.rmSync(outDir, { recursive: true, force: true });
+	}
+
+	const text = [];
+	const functional = [];
+	const decorative = [];
+
+	for (const mode of ['light', 'dark']) {
+		const dark = mode === 'dark';
+		const pool = rules.filter((r) => r.dark === dark);
+		const bgRules = pool.filter((r) => r.decls['background-color']);
+
+		const findBg = (sel) => {
+			const comp = componentOf(sel);
+			const mods = modifiersOf(sel);
+			return bgRules.find((r) => componentOf(r.sel) === comp && modifiersOf(r.sel) === mods);
+		};
+
+		for (const rule of pool) {
+			// 文字
+			const colorValue = rule.decls['color'];
+			if (colorValue) {
+				const fg = hexOf(colorValue);
+				const bgRule = findBg(rule.sel);
+				const bg = bgRule ? hexOf(bgRule.decls['background-color']) : PAGE_BG[mode];
+				if (fg && bg) {
+					text.push({
+						mode, selector: rule.sel, fg, bg,
+						on: bgRule ? bgRule.sel : '页面底色',
+						ratio: contrast(fg, bg), min: TEXT_MIN
+					});
+				}
+			}
+			// 描边
+			const borderValue = rule.decls['border-color'];
+			if (borderValue) {
+				const fg = hexOf(borderValue);
+				const bgRule = findBg(rule.sel);
+				const bg = bgRule ? hexOf(bgRule.decls['background-color']) : null;
+				if (!fg) continue;
+				const isFunctional = rule.sel.includes('__loading');
+				if (isFunctional) {
+					if (bg) {
+						functional.push({
+							mode, selector: rule.sel, fg, bg,
+							on: bgRule.sel, ratio: contrast(fg, bg), min: GRAPHIC_MIN
+						});
+					}
+				} else if (bg && fg !== bg) {
+					// 装饰性描边：与自身底色不同才有对比可言，与外层页面的对比仅作提示
+					decorative.push({
+						mode, selector: rule.sel, fg, bg: PAGE_BG[mode],
+						on: '页面底色', ratio: contrast(fg, PAGE_BG[mode]), min: GRAPHIC_MIN
+					});
+				}
+			}
+		}
+	}
+
+	const blocking = [...text, ...functional];
+	const failed = blocking.filter((r) => r.ratio < r.min);
+
+	const print = (title, list, blockingRows) => {
+		console.log(`## ${title}\n`);
+		if (!list.length) {
+			console.log('（无）\n');
+			return;
+		}
+		console.log('| 前景 | 背景 | 对比度 | 阈值 | 判定 | 选择器 |');
+		console.log('| --- | --- | --- | --- | --- | --- |');
+		for (const r of list.slice().sort((a, b) => a.ratio - b.ratio)) {
+			const mark = blockingRows ? (r.ratio >= r.min ? '✅' : '❌') : 'ℹ️';
+			console.log(`| ${r.fg} | ${r.bg} | ${r.ratio}:1 | ${r.min}:1 | ${mark} | \`${r.selector}\` |`);
+		}
+		console.log('');
+	};
+
+	console.log('# l-vapor-ui 对比度检查\n');
+	console.log(`> 浅色模式页面底色 ${PAGE_BG.light}，深色模式页面底色 ${PAGE_BG.dark}\n`);
+	print('文字对比度（阻断项，阈值 4.5:1）', text, true);
+	print('功能性图形对比度（阻断项，阈值 3:1）', functional, true);
+	print('装饰性描边（提示项，不阻断）', decorative, false);
+
+	console.log(
+		`共 ${blocking.length} 项阻断检查，未达标 ${failed.length} 项` +
+			(failed.length
+				? '：\n' + failed.map((r) => `  - ${r.mode} ${r.selector} ${r.fg} on ${r.bg} = ${r.ratio}:1`).join('\n')
+				: ' ✅')
+	);
+	process.exit(failed.length ? 1 : 0);
+}
+
+main();

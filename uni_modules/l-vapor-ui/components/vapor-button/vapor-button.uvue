@@ -1,5 +1,5 @@
 <template>
-	<view class="vapor-button" :class="rootClass" :hover-class="hoverClass" :hover-stay-time="hoverStayTime" @click="onClick">
+	<view class="vapor-button" :class="rootClass" :hover-class="hoverClass" :hover-stay-time="props.hoverStayTime" @click="onClick">
 		<view class="vapor-button__loading-wrap" v-if="props.loading">
 			<loading class="vapor-button__loading" :class="loadingClass"></loading>
 		</view>
@@ -160,7 +160,6 @@
 
 	const rootClass = computed<string>(() => {
 		const classes: string[] = [
-			'vapor-button',
 			`vapor-button--${props.type}`,
 			`vapor-button--${props.variant}`,
 			`vapor-button--${props.size}`
@@ -175,7 +174,9 @@
 			classes.push('vapor-button--disabled')
 		}
 		if (props.customClass != '') {
-			classes.push(props.customClass)
+			// customClass 支持空格分隔的多个类名；
+			// 用 concat 而非 push，是为了兼容个别平台以数组形态传入的情况（展开一层，避免 join 时被逗号拼接）
+			return classes.concat([props.customClass]).join(' ')
 		}
 		return classes.join(' ')
 	})
@@ -214,10 +215,7 @@
 		return 'vapor-button--pressing'
 	})
 
-	// 松手后点击态保留时间，默认 60ms（原生 view 默认为 400ms，按压态会明显滞后）
-	const hoverStayTime = computed<number>(() => {
-		return props.hoverStayTime
-	})
+	// 点击态保留时间直接取 props.hoverStayTime（默认 60ms，比原生 view 的 400ms 更快消失）
 
 	function onClick(event : UniPointerEvent) {
 		if (props.disabled || props.loading) {

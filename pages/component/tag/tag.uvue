@@ -3,49 +3,85 @@
 		<text class="demo-section-title">类型 type</text>
 
 		<view class="demo-row">
-			<vapor-tag class="demo-item" type="primary">主要</vapor-tag>
-			<vapor-tag class="demo-item" type="success">成功</vapor-tag>
-			<vapor-tag class="demo-item" type="warning">警告</vapor-tag>
-			<vapor-tag class="demo-item" type="danger">危险</vapor-tag>
-			<vapor-tag class="demo-item" type="info">信息</vapor-tag>
+			<view class="demo-item">
+				<vapor-tag type="primary">主要</vapor-tag>
+			</view>
+			<view class="demo-item">
+				<vapor-tag type="success">成功</vapor-tag>
+			</view>
+			<view class="demo-item">
+				<vapor-tag type="warning">警告</vapor-tag>
+			</view>
+			<view class="demo-item">
+				<vapor-tag type="danger">危险</vapor-tag>
+			</view>
+			<view class="demo-item">
+				<vapor-tag type="info">信息</vapor-tag>
+			</view>
 		</view>
 
 		<text class="demo-section-title">朴素与实心 plain</text>
 
 		<view class="demo-row">
-			<vapor-tag class="demo-item" type="primary">朴素</vapor-tag>
-			<vapor-tag class="demo-item" type="primary" :plain="false">实心</vapor-tag>
-			<vapor-tag class="demo-item" type="success" :plain="false">实心</vapor-tag>
-			<vapor-tag class="demo-item" type="danger" :plain="false">实心</vapor-tag>
+			<view class="demo-item">
+				<vapor-tag type="primary">朴素</vapor-tag>
+			</view>
+			<view class="demo-item">
+				<vapor-tag type="primary" :plain="false">实心</vapor-tag>
+			</view>
+			<view class="demo-item">
+				<vapor-tag type="success" :plain="false">实心</vapor-tag>
+			</view>
+			<view class="demo-item">
+				<vapor-tag type="danger" :plain="false">实心</vapor-tag>
+			</view>
 		</view>
 
 		<text class="demo-section-title">尺寸 size</text>
 
 		<view class="demo-row">
-			<vapor-tag class="demo-item" type="primary" size="mini">极小</vapor-tag>
-			<vapor-tag class="demo-item" type="primary" size="small">小</vapor-tag>
-			<vapor-tag class="demo-item" type="primary" size="medium">中</vapor-tag>
-			<vapor-tag class="demo-item" type="primary" size="large">大</vapor-tag>
+			<view class="demo-item">
+				<vapor-tag type="primary" size="mini">极小</vapor-tag>
+			</view>
+			<view class="demo-item">
+				<vapor-tag type="primary" size="small">小</vapor-tag>
+			</view>
+			<view class="demo-item">
+				<vapor-tag type="primary" size="medium">中</vapor-tag>
+			</view>
+			<view class="demo-item">
+				<vapor-tag type="primary" size="large">大</vapor-tag>
+			</view>
 		</view>
 
 		<text class="demo-section-title">圆角 round</text>
 
 		<view class="demo-row">
-			<vapor-tag class="demo-item" type="primary" round>胶囊</vapor-tag>
-			<vapor-tag class="demo-item" type="success" :plain="false" round>实心胶囊</vapor-tag>
+			<view class="demo-item">
+				<vapor-tag type="primary" round>胶囊</vapor-tag>
+			</view>
+			<view class="demo-item">
+				<vapor-tag type="success" :plain="false" round>实心胶囊</vapor-tag>
+			</view>
 		</view>
 
 		<text class="demo-section-title">文本与插槽</text>
 
 		<view class="demo-row">
-			<vapor-tag class="demo-item" text="text 属性传入"></vapor-tag>
-			<vapor-tag class="demo-item">插槽传入</vapor-tag>
+			<view class="demo-item">
+				<vapor-tag text="text 属性传入"></vapor-tag>
+			</view>
+			<view class="demo-item">
+				<vapor-tag>插槽传入</vapor-tag>
+			</view>
 		</view>
 
 		<text class="demo-section-title">自定义样式类 customClass</text>
 
 		<view class="demo-row">
-			<vapor-tag class="demo-item" custom-class="demo-custom-tag">自定义标签</vapor-tag>
+			<view class="demo-item">
+				<vapor-tag custom-class="demo-custom-tag">自定义标签</vapor-tag>
+			</view>
 		</view>
 	</view>
 </template>
@@ -76,8 +112,12 @@
 		margin-bottom: 12px;
 	}
 
-	/* 同一行示例元素之间的间距 */
+	/* 示例元素的外层容器：只负责间距与横向排布。
+	   间距不直接挂在组件根节点上——样式隔离策略 2.0 下父组件样式不作用于子组件
+	   （仅 Web 端根节点可能受影响），挂在组件上会导致各端表现不一致。 */
 	.demo-item {
+		flex-direction: row;
+		align-items: center;
 		margin-right: 12px;
 		margin-bottom: 8px;
 	}

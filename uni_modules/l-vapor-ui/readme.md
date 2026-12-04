@@ -156,8 +156,85 @@
 
 全部组件的配色与尺寸均来自单一源 `theme.scss`，各组件通过 `@import '../../theme.scss';` 引入后派生自己的配色 / 尺寸 map，修改 `theme.scss` 即可全局联动：
 
-- **配色**：中性色为自调 slate 冷灰系，功能色为自调品牌色（primary `#2563eb` / success `#16a34a` / warning `#d97706` / danger `#dc2626` / info `#64748b`）；浅色背景（soft）与边框由 `mix()` 从功能色自动派生。
+- **配色**：中性色为自调 slate 冷灰系；功能色分两档，职责互不重叠——
+  - **基准色**（`$vapor-color-*`）用于「白底场景」：作白底上的文字色，或作实心底配白字。primary `#2563eb` / success `#15803d` / warning `#b45309` / danger `#dc2626` / info `#64748b`。
+  - **加深档**（`$vapor-color-*-strong`）用于「浅色底场景」：文字压在 `mix()` 派生的浅色底上（`vapor-tag` 朴素风格、`vapor-button` 柔和变体）。基准色压在浅底上会掉到 4.0~4.4，加深档对白 ≥ 6.4、对 12% 浅底 ≥ 5.3。
+  - 浅色背景（soft）与边框由 `mix()` 从基准色自动派生。
 - **尺寸**：`$vapor-size-*` 系列原子 token（高度 / 字号 / 行高 / 圆角 / 内边距），`button` / `tag` / `text` 的尺寸 map 全部由此派生，保证同名档位（`mini` / `small` / `medium` / `large`）跨组件一致。
+
+### 对比度
+
+组件内所有文字 / 文字型图标均按 WCAG 2.x 相对亮度公式验算，浅色与深色模式全部达到 AA（≥ 4.5:1）：
+
+| 场景 | 对比度区间 |
+| --- | --- |
+| 实心按钮 / 实心标签的白字 | 4.76 ~ 5.17:1 |
+| 朴素 / 虚线 / 文字按钮的功能色文字（白底） | 4.55 ~ 5.17:1 |
+| 朴素标签、柔和按钮的文字（浅色底） | 5.37 ~ 6.52:1 |
+| 深色模式功能色（深底） | 4.76 ~ 11.25:1 |
+
+`vapor-cell` 的箭头是功能指示而非纯装饰，默认色取 `$vapor-text-secondary`（对白 4.76:1），未使用对比度更低的 muted 色。
+
+### 宿主工程的深色模式
+
+组件已内置 `@media (prefers-color-scheme: dark)` 样式，但**宿主工程需要完成配置，媒体查询才会生效**。
+以下配置属于宿主工程职责，组件库不附带这些文件（它们会污染使用者的工程）。
+
+App 端只需让应用主题跟随系统：
+
+```jsonc
+// manifest.json
+{
+	"app": {
+		// App 端跟随系统主题（否则 appTheme 固定为 light，深色模式不触发）
+		"defaultAppTheme": "auto"
+	}
+}
+```
+
+小程序端额外需要 `darkmode` 与 `themeLocation`，并把 `theme.json` 放在**宿主工程根目录**
+（与 `pages.json` 同级，路径大小写敏感，不能放在 `static/` 下）：
+
+```jsonc
+// manifest.json
+{
+	"mp-weixin": { "darkmode": true, "themeLocation": "theme.json" },
+	"mp-alipay": { "darkmode": true, "themeLocation": "theme.json" }
+}
+```
+
+```jsonc
+// pages.json：导航栏与页面背景色改用主题变量，避免深色下导航栏仍是浅色
+{
+	"globalStyle": {
+		"navigationBarTextStyle": "@navTxtStyle",
+		"navigationBarBackgroundColor": "@navBgColor",
+		"backgroundColor": "@bgColor",
+		"backgroundTextStyle": "@bgTxtStyle"
+	}
+}
+```
+
+```jsonc
+// theme.json（宿主工程根目录）：仅能用于 pages.json 中的 @ 引用
+{
+	"light": {
+		"navBgColor": "#F8F8F8",
+		"navTxtStyle": "black",
+		"bgColor": "#F8F8F8",
+		"bgTxtStyle": "dark"
+	},
+	"dark": {
+		"navBgColor": "#0F1216",
+		"navTxtStyle": "white",
+		"bgColor": "#0F1216",
+		"bgTxtStyle": "light"
+	}
+}
+```
+
+> 注意：uni-app x 的 `app` 节点只识别 `defaultAppTheme`，`darkmode` / `themeLocation` 是小程序端的配置项。
+> App 端与 Web 端的 `theme.json` 固定读取工程根目录。
 
 组件内部同时暴露 CSS 变量并提供亮色 fallback，可在使用方覆盖：
 
@@ -243,6 +320,9 @@
 - App 平台不支持 `:active` 伪类，点击态统一使用 `hover-class` 实现。
 - 蒸汽模式不支持 `gap`，元素间距统一使用 `margin`。
 - `max-width` 仅支持像素值，不支持百分比。
+- 样式隔离策略 2.0 下，父组件（页面）样式不作用于子组件，仅 Web 端根节点可能受影响。因此：
+  - **间距与排版由外层 `<view>` 承载**，不要把页面 class 直接挂在组件标签上，否则各端表现不一致。
+  - 需要定制组件根节点时，使用组件开放的外部样式类（`custom-class` 等）或组件标签上的内联 `style`（内联样式不受隔离影响）。
 
 ## 平台支持
 

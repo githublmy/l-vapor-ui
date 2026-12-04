@@ -1,11 +1,11 @@
 <template>
 	<text class="vapor-text" :class="rootClass" :style="colorStyle" :max-lines="props.lines" :user-select="props.userSelect">
-		<text class="vapor-text__inner" :class="prefixClass" :style="colorStyle" v-if="props.prefix != ''">{{ props.prefix }}</text>
+		<text class="vapor-text__inner" :class="innerClass" :style="colorStyle" v-if="props.prefix != ''">{{ props.prefix }}</text>
 		<text class="vapor-text__inner" :class="innerClass" :style="colorStyle" v-if="hasDefaultSlot">
 			<slot :text="props.text" :type="props.type" :size="props.size"></slot>
 		</text>
 		<text class="vapor-text__inner" :class="innerClass" :style="colorStyle" v-else>{{ props.text }}</text>
-		<text class="vapor-text__inner" :class="suffixClass" :style="colorStyle" v-if="props.suffix != ''">{{ props.suffix }}</text>
+		<text class="vapor-text__inner" :class="innerClass" :style="colorStyle" v-if="props.suffix != ''">{{ props.suffix }}</text>
 	</text>
 </template>
 
@@ -132,7 +132,8 @@
 	})
 
 	// 内部 text 需要独立携带排版类（蒸汽模式样式不继承）
-	const innerBaseClass = computed<string[]>(() => {
+	// 前缀 / 正文 / 后缀三处结构一致，共用同一个类列表
+	const innerClass = computed<string>(() => {
 		const classes: string[] = [
 			`vapor-text__inner--${props.type}`,
 			`vapor-text__inner--${props.size}`
@@ -145,14 +146,14 @@
 		}
 		// 蒸汽模式样式不继承：customClass 需合并进内部文字节点，自定义配色才会作用于实际文字
 		if (props.customClass != '') {
-			classes.push(props.customClass)
+			// concat 而非 push：兼容个别平台以数组形态传入的情况（展开一层，避免 join 时被逗号拼接）
+			return classes.concat([props.customClass]).join(' ')
 		}
-		return classes
+		return classes.join(' ')
 	})
 
 	const rootClass = computed<string>(() => {
 		const classes: string[] = [
-			'vapor-text',
 			`vapor-text--${props.type}`,
 			`vapor-text--${props.size}`
 		]
@@ -163,21 +164,9 @@
 			classes.push(`vapor-text--${props.decoration}`)
 		}
 		if (props.customClass != '') {
-			classes.push(props.customClass)
+			return classes.concat([props.customClass]).join(' ')
 		}
 		return classes.join(' ')
-	})
-
-	const prefixClass = computed<string>(() => {
-		return innerBaseClass.value.join(' ')
-	})
-
-	const innerClass = computed<string>(() => {
-		return innerBaseClass.value.join(' ')
-	})
-
-	const suffixClass = computed<string>(() => {
-		return innerBaseClass.value.join(' ')
 	})
 
 	// 自定义颜色优先级高于 type 配色，使用内联 style 保证生效

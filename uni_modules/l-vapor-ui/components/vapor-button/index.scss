@@ -7,14 +7,14 @@
 @import '../../theme.scss';
 
 /* 类型配色：(实心底色, soft 变体底色, soft 变体文字色)
-   实心底与 plain/dashed/text 主色文字统一用 theme 功能色（primary/danger/info 对白 ≥ 4.5）。
-   soft 底由 mix() 派生，soft 文字沿用功能色。 */
+   实心底用基准色配白字（对白 ≥ 4.76，AA 达标）；
+   soft 变体文字压在 mix() 派生的浅底上，需用加深档，否则掉到 4.0~4.4。 */
 $vapor-button-colors: (
-	primary: ($vapor-color-primary, mix($vapor-color-primary, #ffffff, 12%), $vapor-color-primary),
+	primary: ($vapor-color-primary, mix($vapor-color-primary, #ffffff, 12%), $vapor-color-primary-strong),
 	success: ($vapor-color-success, mix($vapor-color-success, #ffffff, 12%), $vapor-color-success-strong),
 	warning: ($vapor-color-warning, mix($vapor-color-warning, #ffffff, 12%), $vapor-color-warning-strong),
-	danger: ($vapor-color-danger, mix($vapor-color-danger, #ffffff, 12%), $vapor-color-danger),
-	info: ($vapor-color-info, mix($vapor-color-info, #ffffff, 12%), $vapor-color-info)
+	danger: ($vapor-color-danger, mix($vapor-color-danger, #ffffff, 12%), $vapor-color-danger-strong),
+	info: ($vapor-color-info, mix($vapor-color-info, #ffffff, 12%), $vapor-color-info-strong)
 );
 
 /* 类型配色（深色模式）：soft 变体底色叠加在深色背景上，文字用深色亮字 */
@@ -26,7 +26,7 @@ $vapor-button-colors-dark: (
 	info: ($vapor-color-info-dark, mix($vapor-color-info-dark, $vapor-bg-dark, 18%), $vapor-color-info-dark)
 );
 
-/* 暗色模式实心底色：实心按钮统一白字，复用浅色功能色即可保证白字对功能色 ≥ 4.5，
+/* 暗色模式实心底色：实心按钮统一白字，复用浅色基准色即可保证白字对基准色 ≥ 4.76，
    与深色 soft 变体的亮字互不干扰。 */
 $vapor-button-solid-bg-dark: (
 	primary: $vapor-color-primary,
@@ -44,18 +44,19 @@ $vapor-button-sizes: (
 	large: (map-get($vapor-size-height, large), map-get($vapor-size-font, large), map-get($vapor-size-line-height, large), map-get($vapor-size-padding-x-control, large), map-get($vapor-size-radius, large))
 );
 
+/* 基础样式取 medium 档 token，与 .vapor-button--medium 的取值同源，改一处即全局联动 */
 .vapor-button {
 	display: flex;
 	flex-direction: row;
 	align-items: center;
 	justify-content: center;
-	height: 34px;
-	padding-left: 18px;
-	padding-right: 18px;
+	height: map-get($vapor-size-height, medium);
+	padding-left: map-get($vapor-size-padding-x-control, medium);
+	padding-right: map-get($vapor-size-padding-x-control, medium);
 	border-width: 1px;
 	border-style: solid;
 	border-color: transparent;
-	border-radius: 5px;
+	border-radius: map-get($vapor-size-radius, medium);
 	background-color: transparent;
 }
 

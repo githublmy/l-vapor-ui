@@ -6,12 +6,13 @@
  */
 @import '../../theme.scss';
 
-/* 类型配色：文字组件所有颜色都用作文字，success/warning 取加深档保证对白 ≥ 4.5 */
+/* 类型配色：文字组件所有颜色都用作文字，且直接压在白底上，
+   因此使用基准色即可（对白均 ≥ 4.5:1）；不需要额外的加深档 */
 $vapor-text-colors: (
 	default: $vapor-text-primary,
 	primary: $vapor-color-primary,
-	success: $vapor-color-success-strong,
-	warning: $vapor-color-warning-strong,
+	success: $vapor-color-success,
+	warning: $vapor-color-warning,
 	error: $vapor-color-danger
 );
 
