@@ -279,7 +279,7 @@
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `name` | `string` | `''` | 图标名称，取值为图标映射表中的键名；名称不存在时不渲染图标 |
-| `size` | `number \| string` | `16` | 图标尺寸，纯数字按 px 处理，带单位（如 `20px`、`2rem`）的字符串原样透传 |
+| `size` | `number \| string` | `16` | 图标尺寸，数字按 px 处理，纯数字字符串同样按 px 处理，带单位（如 `20px`、`2rem`、`30rpx`）的字符串原样透传给 CSS |
 | `type` | `'default' \| 'primary' \| 'success' \| 'warning' \| 'danger' \| 'info'` | `'default'` | 图标类型（配色） |
 | `color` | `string` | `''` | 自定义图标颜色，优先级高于 `type` 配色 |
 | `customClass` | `string` | `''` | 根节点附加样式类 |
@@ -290,6 +290,16 @@
 <vapor-icon name="search"></vapor-icon>
 <vapor-icon name="heart" type="danger" :size="24"></vapor-icon>
 <vapor-icon name="close" color="#909399" @click="onClose"></vapor-icon>
+```
+
+尺寸写法与 `vapor-input` 的 `labelWidth` 一致，数字与纯数字字符串按 px 处理，带单位的字符串原样透传：
+
+```html
+<vapor-icon name="star" :size="24" />     <!-- 24px -->
+<vapor-icon name="star" size="24" />       <!-- 24px -->
+<vapor-icon name="star" size="24px" />     <!-- 24px -->
+<vapor-icon name="star" size="40rpx" />    <!-- rpx -->
+<vapor-icon name="star" size="1.5rem" />   <!-- rem -->
 ```
 
 样式变量：`--vapor-icon-default-color`、`--vapor-icon-primary-color`、`--vapor-icon-success-color`、`--vapor-icon-warning-color`、`--vapor-icon-danger-color`、`--vapor-icon-info-color`，以及深色模式对应的 `-dark` 版本。

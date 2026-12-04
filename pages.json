@@ -47,6 +47,12 @@
 			"style": {
 				"navigationBarTitleText": "vapor-input"
 			}
+		},
+		{
+			"path": "pages/component/icon/icon",
+			"style": {
+				"navigationBarTitleText": "vapor-icon"
+			}
 		}
 	],
 	"globalStyle": {

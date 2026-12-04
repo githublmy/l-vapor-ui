@@ -7,6 +7,7 @@
 - 图标字体按平台分端加载：App 三端用插件自带的 `static/vapor-icons.ttf`（Android 不支持 woff/woff2），Web 用 `static/vapor-icons.woff2`，小程序端因 `@font-face` 无法引用本地字体文件而改用 base64 内嵌 woff2（自包含，不依赖网络）
 - `vapor-icon` 配色接入 `theme.scss` 色板，默认取各色板的「文字色档」，浅色模式对比度 4.67~5.75:1、深色模式 6.78~12.65:1；开放 `--vapor-icon-*-color` 及其深色模式变量
 - `vapor-icon` 的字号与自定义颜色走内联样式（蒸汽模式 `text` 的 `font-size` 与 `color` 不继承父级），类型配色走 class；App 端使用 `line-height: normal`，避免原生 `text` 按行高裁剪字形导致大尺寸图标顶部缺失
+- `vapor-icon` 的 `size` 支持带单位写法：数字与纯数字字符串按 px 处理，`20px` / `2rem` / `30rpx` 等带单位的字符串原样透传给 CSS（与 `vapor-input` 的 `labelWidth` 约定一致）
 - 组件库新增 `static/` 目录存放图标字体；图标源文件（`iconfont.json` 与字体文件）放在 `tools/icons/`，不随组件库分发
 - 宿主工程新增 `pages/component/icon/icon` 演示页，覆盖基础用法、尺寸、类型配色、自定义颜色、外部样式类、点击事件与全部 599 个图标
 

@@ -1,0 +1,209 @@
+<template>
+	<view class="demo-page">
+		<text class="demo-section-title">基础用法</text>
+
+		<view class="demo-row">
+			<view class="demo-item">
+				<vapor-icon name="search"></vapor-icon>
+			</view>
+			<view class="demo-item">
+				<vapor-icon name="close"></vapor-icon>
+			</view>
+			<view class="demo-item">
+				<vapor-icon name="home"></vapor-icon>
+			</view>
+			<view class="demo-item">
+				<vapor-icon name="user"></vapor-icon>
+			</view>
+			<view class="demo-item">
+				<vapor-icon name="setting"></vapor-icon>
+			</view>
+			<view class="demo-item">
+				<vapor-icon name="star"></vapor-icon>
+			</view>
+			<view class="demo-item">
+				<vapor-icon name="heart"></vapor-icon>
+			</view>
+			<view class="demo-item">
+				<vapor-icon name="bell"></vapor-icon>
+			</view>
+			<view class="demo-item">
+				<vapor-icon name="camera"></vapor-icon>
+			</view>
+			<view class="demo-item">
+				<vapor-icon name="calendar"></vapor-icon>
+			</view>
+		</view>
+
+		<text class="demo-section-title">尺寸 size</text>
+
+		<view class="demo-row">
+			<view class="demo-item">
+				<vapor-icon name="star" :size="14"></vapor-icon>
+			</view>
+			<view class="demo-item">
+				<vapor-icon name="star" :size="20"></vapor-icon>
+			</view>
+			<view class="demo-item">
+				<vapor-icon name="star" :size="28"></vapor-icon>
+			</view>
+			<view class="demo-item">
+				<vapor-icon name="star" :size="36"></vapor-icon>
+			</view>
+		</view>
+
+		<text class="demo-section-title">尺寸带单位 size</text>
+		<text class="demo-hint">数字与纯数字字符串按 px 处理，带单位的字符串原样透传给 CSS</text>
+
+		<view class="demo-row">
+			<view class="demo-item">
+				<vapor-icon name="star" size="24"></vapor-icon>
+			</view>
+			<view class="demo-item">
+				<vapor-icon name="star" size="24px"></vapor-icon>
+			</view>
+			<view class="demo-item">
+				<vapor-icon name="star" size="40rpx"></vapor-icon>
+			</view>
+			<view class="demo-item">
+				<vapor-icon name="star" size="1.5rem"></vapor-icon>
+			</view>
+		</view>
+
+		<text class="demo-section-title">类型 type</text>
+
+		<view class="demo-row">
+			<view class="demo-item">
+				<vapor-icon name="alert" type="default"></vapor-icon>
+			</view>
+			<view class="demo-item">
+				<vapor-icon name="alert" type="primary"></vapor-icon>
+			</view>
+			<view class="demo-item">
+				<vapor-icon name="alert" type="success"></vapor-icon>
+			</view>
+			<view class="demo-item">
+				<vapor-icon name="alert" type="warning"></vapor-icon>
+			</view>
+			<view class="demo-item">
+				<vapor-icon name="alert" type="danger"></vapor-icon>
+			</view>
+			<view class="demo-item">
+				<vapor-icon name="alert" type="info"></vapor-icon>
+			</view>
+		</view>
+
+		<text class="demo-section-title">自定义颜色 color</text>
+
+		<view class="demo-row">
+			<view class="demo-item">
+				<vapor-icon name="heart" color="#fa3534" :size="24"></vapor-icon>
+			</view>
+			<view class="demo-item">
+				<vapor-icon name="star" color="#ff9900" :size="24"></vapor-icon>
+			</view>
+			<view class="demo-item">
+				<vapor-icon name="like" color="#19be6b" :size="24"></vapor-icon>
+			</view>
+		</view>
+
+		<text class="demo-section-title">自定义样式类 customClass</text>
+
+		<view class="demo-row">
+			<view class="demo-item">
+				<vapor-icon name="rocket" custom-class="demo-custom-icon"></vapor-icon>
+			</view>
+		</view>
+
+		<text class="demo-section-title">点击事件 click</text>
+
+		<view class="demo-row">
+			<view class="demo-item">
+				<vapor-icon name="search" :size="24" @click="onIconClick"></vapor-icon>
+			</view>
+			<text class="demo-hint">点击放大镜图标触发 click</text>
+		</view>
+
+		<text class="demo-section-title">全部图标（共 {{ iconNames.length }} 个）</text>
+		<text class="demo-hint">名称取自 iconfont 项目的 font_class，详见 components/vapor-icon/icons.ts</text>
+
+		<view class="demo-grid">
+			<view class="demo-grid-item" v-for="item in iconNames" :key="item">
+				<vapor-icon :name="item" :size="22"></vapor-icon>
+				<text class="demo-grid-label">{{ item }}</text>
+			</view>
+		</view>
+	</view>
+</template>
+
+<script setup lang="ts">
+	// 图标清单来自组件库内自动生成的映射表，路径与官方组件库保持一致写法
+	import { iconNames } from '../../../uni_modules/l-vapor-ui/components/vapor-icon/icons'
+
+	function onIconClick() {
+		uni.showToast({ title: '图标被点击', icon: 'none' })
+	}
+</script>
+
+<style lang="scss">
+	.demo-page {
+		flex-direction: column;
+		padding: 16px;
+	}
+
+	.demo-section-title {
+		margin-top: 16px;
+		margin-bottom: 12px;
+		font-size: 15px;
+		font-weight: 600;
+		color: #303133;
+	}
+
+	.demo-row {
+		flex-direction: row;
+		flex-wrap: wrap;
+		align-items: center;
+		margin-bottom: 12px;
+	}
+
+	/* 示例元素的外层容器：只负责间距与横向排布。
+	   间距不直接挂在组件根节点上——样式隔离策略 2.0 下父组件样式不作用于子组件
+	   （仅 Web 端根节点可能受影响），挂在组件上会导致各端表现不一致。 */
+	.demo-item {
+		flex-direction: row;
+		align-items: center;
+		margin-right: 12px;
+		margin-bottom: 8px;
+	}
+
+	.demo-hint {
+		font-size: 12px;
+		color: #909399;
+		margin-bottom: 8px;
+	}
+
+	.demo-custom-icon {
+		color: #7c4dff;
+		font-size: 24px;
+	}
+
+	/* 全部图标网格 */
+	.demo-grid {
+		flex-direction: row;
+		flex-wrap: wrap;
+	}
+
+	.demo-grid-item {
+		width: 25%;
+		flex-direction: column;
+		align-items: center;
+		margin-bottom: 12px;
+	}
+
+	.demo-grid-label {
+		margin-top: 4px;
+		font-size: 10px;
+		color: #909399;
+		text-align: center;
+	}
+</style>
