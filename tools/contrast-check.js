@@ -33,6 +33,8 @@ const TEXT_MIN = 4.5;
 const GRAPHIC_MIN = 3.0;
 /* 品牌填充（实心按钮 / 实心标签）上的白字：按 WCAG 1.4.11 非文本对比度判定 */
 const FILL_TEXT_MIN = 3.0;
+/* 失效控件的修饰类：WCAG 1.4.3 规定失效组件的文字没有对比度要求，只提示不阻断 */
+const INACTIVE_MODIFIERS = ['disabled', 'placeholder', 'muted'];
 
 /* 已知例外：色板与 uView Pro 保持一致的两个品牌色
    success #19be6b / warning #ff9900 上的白字对比度为 2.44 / 2.14:1，低于 3:1。
@@ -168,13 +170,15 @@ function contrast(a, b) {
 }
 
 /* ---------- 5. 配对与检查 ----------
-   判定分五类：
+   判定分六类：
    - 文字（color）：必须 ≥ 4.5:1（AA 正文），不达标即阻断
    - 品牌填充上的白字：必须 ≥ 3:1（WCAG 1.4.11 非文本对比度），不达标即阻断
      —— 实心按钮 / 实心标签的底色是品牌色块，白字按非文本门槛判定；
      uView Pro 同款的 success / warning 两色登记为已知例外（见 FILL_TEXT_EXCEPTIONS），
      文字型场景仍走 4.5:1
    - 功能性图形（loading 组件描边）：必须 ≥ 3:1（WCAG 1.4.11），不达标即阻断
+   - 失效控件文字（--disabled / --placeholder / --muted）：仅作提示，不阻断
+     —— WCAG 1.4.3 明确「失效用户界面组件的文字没有对比度要求」
    - 品牌填充与页面底色的对比：仅作提示（填充色块在页面上的可辨识度）
    - 装饰性描边（卡片边框、标签边框等）：仅作提示，不阻断
      —— 描边与自身底色同色属于「填充的一部分」，不存在需要对比的边界；
@@ -194,6 +198,7 @@ function main() {
 
 	const text = [];
 	const fillText = [];
+	const inactiveText = [];
 	const functional = [];
 	const decorative = [];
 	const fillVsPage = [];
@@ -220,13 +225,21 @@ function main() {
 					// 品牌填充上的白字按 3:1 判定，其余文字一律 4.5:1
 					const onFill = !!bgRule && /--(solid|filled)/.test(bgRule.sel) && /^#(ffffff|fff)$/.test(fg);
 					const exception = onFill ? findFillException(fg, bg) : null;
+					// 失效控件（--disabled / --placeholder / --muted）按 WCAG 1.4.3 不作对比度要求
+					const inactive = modifiersOf(rule.sel).split('+').some((m) => INACTIVE_MODIFIERS.includes(m));
 					const row = {
 						mode, selector: rule.sel, fg, bg,
 						on: bgRule ? bgRule.sel : '页面底色',
 						ratio: contrast(fg, bg), min: onFill ? FILL_TEXT_MIN : TEXT_MIN,
 						exempt: exception ? exception.reason : null
 					};
-					(onFill ? fillText : text).push(row);
+					if (onFill) {
+						fillText.push(row);
+					} else if (inactive) {
+						inactiveText.push(row);
+					} else {
+						text.push(row);
+					}
 				}
 			}
 			// 描边
@@ -293,6 +306,7 @@ function main() {
 	print('文字对比度（阻断项，阈值 4.5:1）', text, true);
 	print('品牌填充上的白字（阻断项，阈值 3:1，按 WCAG 1.4.11 非文本对比度判定）', fillText, true);
 	print('功能性图形对比度（阻断项，阈值 3:1）', functional, true);
+	print('失效控件文字（提示项，不阻断，WCAG 1.4.3 失效组件豁免）', inactiveText, false);
 	print('品牌填充与页面底色（提示项，不阻断）', fillVsPage, false);
 	print('装饰性描边（提示项，不阻断）', decorative, false);
 

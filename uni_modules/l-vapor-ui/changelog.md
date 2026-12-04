@@ -42,3 +42,16 @@
 - 插件元数据修正：`dcloudext.i18n` 与 `widescreen` 由 `√` 改为 `×`（组件库不含多语言机制，宽屏未验证），`repository` 填入仓库地址
 - 类型色板与组件样式整体对齐 uView Pro（<https://gitee.com/anyup/uView-Pro>）：朴素标签改为 uView 的 light 模式（浅色底 + 禁用色描边 + 文字色），柔和变体底色改用 uView 浅色底档，实心按钮按下时切到 `--u-type-*-dark` 色；按钮尺寸对齐 uView 的 rpx 体系（`mini` 25px / `small` 30px / `medium` 40px / `large` 50px），标签字号收到 10~12px、圆角 3px；`vapor-text` / `vapor-cell` / `vapor-card` 的中性色同步换成 uView 灰阶
 - 实心按钮 / 实心标签上的白字在 success `#19be6b`（2.44:1）、warning `#ff9900`（2.14:1）上低于 3:1，作为与 uView Pro 一致的已知例外登记在 `tools/contrast-check.js` 的 `FILL_TEXT_EXCEPTIONS` 中（输出中标为「⚠️ 例外」并打印原因），除此之外任何填充色低于 3:1 仍然阻断；其余所有文字场景严格满足 AA 4.5:1
+- 新增 `vapor-tree-view` 树形视图组件（由独立的 `tree-view` 插件并入组件库）：支持展开 / 收起、单选高亮、复选框多选与半选态、搜索定位、节点禁用、`selectableType="leaf"` 只选叶子、加载态与空态，基于 `list-view` 虚拟列表实现，大数据量下只渲染可见行
+- `vapor-tree-view` 按组件库规范重整：组件名 `VaporTreeView`，样式类由 `tree_*` 改为 `vapor-tree-view__*`；样式抽到组件目录下的 `index.scss`，配色改由 `theme.scss` 色板与 CSS 变量驱动并补齐深色模式；外部样式类统一为 `customClass` / `customNodeClass` / `customLabelClass` / `customSearchClass`；`themeColor` 留空时改用组件库主题色（填充用品牌色、文字用同色相加深档以保证对比度）
+- `tools/contrast-check.js` 新增「失效控件文字」判定类别：`--disabled` / `--placeholder` / `--muted` 修饰类的文字按 WCAG 1.4.3「失效用户界面组件的文字没有对比度要求」仅作提示、不阻断
+- 宿主工程首页的组件导航补上 `vapor-tree-view` 演示页入口（树形视图的完整用法在独立演示页呈现）
+- 补充 `vapor-tree-view` 的基座依赖说明：搜索框（`searchable`）使用内置 `input` 组件，App 端属 `uni-form` 模块，需使用包含该模块的基座（自定义调试基座需重新制作）；不开启 `searchable` 时组件不渲染 `input`，不依赖该模块
+- 新增 `vapor-input` 输入框组件：支持 `v-model` 双向绑定、左侧标签（`label` / `labelWidth`）、前后缀（`prefix` / `suffix` 插槽）、清除按钮（`clearable`）、禁用与只读、聚焦态主题色（`themeColor`）、三种外观（`variant`：描边 / 浅灰底 / 下划线）与四档尺寸（`size`），并提供 `focus()` / `blur()` / `clear()` 三个 ref 方法
+- `vapor-input` 样式接入 `theme.scss` 色板与尺寸 token，开放 12 个 CSS 变量（含深色模式版本）；清除按钮的叉号用 CSS 绘制，不依赖图标字体与图片资源；内置 `input` 无 `readonly` 属性，只读态以 `disabled` 实现，并在文档中标注该平台差异
+- `theme.scss` 新增输入框专用的水平内边距 token `$vapor-size-padding-x-input`（mini 6px / small 8px / medium 10px / large 12px，对齐 uView Pro 的 `u-input`）：`vapor-input` 原先沿用按钮档的 20px 内边距，文字离边框过远，改用独立档位后各尺寸同步收紧
+- 修复 `vapor-input` 下划线变体（`variant="underline"`）底边呈弧形：尺寸档的 `border-radius` 与下划线变体同为单类选择器、权重相同，圆角未被稳定覆盖。现改用复合选择器 `.vapor-input.vapor-input--underline`（权重更高）并显式置 `border-radius: 0px`，边框改为「三边透明 + 底边实色」，底边为直线且与其它变体保持同样的 1px 边框盒模型
+- 修复 `vapor-input` 点击后聚焦边框延迟出现：App 端内置 `input` 的 `focus` 事件要等输入法就绪后才派发（实测手指按下 → focus 事件到达约 190ms），此前聚焦态完全依赖该事件，导致边框在键盘上屏后才变色。现改为「触摸预热」——容器 `touchstart` 时先点亮聚焦态（实测状态翻转在手指按下后 3ms 完成、21ms 出帧），原生 `focus` 事件到达后接管；若一直等不到 `focus`（点到的是容器留白而非输入框），500ms 后自动还原；触摸事件绑在包裹 `view` 上而非原生 `input`，各平台均支持
+- 修复 `vapor-input` 的 `labelWidth` 传入数字字符串时触发 `Invalid prop: type check failed` 警告：属性类型改为 `number | string`，内部统一归一化为数字（`parseInt` 后取正数，非法值按 0 处理）；同时在组件库文档新增「属性传值约定」一节，说明数值型属性需用 `:` 绑定
+- `vapor-input` 演示页新增「密码输入（password）」示例：纯密码框与「标签 + 清除按钮」的密码框各一组，两者独立绑定；密码用布尔属性 `password` 控制（uni-app x 内置 `input` 的 `type` 合法值不含 `password`），实测 App 端掩码渲染正常
+- `vapor-input` 的 `labelWidth` 支持带单位：数字按 px 处理（`64` → `64px`），纯数字字符串同样按 px 处理，带单位的字符串（`"64px"` / `"50%"` / `"300rpx"` / `"2rem"`）原样透传给 CSS；实测 App 端 `:label-width="64"` 与 `label-width="64px"` 渲染位置完全一致，`label-width="30%"` 百分比生效，`label-width="300rpx"` 在 360px 逻辑宽度设备上等于 144px（符合「750rpx = 屏幕宽度」）

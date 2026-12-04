@@ -110,6 +110,11 @@ $vapor-size-radius: (mini: 4px, small: 4px, medium: 5px, large: 6px);
 $vapor-size-padding-x-control: (mini: 10px, small: 15px, medium: 20px, large: 20px);
 $vapor-size-padding-x-tag: (mini: 6px, small: 8px, medium: 11px, large: 13px);
 
+/* 水平内边距：输入框（input）单独一档，比按钮控件更紧凑
+   输入框是「有边框的文本区」，留白过大会让文字离边框过远；
+   取值对齐 uView Pro 的 u-input（默认左右 10px）。 */
+$vapor-size-padding-x-input: (mini: 6px, small: 8px, medium: 10px, large: 12px);
+
 /* 垂直内边距（tag 等由 padding 撑高的组件） */
 $vapor-size-padding-y-tag: (mini: 3px, small: 4px, medium: 6px, large: 7px);
 

@@ -1,0 +1,178 @@
+<template>
+	<view class="demo-page">
+		<text class="demo-section-title">基础用法（单选）</text>
+
+		<view class="demo-block">
+			<view class="demo-tree-wrap">
+				<vapor-tree-view :data="treeData" v-model="selectedKey" @node-click="onNodeClick"></vapor-tree-view>
+			</view>
+		</view>
+
+		<text class="demo-section-title">选中节点</text>
+
+		<view class="demo-block">
+			<text class="demo-info">{{ selectedInfo }}</text>
+		</view>
+
+		<text class="demo-section-title">多选（checkable，含半选态）</text>
+
+		<view class="demo-block">
+			<view class="demo-tree-wrap">
+				<vapor-tree-view :data="treeData" v-model="checkedKeys" checkable @check="onCheck"></vapor-tree-view>
+			</view>
+		</view>
+
+		<text class="demo-section-title">已勾选</text>
+
+		<view class="demo-block">
+			<text class="demo-info">{{ checkedInfo }}</text>
+		</view>
+
+		<text class="demo-section-title">搜索定位（searchable）</text>
+
+		<!-- 搜索框使用内置 input 组件，App 端属 uni-form 模块：基座不含该模块时会报
+		     「uni-form 模块不存在，请重新打自定义基座」，需使用包含 uni-form 的自定义调试基座 -->
+		<view class="demo-block">
+			<view class="demo-tree-wrap">
+				<vapor-tree-view :data="treeData" searchable :default-expand-all="true"></vapor-tree-view>
+			</view>
+		</view>
+
+		<text class="demo-section-title">只能选叶子节点（selectableType="leaf"）</text>
+
+		<view class="demo-block">
+			<view class="demo-tree-wrap">
+				<vapor-tree-view :data="treeData" selectable-type="leaf" v-model="leafSelectedKey"></vapor-tree-view>
+			</view>
+		</view>
+
+		<text class="demo-section-title">禁用节点</text>
+
+		<view class="demo-block">
+			<view class="demo-tree-wrap">
+				<vapor-tree-view :data="treeDataWithDisabled" :default-expand-all="true"></vapor-tree-view>
+			</view>
+		</view>
+
+		<text class="demo-section-title">自定义样式类</text>
+
+		<view class="demo-block">
+			<view class="demo-tree-wrap">
+				<vapor-tree-view :data="treeData" custom-class="demo-custom-tree" custom-node-class="demo-custom-node"></vapor-tree-view>
+			</view>
+		</view>
+	</view>
+</template>
+
+<script setup lang="ts">
+	// easycom 规则：uni_modules/<插件ID>/components/<组件名>/<组件名>.uvue
+	// 无需 import、无需 components 注册即可直接使用
+
+	type DemoNode = {
+		id: string
+		label: string
+		children?: DemoNode[]
+		disabled?: boolean
+	}
+
+	const treeData: DemoNode[] = [
+		{
+			id: '1',
+			label: '总部',
+			children: [
+				{
+					id: '1-1',
+					label: '技术中心',
+					children: [
+						{ id: '1-1-1', label: '前端组' },
+						{ id: '1-1-2', label: '后端组' }
+					]
+				},
+				{
+					id: '1-2',
+					label: '运营中心',
+					children: [
+						{ id: '1-2-1', label: '内容组' },
+						{ id: '1-2-2', label: '增长组' }
+					]
+				},
+				{ id: '1-3', label: '财务中心' }
+			]
+		}
+	]
+
+	const treeDataWithDisabled: DemoNode[] = [
+		{
+			id: '2',
+			label: '集团',
+			children: [
+				{ id: '2-1', label: '研发中心' },
+				{ id: '2-2', label: '已冻结的节点', disabled: true }
+			]
+		}
+	]
+
+	const selectedKey = ref<string | number | null>(null)
+	const leafSelectedKey = ref<string | number | null>(null)
+	const checkedKeys = ref<(string | number)[]>([])
+
+	const selectedInfo = computed<string>(() => {
+		return selectedKey.value == null ? '未选中' : '已选中：' + selectedKey.value
+	})
+
+	const checkedInfo = computed<string>(() => {
+		return checkedKeys.value.length === 0 ? '未勾选' : '已勾选：' + checkedKeys.value.join('、')
+	})
+
+	function onNodeClick(payload: any) {
+		console.log('node-click', payload.key, payload.path)
+	}
+
+	function onCheck(payload: any) {
+		console.log('check', payload.key, payload.checked)
+	}
+</script>
+
+<style lang="scss">
+	.demo-page {
+		flex-direction: column;
+		padding: 16px;
+	}
+
+	.demo-section-title {
+		margin-top: 16px;
+		margin-bottom: 12px;
+		font-size: 15px;
+		font-weight: 600;
+		color: #303133;
+	}
+
+	.demo-block {
+		margin-bottom: 12px;
+	}
+
+	/* 树视图需要确定高度才能滚动：外层容器限高，内部组件 flex:1 撑满 */
+	.demo-tree-wrap {
+		height: 260px;
+		border-radius: 6px;
+		border-width: 1px;
+		border-style: solid;
+		border-color: #dcdfe6;
+		overflow: hidden;
+	}
+
+	.demo-info {
+		font-size: 14px;
+		line-height: 22px;
+		color: #606266;
+	}
+
+	/* 外部样式类：作用于组件根节点 / 节点行 */
+	.demo-custom-tree {
+		background-color: #f3f4f6;
+	}
+
+	.demo-custom-node {
+		background-color: #f3f4f6;
+	}
+</style>

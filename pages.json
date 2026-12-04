@@ -35,6 +35,18 @@
 			"style": {
 				"navigationBarTitleText": "vapor-cell"
 			}
+		},
+		{
+			"path": "pages/component/tree-view/tree-view",
+			"style": {
+				"navigationBarTitleText": "vapor-tree-view"
+			}
+		},
+		{
+			"path": "pages/component/input/input",
+			"style": {
+				"navigationBarTitleText": "vapor-input"
+			}
 		}
 	],
 	"globalStyle": {

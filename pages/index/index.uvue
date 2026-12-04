@@ -20,7 +20,9 @@
 		{ name: 'vapor-text 文本', url: '/pages/component/text/text' },
 		{ name: 'vapor-tag 标签', url: '/pages/component/tag/tag' },
 		{ name: 'vapor-card 卡片', url: '/pages/component/card/card' },
-		{ name: 'vapor-cell 单元格', url: '/pages/component/cell/cell' }
+		{ name: 'vapor-cell 单元格', url: '/pages/component/cell/cell' },
+		{ name: 'vapor-tree-view 树形视图', url: '/pages/component/tree-view/tree-view' },
+		{ name: 'vapor-input 输入框', url: '/pages/component/input/input' }
 	]
 
 	function goPage(url : string) {

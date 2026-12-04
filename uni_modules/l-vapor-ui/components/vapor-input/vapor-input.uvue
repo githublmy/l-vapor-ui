@@ -1,0 +1,427 @@
+<template>
+	<view class="vapor-input" :class="rootClass" :style="focusStyle" @touchstart="onTouchStart">
+		<!-- 左侧标签 -->
+		<text class="vapor-input__label" :class="props.customLabelClass" :style="labelStyle" v-if="props.label != ''">{{ props.label }}</text>
+
+		<!-- 前缀内容 -->
+		<slot name="prefix">
+			<text class="vapor-input__prefix" :class="props.customPrefixClass" v-if="props.prefix != ''">{{ props.prefix }}</text>
+		</slot>
+
+		<!--
+			输入框：蒸汽模式下为内置原生组件，App 端属 uni-form 模块，
+			自定义调试基座需包含该模块（否则运行时报「uni-form 模块不存在」）。
+			样式隔离 2.0 下组件自身样式可作用于内部节点，但父页面样式不生效。
+		-->
+		<input
+			ref="inputRef"
+			class="vapor-input__field"
+			:class="fieldClass"
+			:value="props.modelValue"
+			:type="props.type"
+			:password="props.password"
+			:placeholder="props.placeholder"
+			placeholder-class="vapor-input--placeholder"
+			:disabled="isDisabled"
+			:maxlength="props.maxlength"
+			:focus="props.focus"
+			:confirm-type="props.confirmType"
+			:adjust-position="props.adjustPosition"
+			:cursor-color="props.cursorColor"
+			@input="onInput"
+			@focus="onFocus"
+			@blur="onBlur"
+			@confirm="onConfirm"
+		/>
+
+		<!-- 清除按钮：叉号用 CSS 绘制，避免依赖图标字体与图片资源 -->
+		<view class="vapor-input__clear" :class="props.customClearClass"
+			:hover-class="props.clearable ? 'vapor-input__clear--hover' : 'none'"
+			@touchstart.stop
+			v-if="showClear" @click="onClear">
+			<view class="vapor-input__clear-icon">
+				<view class="vapor-input__clear-line vapor-input__clear-line--a"></view>
+				<view class="vapor-input__clear-line vapor-input__clear-line--b"></view>
+			</view>
+		</view>
+
+		<!-- 后缀内容 -->
+		<slot name="suffix">
+			<text class="vapor-input__suffix" :class="props.customSuffixClass" v-if="props.suffix != ''">{{ props.suffix }}</text>
+		</slot>
+	</view>
+</template>
+
+<script setup lang="ts">
+	/**
+	 * vapor-input 输入框
+	 * @description 单行输入框，支持标签、前后缀、清除按钮、禁用 / 只读、聚焦态与三种外观
+	 * @uniPlatform {
+	 *   "app": {
+	 *     "android": { "unixVaporVer": "5.38" },
+	 *     "ios": { "unixVaporVer": "5.38" },
+	 *     "harmony": { "unixVaporVer": "5.38" }
+	 *   },
+	 *   "mp": { "weixin": { "unixVer": "5.38" } },
+	 *   "web": { "unixVer": "5.38" }
+	 * }
+	 */
+
+	type Props = {
+		/**
+		 * @description 绑定值，配合 v-model 使用
+		 * @default ""
+		 */
+		modelValue? : string
+		/**
+		 * @description 输入类型，可选 text / number / digit / idcard / tel / email / url / search / nickname
+		 * @default "text"
+		 */
+		type? : string
+		/**
+		 * @description 是否为密码类型：输入内容以掩码显示（内置 input 的 password 属性，type 的合法值不含 password）
+		 * @default false
+		 */
+		password? : boolean
+		/**
+		 * @description 占位文案
+		 * @default ""
+		 */
+		placeholder? : string
+		/**
+		 * @description 是否禁用
+		 * @default false
+		 */
+		disabled? : boolean
+		/**
+		 * @description 是否只读：不可编辑，外观保持正常（与 disabled 的区别是不置灰）
+		 * @default false
+		 */
+		readonly? : boolean
+		/**
+		 * @description 是否显示清除按钮（有值且非禁用 / 只读时显示）
+		 * @default false
+		 */
+		clearable? : boolean
+		/**
+		 * @description 最大输入长度，-1 表示不限制
+		 * @default -1
+		 */
+		maxlength? : number
+		/**
+		 * @description 是否自动聚焦
+		 * @default false
+		 */
+		focus? : boolean
+		/**
+		 * @description 键盘右下角按钮文案，可选 done / go / next / search / send / return
+		 * @default "done"
+		 */
+		confirmType? : string
+		/**
+		 * @description 软键盘弹出时是否自动上推页面
+		 * @default true
+		 */
+		adjustPosition? : boolean
+		/**
+		 * @description 光标颜色，留空使用系统默认
+		 * @default ""
+		 */
+		cursorColor? : string
+		/**
+		 * @description 尺寸档，可选 mini / small / medium / large
+		 * @default "medium"
+		 */
+		size? : string
+		/**
+		 * @description 外观样式，可选 outlined（描边）/ filled（浅灰底）/ underline（下划线）
+		 * @default "outlined"
+		 */
+		variant? : string
+		/**
+		 * @description 左侧标签文案
+		 * @default ""
+		 */
+		label? : string
+		/**
+		 * @description 左侧标签固定宽度：数字按 px 处理（64 → 64px），带单位的字符串原样透传（"64px" / "50%" / "2rem"）；0 或空表示自适应
+		 * @default 0
+		 */
+		labelWidth? : number | string
+		/**
+		 * @description 前缀文本（配合 prefix 插槽使用）
+		 * @default ""
+		 */
+		prefix? : string
+		/**
+		 * @description 后缀文本（配合 suffix 插槽使用）
+		 * @default ""
+		 */
+		suffix? : string
+		/**
+		 * @description 聚焦时的主题色（描边 / 下划线颜色），留空使用组件库主题色
+		 * @default ""
+		 */
+		themeColor? : string
+		/**
+		 * @description 根节点样式类
+		 * @default ""
+		 */
+		customClass? : string.ClassString
+		/**
+		 * @description 输入框样式类
+		 * @default ""
+		 */
+		customInputClass? : string.ClassString
+		/**
+		 * @description 标签样式类
+		 * @default ""
+		 */
+		customLabelClass? : string.ClassString
+		/**
+		 * @description 前缀样式类
+		 * @default ""
+		 */
+		customPrefixClass? : string.ClassString
+		/**
+		 * @description 后缀样式类
+		 * @default ""
+		 */
+		customSuffixClass? : string.ClassString
+		/**
+		 * @description 清除按钮样式类
+		 * @default ""
+		 */
+		customClearClass? : string.ClassString
+	}
+
+	const props = withDefaults(defineProps<Props>(), {
+		modelValue: '',
+		type: 'text',
+		password: false,
+		placeholder: '',
+		disabled: false,
+		readonly: false,
+		clearable: false,
+		maxlength: -1,
+		focus: false,
+		confirmType: 'done',
+		adjustPosition: true,
+		cursorColor: '',
+		size: 'medium',
+		variant: 'outlined',
+		label: '',
+		labelWidth: 0,
+		prefix: '',
+		suffix: '',
+		themeColor: '',
+		customClass: '',
+		customInputClass: '',
+		customLabelClass: '',
+		customPrefixClass: '',
+		customSuffixClass: '',
+		customClearClass: ''
+	})
+
+	const emit = defineEmits<{
+		/** v-model 双向绑定值变化 */
+		'update:modelValue': [value: string]
+		/** 输入时触发 */
+		input: [event: UniInputEvent]
+		/** 获得焦点时触发 */
+		focus: [event: UniInputFocusEvent]
+		/** 失去焦点时触发 */
+		blur: [event: UniInputBlurEvent]
+		/** 点击键盘确认按钮时触发 */
+		confirm: [event: UniInputConfirmEvent]
+		/** 点击清除按钮时触发 */
+		clear: []
+	}>()
+
+	defineOptions({
+		name: 'VaporInput',
+		externalClasses: ['custom-class', 'custom-input-class', 'custom-label-class', 'custom-prefix-class', 'custom-suffix-class', 'custom-clear-class']
+	})
+
+	defineSlots<{
+		/**
+		 * @description 前缀插槽，可完全自定义输入框左侧内容
+		 */
+		prefix(): void
+		/**
+		 * @description 后缀插槽，可完全自定义输入框右侧内容
+		 */
+		suffix(): void
+	}>()
+
+	const inputRef = ref<UniInputElement | null>(null)
+	/** 原生 focus 事件确认的聚焦态 */
+	const nativeFocused = ref<boolean>(false)
+	/** 触摸预热的聚焦态：等待原生 focus 事件确认 */
+	const pendingFocus = ref<boolean>(false)
+	/** 预热超时定时器 */
+	let pendingTimer: number | null = null
+
+	/** 视觉聚焦态：原生已聚焦，或触摸预热中 */
+	const focused = computed<boolean>(() => {
+		return nativeFocused.value || pendingFocus.value
+	})
+
+	/** 原生输入框是否处于不可编辑状态（内置 input 无 readonly 属性，用 disabled 实现） */
+	const isDisabled = computed<boolean>(() => {
+		return props.disabled || props.readonly
+	})
+
+	/** 清除按钮是否展示 */
+	const showClear = computed<boolean>(() => {
+		return props.clearable && !props.disabled && !props.readonly && props.modelValue != ''
+	})
+
+	const rootClass = computed<string>(() => {
+		const classes: string[] = ['vapor-input--' + props.variant, 'vapor-input--' + props.size]
+		if (props.disabled) {
+			classes.push('vapor-input--disabled')
+		} else if (props.readonly) {
+			classes.push('vapor-input--readonly')
+		}
+		if (focused.value) {
+			classes.push('vapor-input--focus')
+		}
+		if (props.customClass != '') {
+			// customClass 支持空格分隔的多个类名，用 concat 兼容个别平台以数组形态传入的情况
+			return classes.concat([props.customClass]).join(' ')
+		}
+		return classes.join(' ')
+	})
+
+	const fieldClass = computed<string>(() => {
+		const classes: string[] = ['vapor-input__field--' + props.size]
+		if (props.disabled) {
+			classes.push('vapor-input__field--disabled')
+		} else if (props.readonly) {
+			classes.push('vapor-input__field--readonly')
+		}
+		if (props.customInputClass != '') {
+			return classes.concat([props.customInputClass]).join(' ')
+		}
+		return classes.join(' ')
+	})
+
+	/**
+	 * 标签固定宽度：数字按 px 处理，纯数字字符串同样按 px 处理，
+	 * 带单位的字符串（"64px" / "50%" / "2rem"）原样透传给 CSS。
+	 */
+	const labelStyle = computed(() => {
+		const raw = props.labelWidth
+		if (typeof raw == 'number') {
+			return raw > 0 ? { width: raw + 'px' } : {}
+		}
+		const text = raw.trim()
+		if (text == '') {
+			return {}
+		}
+		// 纯数字按像素处理，兼容 label-width="64" 的写法
+		if (/^[0-9]+(\.[0-9]+)?$/.test(text)) {
+			const num = parseFloat(text)
+			return num > 0 ? { width: num + 'px' } : {}
+		}
+		// 带单位的写法原样透传
+		return { width: text }
+	})
+
+	/** 聚焦态的自定义主题色：内联覆盖，避免依赖 CSS 变量注入 */
+	const focusStyle = computed(() => {
+		if (props.themeColor == '' || !focused.value) {
+			return {}
+		}
+		if (props.variant == 'underline') {
+			return { borderBottomColor: props.themeColor }
+		}
+		return { borderColor: props.themeColor }
+	})
+
+	function onInput(event: UniInputEvent) {
+		emit('update:modelValue', event.detail.value)
+		emit('input', event)
+	}
+
+	function onFocus(event: UniInputFocusEvent) {
+		nativeFocused.value = true
+		clearPendingFocus()
+		emit('focus', event)
+	}
+
+	function onBlur(event: UniInputBlurEvent) {
+		nativeFocused.value = false
+		clearPendingFocus()
+		emit('blur', event)
+	}
+
+	function onTouchStart() {
+		if (props.disabled || props.readonly) {
+			return
+		}
+		if (nativeFocused.value) {
+			// 已经处于聚焦态，原生 focus 事件不会再派发，无需预热
+			return
+		}
+		/*
+		 * 触摸先于原生 focus 事件到达：App 端 focus 事件要等输入法就绪后才派发
+		 * （实测手指按下 → focus 事件到达约 190ms），这里先把聚焦态点亮，
+		 * 边框即可在手指按下的下一帧变色；随后由原生 focus 事件接管，
+		 * 若一直没有 focus（点到的是容器留白而非输入框），超时后自动还原。
+		 */
+		pendingFocus.value = true
+		if (pendingTimer != null) {
+			clearTimeout(pendingTimer)
+		}
+		pendingTimer = setTimeout(() => {
+			pendingFocus.value = false
+			pendingTimer = null
+		}, 500)
+	}
+
+	function clearPendingFocus() {
+		if (pendingTimer != null) {
+			clearTimeout(pendingTimer)
+			pendingTimer = null
+		}
+		pendingFocus.value = false
+	}
+	function onConfirm(event: UniInputConfirmEvent) {
+		emit('confirm', event)
+	}
+
+	function onClear() {
+		if (props.disabled || props.readonly) {
+			return
+		}
+		emit('update:modelValue', '')
+		emit('clear')
+	}
+
+	/** 获取焦点 */
+	function focus() {
+		inputRef.value?.focus()
+	}
+
+	/** 失去焦点 */
+	function blur() {
+		inputRef.value?.blur()
+	}
+
+	/** 清空输入值 */
+	function clear() {
+		onClear()
+	}
+
+	defineExpose({
+		focus,
+		blur,
+		clear
+	})
+</script>
+
+<style lang="scss">
+	@import './index.scss';
+</style>

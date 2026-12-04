@@ -60,8 +60,13 @@
 			"splashScreens": {
 				"default": {}
 			},
+			// arm64-v8a 用于 arm64 真机；x86_64 用于 PC 上的 Android 模拟器。
+			// uni-app x 标准基座只含 arm64-v8a，缺 x86_64 时模拟器只能用 native bridge
+			// 转译 arm64 原生库，基座启动阶段会因 libcronet 崩溃。蒸汽模式不支持 x86（32 位）。
+			// 正式上架包可去掉 x86_64 以减小体积。
 			"abiFilters": [
-				"arm64-v8a"
+				"arm64-v8a",
+				"x86_64"
 			]
 		},
 		"uniStatistics": {

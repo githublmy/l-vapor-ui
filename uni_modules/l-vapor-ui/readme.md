@@ -22,6 +22,7 @@
 		自定义内容
 	</vapor-card>
 	<vapor-cell title="单元格" value="内容值" :is-link="true"></vapor-cell>
+	<vapor-input v-model="value" placeholder="请输入内容" clearable></vapor-input>
 </template>
 ```
 
@@ -34,6 +35,8 @@
 | `vapor-tag` | 标签，支持 `type` / `plain` / `round` / `size` / `text` |
 | `vapor-card` | 卡片，支持 `title` / `subtitle` / `border` / `shadow` / `hover` |
 | `vapor-cell` | 单元格，支持 `title` / `value` / `label` / `isLink` / `hover` |
+| `vapor-tree-view` | 树形视图，支持展开收起 / 单选 / 复选多选与半选 / 搜索 / 禁用 / 加载态 |
+| `vapor-input` | 输入框，支持 `v-model` / `label` / `prefix` / `suffix` / `password` / `clearable` / `disabled` / `readonly` / `variant` / `size` |
 
 ### vapor-button
 
@@ -151,6 +154,150 @@
 	</template>
 </vapor-cell>
 ```
+
+### vapor-tree-view
+
+树形视图：展开 / 收起、单选高亮、复选框多选与半选态、搜索定位、节点禁用、加载态，基于 `list-view` 虚拟列表实现，大数据量下只渲染可见行。
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `data` | `Array` | `[]` | 树数据，节点默认结构 `{ id, label, children, disabled }` |
+| `v-model` | `string \| number \| Array \| null` | `null` | 绑定值。单选为节点 key，多选为已完全勾选的 key 数组（不含半选态）；内部按字符串比对，对外输出还原节点原始 key 类型 |
+| `treeProps` | `Object` | `{}` | 节点字段映射 `{ key, label, children, disabled }`，每个字段支持属性名或函数两种写法 |
+| `checkable` | `boolean` | `false` | 是否显示复选框（多选模式） |
+| `selectableType` | `string` | `'all'` | 节点可选策略：`all` 全部可选；`leaf` 只能选中叶子节点，父节点仅可展开 |
+| `searchable` | `boolean` | `false` | 是否显示搜索框 |
+| `expandedKeys` | `Array` | `[]` | 已展开的节点 key 列表（受控） |
+| `defaultExpandAll` | `boolean` | `false` | 是否默认展开全部节点（树数据异步加载完成后同样生效） |
+| `defaultExpandLevel` | `number` | `0` | 默认展开的层级上限，`0` 表示不限制 |
+| `loading` | `boolean` | `false` | 是否加载中，加载时隐藏列表与搜索框 |
+| `loadingText` | `string` | `'加载中...'` | 加载中提示文案 |
+| `themeColor` | `string` | `''` | 覆盖组件库主色（影响复选框选中态、命中高亮、清除按钮、加载指示器）；留空则使用主题色板 |
+| `indentWidth` | `number` | `18` | 每级缩进像素 |
+| `rowHeight` | `number` | `44` | 行高像素 |
+| `emptyText` | `string` | `'暂无数据'` | 空数据提示文案 |
+| `customClass` | `string` | `''` | 根节点样式类 |
+| `customNodeClass` | `string` | `''` | 节点行样式类 |
+| `customLabelClass` | `string` | `''` | 节点文本样式类 |
+| `customSearchClass` | `string` | `''` | 搜索栏样式类 |
+
+事件：
+
+| 事件 | 说明 | 参数 |
+| --- | --- | --- |
+| `node-click` | 单选模式下点击了节点文本 | `{ key, label, node, level, path, pathLabels, pathKeys, parentKey, parentKeys, parentLabel, parentPath, parentNode }` |
+| `check` | 多选模式下勾选状态变化 | 同上 + `checked`、`checkedKeys`（不含半选态） |
+| `expand` | 展开状态变化 | 同上 + `expanded`、`expandedKeys` |
+| `change` | 选中值变化，与 `v-model` 一致 | 单选为节点原始 key，多选为已勾选 key 数组 |
+
+组件方法（通过 ref 调用）：`setLoading(visible)`、`isLoading()`、`expandAll()`、`collapseAll()`、`getCheckedKeys()`、`getCheckedNodes()`、`getIndeterminateKeys()`、`getIndeterminateNodes()`、`getSelectedKey()`、`getSelectedNode()`。
+
+样式变量：`--vapor-tree-view-row-bg`、`--vapor-tree-view-selected-bg`、`--vapor-tree-view-primary`、`--vapor-tree-view-primary-text` 等，可在组件上通过 `custom-class` 覆盖。
+
+> `vapor-tree-view` 目前仅在 App-Android 端实测通过，iOS / HarmonyOS / 小程序 / Web 端待验证；组件基于内置 `list-view` / `list-item` 实现，二者必须写在同一个 `.uvue` 文件内，否则 `list-item` 不会复用。
+
+> **基座依赖**：`searchable` 搜索框使用内置 `input` 组件，App 端属 `uni-form` 模块。App 端若提示「uni-form 模块不存在，请重新打自定义基座」，说明当前基座是在引入本组件之前制作的、不含该模块，需要重新制作包含 `uni-form` 的自定义调试基座；不开启 `searchable` 时组件不渲染 `input`，不依赖该模块。
+>
+> 原因：uni-app x 的 App 端是原生渲染，`input` 对应的是系统原生文本控件（Android `AppCompatEditText` / iOS `UITextField`），其原生实现被打进基座 App 的 `uni-form` 模块。自定义调试基座按项目实际用到的模块裁剪打包，而真机热刷新只同步 JS 与资源、不重编原生模块，所以项目新增表单类组件后必须重打基座；标准基座由 DCloud 预置了常用模块（含表单类组件），可直接运行，但包名与证书是 DCloud 的。
+
+```html
+<!-- 单选 -->
+<vapor-tree-view :data="treeData" v-model="selectedKey" @node-click="onNodeClick"></vapor-tree-view>
+
+<!-- 多选 -->
+<vapor-tree-view :data="treeData" v-model="checkedKeys" checkable @check="onCheck"></vapor-tree-view>
+```
+
+### vapor-input
+
+单行输入框：支持左侧标签、前后缀、清除按钮、禁用 / 只读、聚焦态、三种外观与四档尺寸。
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `modelValue` | `string` | `''` | 绑定值，配合 `v-model` 使用 |
+| `type` | `string` | `'text'` | 输入类型，可选 `text` / `number` / `digit` / `idcard` / `tel` / `email` / `url` / `search` / `nickname` |
+| `password` | `boolean` | `false` | 是否为密码类型：输入内容以掩码显示（内置 `input` 的 `password` 属性，uni-app x 的 `type` 合法值不含 `password`） |
+| `placeholder` | `string` | `''` | 占位文案 |
+| `disabled` | `boolean` | `false` | 是否禁用 |
+| `readonly` | `boolean` | `false` | 是否只读：不可编辑，外观保持正常（与 `disabled` 的区别是不置灰） |
+| `clearable` | `boolean` | `false` | 是否显示清除按钮（有值且非禁用 / 只读时显示） |
+| `maxlength` | `number` | `-1` | 最大输入长度，`-1` 表示不限制 |
+| `focus` | `boolean` | `false` | 是否自动聚焦 |
+| `confirmType` | `string` | `'done'` | 键盘确认按钮文案，可选 `done` / `go` / `next` / `search` / `send` / `return` |
+| `adjustPosition` | `boolean` | `true` | 软键盘弹出时是否自动上推页面 |
+| `cursorColor` | `string` | `''` | 光标颜色，留空使用系统默认 |
+| `size` | `'mini' \| 'small' \| 'medium' \| 'large'` | `'medium'` | 尺寸档 |
+| `variant` | `'outlined' \| 'filled' \| 'underline'` | `'outlined'` | 外观样式：描边 / 浅灰底 / 下划线 |
+| `label` | `string` | `''` | 左侧标签文案 |
+| `labelWidth` | `number \| string` | `0` | 左侧标签固定宽度：数字按 px 处理（`64` → `64px`），带单位的字符串原样透传（`"64px"` / `"50%"` / `"300rpx"` / `"2rem"`）；`0` 或空表示自适应 |
+| `prefix` | `string` | `''` | 前缀文本（配合 `prefix` 插槽使用） |
+| `suffix` | `string` | `''` | 后缀文本（配合 `suffix` 插槽使用） |
+| `themeColor` | `string` | `''` | 聚焦时的主题色（描边 / 下划线颜色），留空使用组件库主题色 |
+| `customClass` | `string` | `''` | 根节点样式类 |
+| `customInputClass` | `string` | `''` | 输入框样式类 |
+| `customLabelClass` | `string` | `''` | 标签样式类 |
+| `customPrefixClass` | `string` | `''` | 前缀样式类 |
+| `customSuffixClass` | `string` | `''` | 后缀样式类 |
+| `customClearClass` | `string` | `''` | 清除按钮样式类 |
+
+事件：
+
+| 事件 | 说明 | 参数 |
+| --- | --- | --- |
+| `update:modelValue` | 值变化（`v-model` 双向绑定） | `value: string` |
+| `input` | 输入时触发 | `UniInputEvent` |
+| `focus` | 获得焦点 | `UniInputFocusEvent` |
+| `blur` | 失去焦点 | `UniInputBlurEvent` |
+| `confirm` | 点击键盘确认按钮 | `UniInputConfirmEvent` |
+| `clear` | 点击清除按钮 | - |
+
+插槽：`prefix`（输入框左侧内容）、`suffix`（输入框右侧内容）。
+
+组件方法（通过 ref 调用）：`focus()`（获取焦点）、`blur()`（失去焦点）、`clear()`（清空输入值）。
+
+样式变量：`--vapor-input-bg`、`--vapor-input-bg-filled`、`--vapor-input-border-color`、`--vapor-input-border-underline`、`--vapor-input-border-focus-color`、`--vapor-input-color`、`--vapor-input-label-color`、`--vapor-input-prefix-color`、`--vapor-input-suffix-color`、`--vapor-input-placeholder-color`、`--vapor-input-clear-color`、`--vapor-input-clear-hover-bg`，以及深色模式对应的 `-dark` 版本。
+
+> **基座依赖**：输入框基于内置 `input` 组件，App 端属 `uni-form` 模块。与 `vapor-tree-view` 的搜索框同理，App 端若提示「uni-form 模块不存在，请重新打自定义基座」，需要重新制作包含 `uni-form` 的自定义调试基座。
+>
+> **实现说明**：内置 `input` 没有 `readonly` 属性，组件以 `disabled` 实现只读，因此只读态下部分平台仍可能把文字显示为系统禁用色；`customClass` 等外部样式类在样式隔离 2.0 下才会作用于组件内部节点，页面里的普通 class 不生效。
+>
+> **聚焦态时机**：App 端内置 `input` 的 `focus` 事件要等输入法就绪后才派发（实测手指按下 → focus 事件到达约 190ms），若聚焦态完全依赖该事件，边框会在键盘上屏后才变色。组件因此在容器 `touchstart` 时先点亮聚焦态（实测状态翻转约 3ms、出帧约 21ms），随后由原生 `focus` 事件接管；若一直没有 `focus`（点到的是容器留白而非输入框），500ms 后自动还原。
+
+```html
+<!-- 基础用法 -->
+<vapor-input v-model="value" placeholder="请输入内容" clearable></vapor-input>
+
+<!-- 带标签与后缀 -->
+<vapor-input v-model="value" label="用户名" label-width="64" suffix="元"></vapor-input>
+```
+
+## 属性传值约定
+
+**数值型属性要用 `:` 绑定**。Vue 的静态属性传的是字符串，`hover-stay-time="100"` 传进去的是 `"100"`，与声明为 `number` 的属性类型不符，会触发 `Invalid prop: type check failed` 警告：
+
+```html
+<!-- 正确 -->
+<vapor-input :label-width="64" :maxlength="20"></vapor-input>
+
+<!-- 错误：字符串入参 -->
+<vapor-input label-width="64" maxlength="20"></vapor-input>
+```
+
+`vapor-input` 的 `labelWidth` 已兼容数字字符串（内部统一转成数字），其余数值属性（`hoverStayTime` / `maxlength` / `indentWidth` / `rowHeight` / `defaultExpandLevel` 等）仍需按上面的方式用 `:` 绑定。
+
+### 尺寸类属性与单位
+
+`vapor-input` 的 `labelWidth` 支持带单位的写法，数字按像素处理、带单位的字符串原样透传给 CSS：
+
+```html
+<!-- 四种写法都可用 -->
+<vapor-input label="用户名" :label-width="64" />    <!-- 64px -->
+<vapor-input label="用户名" label-width="64px" />    <!-- 64px -->
+<vapor-input label="用户名" label-width="30%" />      <!-- 百分比 -->
+<vapor-input label="用户名" label-width="300rpx" />   <!-- rpx -->
+```
+
+单位支持取决于平台 CSS 实现。App 端实测：`px` / `%` / `rpx` 均生效（`300rpx` 在 360px 逻辑宽度的设备上等于 144px，符合「750rpx = 屏幕宽度」）；`em` / `rem` 等相对单位在 App 端未验证。百分比宽度相对输入框容器的可用宽度计算。
 
 ## 主题定制
 
@@ -316,6 +463,24 @@ App 端只需让应用主题跟随系统：
 
 组件默认 `styleIsolation` 为 `isolated`，外部同名 class 不会影响组件样式；
 如需定制内部子元素样式，请使用组件提供的 `*-class` 外部样式类（external-class）。
+
+### 树形视图变量
+
+| 变量 | 说明 |
+| --- | --- |
+| `--vapor-tree-view-row-bg` | 节点行背景色 |
+| `--vapor-tree-view-selected-bg` | 单选选中行背景色 |
+| `--vapor-tree-view-primary` | 主题色（复选框选中态等填充） |
+| `--vapor-tree-view-primary-text` | 主题色文字档（命中高亮、清除按钮） |
+| `--vapor-tree-view-label-color` | 节点文字颜色 |
+| `--vapor-tree-view-label-disabled-color` | 禁用节点文字颜色 |
+| `--vapor-tree-view-arrow-color` | 展开箭头颜色 |
+| `--vapor-tree-view-check-border` / `-check-bg` | 复选框描边与底色 |
+| `--vapor-tree-view-check-disabled-bg` / `-check-disabled-border` | 禁用 / 不可选复选框配色 |
+| `--vapor-tree-view-search-bg` / `-search-input-bg` | 搜索栏与输入框底色 |
+| `--vapor-tree-view-loading-track` / `-loading-text-color` | 加载指示器配色 |
+| `--vapor-tree-view-empty-color` | 空态文字颜色 |
+| `--vapor-tree-view-*-dark` | 上述变量的深色模式取值 |
 
 ## 样式实现约定
 

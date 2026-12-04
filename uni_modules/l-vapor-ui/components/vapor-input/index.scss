@@ -1,0 +1,284 @@
+/**
+ * vapor-input 样式
+ * 说明：蒸汽模式仅支持 class 选择器，且文字样式不继承，
+ * 因此标签 / 前缀 / 后缀各自独立携带字号与配色类。
+ * 配色统一来自 ../../theme.scss，尺寸取自公用尺寸 token。
+ */
+@import '../../theme.scss';
+
+/* 尺寸：(高度, 字号, 行高, 水平内边距, 圆角)，取值来自 theme.scss 公用尺寸 token */
+$vapor-input-sizes: (
+	mini: (map-get($vapor-size-height, mini), map-get($vapor-size-font, mini), map-get($vapor-size-line-height, mini), map-get($vapor-size-padding-x-input, mini), map-get($vapor-size-radius, mini)),
+	small: (map-get($vapor-size-height, small), map-get($vapor-size-font, small), map-get($vapor-size-line-height, small), map-get($vapor-size-padding-x-input, small), map-get($vapor-size-radius, small)),
+	medium: (map-get($vapor-size-height, medium), map-get($vapor-size-font, medium), map-get($vapor-size-line-height, medium), map-get($vapor-size-padding-x-input, medium), map-get($vapor-size-radius, medium)),
+	large: (map-get($vapor-size-height, large), map-get($vapor-size-font, large), map-get($vapor-size-line-height, large), map-get($vapor-size-padding-x-input, large), map-get($vapor-size-radius, large))
+);
+
+/* 基础样式取 medium 档 token，与 .vapor-input--medium 同源，改一处即全局联动 */
+.vapor-input {
+	flex-direction: row;
+	align-items: center;
+	height: map-get($vapor-size-height, medium);
+	padding-left: map-get($vapor-size-padding-x-input, medium);
+	padding-right: map-get($vapor-size-padding-x-input, medium);
+	border-width: 1px;
+	border-style: solid;
+	border-color: var(--vapor-input-border-color, #{$vapor-border});
+	border-radius: map-get($vapor-size-radius, medium);
+	background-color: var(--vapor-input-bg, #{$vapor-bg});
+}
+
+/* 左侧标签 */
+.vapor-input__label {
+	font-size: 15px;
+	line-height: 22px;
+	color: var(--vapor-input-label-color, #{$vapor-text-regular});
+	margin-right: 8px;
+}
+
+/* 前缀 */
+.vapor-input__prefix {
+	font-size: 15px;
+	line-height: 22px;
+	color: var(--vapor-input-prefix-color, #{$vapor-text-secondary});
+	margin-right: 6px;
+}
+
+/* 后缀 */
+.vapor-input__suffix {
+	font-size: 15px;
+	line-height: 22px;
+	color: var(--vapor-input-suffix-color, #{$vapor-text-secondary});
+	margin-left: 6px;
+}
+
+/*
+ * 输入框：内置原生组件，蒸汽模式样式隔离 2.0 下父页面样式不作用于组件内部，
+ * 因此这里显式给出文字色与去掉原生边框、背景，保持与容器一致。
+ */
+.vapor-input__field {
+	flex: 1;
+	height: map-get($vapor-size-height, medium) - 2px;
+	font-size: 15px;
+	line-height: 22px;
+	color: var(--vapor-input-color, #{$vapor-text-primary});
+	border-width: 0px;
+	padding-left: 0px;
+	padding-right: 0px;
+	padding-top: 0px;
+	padding-bottom: 0px;
+}
+
+/* 占位文案：WCAG 1.4.3 失效 / 占位内容无对比度要求，颜色偏浅为常规观感 */
+.vapor-input--placeholder {
+	color: var(--vapor-input-placeholder-color, #{$vapor-text-placeholder});
+}
+
+/* 只读：文字保持可读（与禁用的置灰区分），仅去掉输入光标 */
+.vapor-input__field--readonly {
+	color: var(--vapor-input-color-readonly, #{$vapor-text-regular});
+}
+
+/* 禁用：底色与文字同时置灰 */
+.vapor-input__field--disabled {
+	color: var(--vapor-input-color-disabled, #{$vapor-text-muted});
+}
+
+/* 清除按钮：点击热区比叉号大，便于手指点击 */
+.vapor-input__clear {
+	flex-direction: row;
+	align-items: center;
+	justify-content: center;
+	width: 22px;
+	height: 22px;
+	margin-left: 6px;
+	border-radius: 11px;
+}
+
+.vapor-input__clear--hover {
+	background-color: var(--vapor-input-clear-hover-bg, #{$vapor-fill});
+}
+
+/* 叉号：两条 1px 竖线交叉绘制，避免依赖图标字体与图片资源 */
+.vapor-input__clear-icon {
+	position: relative;
+	width: 14px;
+	height: 14px;
+}
+
+.vapor-input__clear-line {
+	position: absolute;
+	left: 6px;
+	top: 2px;
+	width: 1px;
+	height: 10px;
+	background-color: var(--vapor-input-clear-color, #{$vapor-text-secondary});
+}
+
+.vapor-input__clear-line--a {
+	transform: rotate(45deg);
+}
+
+.vapor-input__clear-line--b {
+	transform: rotate(-45deg);
+}
+
+/* 尺寸 */
+@each $size, $cfg in $vapor-input-sizes {
+	$height: nth($cfg, 1);
+	$font-size: nth($cfg, 2);
+	$line-height: nth($cfg, 3);
+	$padding-x: nth($cfg, 4);
+	$radius: nth($cfg, 5);
+
+	.vapor-input--#{$size} {
+		height: $height;
+		padding-left: $padding-x;
+		padding-right: $padding-x;
+		border-radius: $radius;
+	}
+
+	.vapor-input__field--#{$size} {
+		height: $height - 2px;
+		font-size: $font-size;
+		line-height: $line-height;
+	}
+
+	.vapor-input__label--#{$size} {
+		font-size: $font-size;
+		line-height: $line-height;
+	}
+
+	.vapor-input__prefix--#{$size} {
+		font-size: $font-size;
+		line-height: $line-height;
+	}
+
+	.vapor-input__suffix--#{$size} {
+		font-size: $font-size;
+		line-height: $line-height;
+	}
+}
+
+/* 外观：描边（默认） */
+.vapor-input--outlined {
+	background-color: var(--vapor-input-bg, #{$vapor-bg});
+	border-color: var(--vapor-input-border-color, #{$vapor-border});
+}
+
+/* 外观：浅灰底。保留 1px 透明边框，聚焦换色时不产生布局跳动 */
+.vapor-input--filled {
+	background-color: var(--vapor-input-bg-filled, #{$vapor-fill});
+	border-color: transparent;
+}
+
+/* 外观：下划线
+   用复合选择器提高权重，确保圆角与边框一定被覆盖（尺寸档里也设置了 border-radius）；
+   三边透明 + 底边实色，保证只出现一条直线，且与其它变体保持同样的 1px 边框盒模型。 */
+.vapor-input.vapor-input--underline {
+	border-width: 1px;
+	border-style: solid;
+	border-color: transparent;
+	border-bottom-color: var(--vapor-input-border-underline, #{$vapor-border});
+	border-radius: 0px;
+	background-color: transparent;
+}
+
+/* 禁用态 */
+.vapor-input--disabled {
+	background-color: var(--vapor-input-bg-disabled, #{$vapor-fill});
+	border-color: var(--vapor-input-border-disabled, #{$vapor-border-lighter});
+}
+
+/* 只读态：外观与正常态一致，仅底色略浅以示不可编辑 */
+.vapor-input--readonly {
+	background-color: var(--vapor-input-bg-readonly, #{$vapor-bg});
+}
+
+/* 聚焦态：描边换成主题色 */
+.vapor-input--focus {
+	border-color: var(--vapor-input-border-focus-color, #{$vapor-color-primary});
+}
+
+.vapor-input.vapor-input--underline.vapor-input--focus {
+	border-color: transparent;
+	border-bottom-color: var(--vapor-input-border-focus-color, #{$vapor-color-primary});
+}
+
+/* 深色模式 */
+@media (prefers-color-scheme: dark) {
+	.vapor-input {
+		background-color: var(--vapor-input-bg-dark, #{$vapor-bg-dark});
+		border-color: var(--vapor-input-border-color-dark, #{$vapor-border-dark});
+	}
+
+	.vapor-input--outlined {
+		background-color: var(--vapor-input-bg-dark, #{$vapor-bg-dark});
+		border-color: var(--vapor-input-border-color-dark, #{$vapor-border-dark});
+	}
+
+	.vapor-input--filled {
+		background-color: var(--vapor-input-bg-filled-dark, #{$vapor-fill-dark});
+		border-color: transparent;
+	}
+
+	.vapor-input.vapor-input--underline {
+		border-color: transparent;
+		border-bottom-color: var(--vapor-input-border-underline-dark, #{$vapor-border-dark});
+		background-color: transparent;
+	}
+
+	.vapor-input--disabled {
+		background-color: var(--vapor-input-bg-disabled-dark, #{$vapor-fill-2-dark});
+		border-color: var(--vapor-input-border-disabled-dark, #{$vapor-border-lighter-dark});
+	}
+
+	.vapor-input--readonly {
+		background-color: var(--vapor-input-bg-readonly-dark, #{$vapor-bg-dark});
+	}
+
+	.vapor-input--focus {
+		border-color: var(--vapor-input-border-focus-color-dark, #{$vapor-color-primary-dark});
+	}
+
+	.vapor-input.vapor-input--underline.vapor-input--focus {
+		border-color: transparent;
+		border-bottom-color: var(--vapor-input-border-focus-color-dark, #{$vapor-color-primary-dark});
+	}
+
+	.vapor-input__field {
+		color: var(--vapor-input-color-dark, #{$vapor-text-primary-dark});
+	}
+
+	.vapor-input__field--readonly {
+		color: var(--vapor-input-color-readonly-dark, #{$vapor-text-regular-dark});
+	}
+
+	.vapor-input__field--disabled {
+		color: var(--vapor-input-color-disabled-dark, #{$vapor-text-muted-dark});
+	}
+
+	.vapor-input__label {
+		color: var(--vapor-input-label-color-dark, #{$vapor-text-regular-dark});
+	}
+
+	.vapor-input__prefix {
+		color: var(--vapor-input-prefix-color-dark, #{$vapor-text-secondary-dark});
+	}
+
+	.vapor-input__suffix {
+		color: var(--vapor-input-suffix-color-dark, #{$vapor-text-secondary-dark});
+	}
+
+	.vapor-input--placeholder {
+		color: var(--vapor-input-placeholder-color-dark, #{$vapor-text-placeholder-dark});
+	}
+
+	.vapor-input__clear--hover {
+		background-color: var(--vapor-input-clear-hover-bg-dark, #{$vapor-fill-2-dark});
+	}
+
+	.vapor-input__clear-line {
+		background-color: var(--vapor-input-clear-color-dark, #{$vapor-text-secondary-dark});
+	}
+}
