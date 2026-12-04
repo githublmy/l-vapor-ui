@@ -263,7 +263,7 @@
 >
 > **边框实现**：与官方 `uni-easyinput-x` 一致——边框画在组件容器上（恒为 1px），聚焦态只切换 `border-color`，不改变边框宽度，因此没有布局跳动；颜色变化带 0.2s 过渡（`transition-property: border-color` / `transition-duration: 0.2s`）。聚焦色默认取组件库品牌色 `$vapor-color-primary`（`#2979ff`），可用 `themeColor` 覆盖。
 >
-> **聚焦态时机**：App 端内置 `input` 的 `focus` 事件要等输入法就绪后才派发（实测手指按下 → focus 事件到达约 190ms），若聚焦态完全依赖该事件，边框会在键盘上屏后才变色。组件因此在容器 `touchstart` 时先点亮聚焦态（实测状态翻转约 3ms、出帧约 21ms），随后由原生 `focus` 事件接管；若一直没有 `focus`（点到的是容器留白而非输入框），500ms 后自动还原。
+> **聚焦态时机**：聚焦态只由原生 `focus` / `blur` 事件驱动，与官方 `uni-easyinput-x` 完全一致，不做触摸预热。App 端内置 `input` 的 `focus` 事件要等输入法就绪后才派发（实测手指按下 → focus 事件到达约 190ms），因此边框变色的时机比手指抬起略晚，这与官方组件的行为相同；好处是滑动页面、划过输入框时绝不会误亮聚焦色。
 
 ```html
 <!-- 基础用法 -->
