@@ -26,9 +26,11 @@ $vapor-input-sizes: (
 	border-color: var(--vapor-input-border-color, #{$vapor-border});
 	border-radius: map-get($vapor-size-radius, medium);
 	background-color: var(--vapor-input-bg, #{$vapor-bg});
-	/* 边框换色过渡：与官方 uni-easyinput-x 一致（transition-property: border-color / transition-duration: 0.2s） */
+	/* 边框换色过渡：与官方 uni-easyinput-x 同机制（官方为 border-color / 0.2s），
+	   时长收短到 100ms——App 端原生 focus 事件本身约 190ms 才到达，
+	   再叠 0.2s 过渡会让聚焦反馈显得迟钝 */
 	transition-property: border-color, border-bottom-color;
-	transition-duration: 0.2s;
+	transition-duration: 100ms;
 }
 
 /* 左侧标签 */
