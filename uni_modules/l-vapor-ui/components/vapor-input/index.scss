@@ -26,6 +26,9 @@ $vapor-input-sizes: (
 	border-color: var(--vapor-input-border-color, #{$vapor-border});
 	border-radius: map-get($vapor-size-radius, medium);
 	background-color: var(--vapor-input-bg, #{$vapor-bg});
+	/* 边框换色过渡：与官方 uni-easyinput-x 一致（transition-property: border-color / transition-duration: 0.2s） */
+	transition-property: border-color, border-bottom-color;
+	transition-duration: 0.2s;
 }
 
 /* 左侧标签 */

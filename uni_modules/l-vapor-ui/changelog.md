@@ -53,5 +53,7 @@
 - 修复 `vapor-input` 下划线变体（`variant="underline"`）底边呈弧形：尺寸档的 `border-radius` 与下划线变体同为单类选择器、权重相同，圆角未被稳定覆盖。现改用复合选择器 `.vapor-input.vapor-input--underline`（权重更高）并显式置 `border-radius: 0px`，边框改为「三边透明 + 底边实色」，底边为直线且与其它变体保持同样的 1px 边框盒模型
 - 修复 `vapor-input` 点击后聚焦边框延迟出现：App 端内置 `input` 的 `focus` 事件要等输入法就绪后才派发（实测手指按下 → focus 事件到达约 190ms），此前聚焦态完全依赖该事件，导致边框在键盘上屏后才变色。现改为「触摸预热」——容器 `touchstart` 时先点亮聚焦态（实测状态翻转在手指按下后 3ms 完成、21ms 出帧），原生 `focus` 事件到达后接管；若一直等不到 `focus`（点到的是容器留白而非输入框），500ms 后自动还原；触摸事件绑在包裹 `view` 上而非原生 `input`，各平台均支持
 - 修复 `vapor-input` 的 `labelWidth` 传入数字字符串时触发 `Invalid prop: type check failed` 警告：属性类型改为 `number | string`，内部统一归一化为数字（`parseInt` 后取正数，非法值按 0 处理）；同时在组件库文档新增「属性传值约定」一节，说明数值型属性需用 `:` 绑定
+- 修复 `vapor-input` 滑动页面时边框误亮成聚焦色：触摸预热（触摸先于原生 focus 事件点亮聚焦态）在手指划过输入框时也会被触发，滑动时原生 focus 并未发生（实测 focus 事件 0 次），边框却亮起。组件现监听容器 `touchmove` / `touchcancel`，手指一旦移动立刻取消预热（实测滑动时 touchmove 在 touchstart 后 16ms 内到达），点击不受影响（系统 touch slop 阈值内点击不产生 touchmove）
+- `vapor-input` 的边框实现对齐官方 `uni-easyinput-x`：边框画在容器上（恒为 1px），聚焦态只切换 `border-color`、不改变边框宽度（无布局跳动），颜色变化带 0.2s 过渡
 - `vapor-input` 演示页新增「密码输入（password）」示例：纯密码框与「标签 + 清除按钮」的密码框各一组，两者独立绑定；密码用布尔属性 `password` 控制（uni-app x 内置 `input` 的 `type` 合法值不含 `password`），实测 App 端掩码渲染正常
 - `vapor-input` 的 `labelWidth` 支持带单位：数字按 px 处理（`64` → `64px`），纯数字字符串同样按 px 处理，带单位的字符串（`"64px"` / `"50%"` / `"300rpx"` / `"2rem"`）原样透传给 CSS；实测 App 端 `:label-width="64"` 与 `label-width="64px"` 渲染位置完全一致，`label-width="30%"` 百分比生效，`label-width="300rpx"` 在 360px 逻辑宽度设备上等于 144px（符合「750rpx = 屏幕宽度」）

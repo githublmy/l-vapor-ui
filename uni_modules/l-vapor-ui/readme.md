@@ -261,6 +261,8 @@
 >
 > **实现说明**：内置 `input` 没有 `readonly` 属性，组件以 `disabled` 实现只读，因此只读态下部分平台仍可能把文字显示为系统禁用色；`customClass` 等外部样式类在样式隔离 2.0 下才会作用于组件内部节点，页面里的普通 class 不生效。
 >
+> **边框实现**：与官方 `uni-easyinput-x` 一致——边框画在组件容器上（恒为 1px），聚焦态只切换 `border-color`，不改变边框宽度，因此没有布局跳动；颜色变化带 0.2s 过渡（`transition-property: border-color` / `transition-duration: 0.2s`）。聚焦色默认取组件库品牌色 `$vapor-color-primary`（`#2979ff`），可用 `themeColor` 覆盖。
+>
 > **聚焦态时机**：App 端内置 `input` 的 `focus` 事件要等输入法就绪后才派发（实测手指按下 → focus 事件到达约 190ms），若聚焦态完全依赖该事件，边框会在键盘上屏后才变色。组件因此在容器 `touchstart` 时先点亮聚焦态（实测状态翻转约 3ms、出帧约 21ms），随后由原生 `focus` 事件接管；若一直没有 `focus`（点到的是容器留白而非输入框），500ms 后自动还原。
 
 ```html

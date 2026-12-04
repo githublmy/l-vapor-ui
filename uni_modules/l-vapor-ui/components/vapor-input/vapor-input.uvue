@@ -1,5 +1,6 @@
 <template>
-	<view class="vapor-input" :class="rootClass" :style="focusStyle" @touchstart="onTouchStart">
+	<view class="vapor-input" :class="rootClass" :style="focusStyle"
+		@touchstart="onTouchStart" @touchmove="onTouchMove" @touchcancel="onTouchCancel">
 		<!-- 左侧标签 -->
 		<text class="vapor-input__label" :class="props.customLabelClass" :style="labelStyle" v-if="props.label != ''">{{ props.label }}</text>
 
@@ -262,7 +263,11 @@
 	/** 预热超时定时器 */
 	let pendingTimer: number | null = null
 
-	/** 视觉聚焦态：原生已聚焦，或触摸预热中 */
+	/**
+	 * 视觉聚焦态：原生已聚焦，或触摸预热中。
+	 * 边框机制与官方 uni-easyinput-x 一致：边框画在容器上，聚焦只切换 border-color
+	 * （边框宽度恒为 1px，无布局跳动），颜色变化带 0.2s 过渡。
+	 */
 	const focused = computed<boolean>(() => {
 		return nativeFocused.value || pendingFocus.value
 	})
@@ -347,13 +352,13 @@
 
 	function onFocus(event: UniInputFocusEvent) {
 		nativeFocused.value = true
-		clearPendingFocus()
+		cancelPendingFocus()
 		emit('focus', event)
 	}
 
 	function onBlur(event: UniInputBlurEvent) {
 		nativeFocused.value = false
-		clearPendingFocus()
+		cancelPendingFocus()
 		emit('blur', event)
 	}
 
@@ -370,6 +375,8 @@
 		 * （实测手指按下 → focus 事件到达约 190ms），这里先把聚焦态点亮，
 		 * 边框即可在手指按下的下一帧变色；随后由原生 focus 事件接管，
 		 * 若一直没有 focus（点到的是容器留白而非输入框），超时后自动还原。
+		 * 手指移动（滑动页面）时由 onTouchMove 立刻取消预热，
+		 * 避免滑动过程中边框误亮成聚焦色。
 		 */
 		pendingFocus.value = true
 		if (pendingTimer != null) {
@@ -381,13 +388,31 @@
 		}, 500)
 	}
 
-	function clearPendingFocus() {
+	function cancelPendingFocus() {
 		if (pendingTimer != null) {
 			clearTimeout(pendingTimer)
 			pendingTimer = null
 		}
 		pendingFocus.value = false
 	}
+
+	/**
+	 * 手指移动：说明用户是在滑动页面而不是点击输入框。
+	 * 实测滑动时 touchmove 在 touchstart 后 16ms 内到达，
+	 * 此时立刻取消触摸预热，避免滑动过程中输入框边框误亮成聚焦色。
+	 * 点击不会产生 touchmove（系统有 touch slop 阈值），因此不影响点击聚焦。
+	 */
+	function onTouchMove() {
+		cancelPendingFocus()
+	}
+
+	/**
+	 * 系统手势打断（来电、系统返回等）：同样取消触摸预热
+	 */
+	function onTouchCancel() {
+		cancelPendingFocus()
+	}
+
 	function onConfirm(event: UniInputConfirmEvent) {
 		emit('confirm', event)
 	}
