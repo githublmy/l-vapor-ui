@@ -1,0 +1,58 @@
+<template>
+	<view class="home-page">
+		<view class="entry-list">
+			<view class="entry" hover-class="entry--hover" :hover-stay-time="100" v-for="item in componentList"
+				:key="item.url" @click="goPage(item.url)">
+				<text class="entry-text">{{ item.name }}</text>
+			</view>
+		</view>
+	</view>
+</template>
+
+<script setup lang="ts">
+	type ComponentItem = {
+		name : string
+		url : string
+	}
+
+	const componentList : ComponentItem[] = [
+		{ name: 'vapor-button 按钮', url: '/pages/component/button/button' },
+		{ name: 'vapor-text 文本', url: '/pages/component/text/text' },
+		{ name: 'vapor-tag 标签', url: '/pages/component/tag/tag' },
+		{ name: 'vapor-card 卡片', url: '/pages/component/card/card' },
+		{ name: 'vapor-cell 单元格', url: '/pages/component/cell/cell' }
+	]
+
+	function goPage(url : string) {
+		uni.navigateTo({
+			url: url
+		})
+	}
+</script>
+
+<style lang="scss">
+	.entry-list {
+		flex-direction: column;
+		width: 70%;
+		margin-top: 32px;
+	}
+
+	.entry {
+		margin-bottom: 12px;
+		padding-left: 24px;
+		padding-right: 24px;
+		padding-top: 10px;
+		padding-bottom: 10px;
+		border-radius: 24px;
+		background-color: #1677ff;
+	}
+
+	.entry--hover {
+		opacity: 0.7;
+	}
+
+	.entry-text {
+		font-size: 14px;
+		color: #ffffff;
+	}
+</style>

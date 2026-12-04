@@ -1,0 +1,274 @@
+/**
+ * vapor-button 样式
+ * 说明：蒸汽模式仅支持 class 选择器，SCSS 嵌套产物必须为独立或复合 class，
+ * 因此这里不使用 `& .child` 形式，尺寸/状态均通过复合 class 显式组合。
+ * 配色统一来自 ../../theme.scss，soft 变体底色由 mix() 派生。
+ */
+@import '../../theme.scss';
+
+/* 类型配色：(实心底色, soft 变体底色, soft 变体文字色)
+   实心底与 plain/dashed/text 主色文字统一用 theme 功能色（primary/danger/info 对白 ≥ 4.5）。
+   soft 底由 mix() 派生，soft 文字沿用功能色。 */
+$vapor-button-colors: (
+	primary: ($vapor-color-primary, mix($vapor-color-primary, #ffffff, 12%), $vapor-color-primary),
+	success: ($vapor-color-success, mix($vapor-color-success, #ffffff, 12%), $vapor-color-success-strong),
+	warning: ($vapor-color-warning, mix($vapor-color-warning, #ffffff, 12%), $vapor-color-warning-strong),
+	danger: ($vapor-color-danger, mix($vapor-color-danger, #ffffff, 12%), $vapor-color-danger),
+	info: ($vapor-color-info, mix($vapor-color-info, #ffffff, 12%), $vapor-color-info)
+);
+
+/* 类型配色（深色模式）：soft 变体底色叠加在深色背景上，文字用深色亮字 */
+$vapor-button-colors-dark: (
+	primary: ($vapor-color-primary-dark, mix($vapor-color-primary-dark, $vapor-bg-dark, 18%), $vapor-color-primary-dark),
+	success: ($vapor-color-success-dark, mix($vapor-color-success-dark, $vapor-bg-dark, 18%), $vapor-color-success-dark),
+	warning: ($vapor-color-warning-dark, mix($vapor-color-warning-dark, $vapor-bg-dark, 18%), $vapor-color-warning-dark),
+	danger: ($vapor-color-danger-dark, mix($vapor-color-danger-dark, $vapor-bg-dark, 18%), $vapor-color-danger-dark),
+	info: ($vapor-color-info-dark, mix($vapor-color-info-dark, $vapor-bg-dark, 18%), $vapor-color-info-dark)
+);
+
+/* 暗色模式实心底色：实心按钮统一白字，复用浅色功能色即可保证白字对功能色 ≥ 4.5，
+   与深色 soft 变体的亮字互不干扰。 */
+$vapor-button-solid-bg-dark: (
+	primary: $vapor-color-primary,
+	success: $vapor-color-success,
+	warning: $vapor-color-warning,
+	danger: $vapor-color-danger,
+	info: $vapor-color-info
+);
+
+/* 尺寸：(高度, 字号, 行高, 水平内边距, 圆角)，取值来自 theme.scss 公用尺寸 token */
+$vapor-button-sizes: (
+	mini: (map-get($vapor-size-height, mini), map-get($vapor-size-font, mini), map-get($vapor-size-line-height, mini), map-get($vapor-size-padding-x-control, mini), map-get($vapor-size-radius, mini)),
+	small: (map-get($vapor-size-height, small), map-get($vapor-size-font, small), map-get($vapor-size-line-height, small), map-get($vapor-size-padding-x-control, small), map-get($vapor-size-radius, small)),
+	medium: (map-get($vapor-size-height, medium), map-get($vapor-size-font, medium), map-get($vapor-size-line-height, medium), map-get($vapor-size-padding-x-control, medium), map-get($vapor-size-radius, medium)),
+	large: (map-get($vapor-size-height, large), map-get($vapor-size-font, large), map-get($vapor-size-line-height, large), map-get($vapor-size-padding-x-control, large), map-get($vapor-size-radius, large))
+);
+
+.vapor-button {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-content: center;
+	height: 34px;
+	padding-left: 18px;
+	padding-right: 18px;
+	border-width: 1px;
+	border-style: solid;
+	border-color: transparent;
+	border-radius: 5px;
+	background-color: transparent;
+}
+
+.vapor-button__text {
+	font-size: 14px;
+	line-height: 22px;
+	color: $vapor-text-primary;
+	text-align: center;
+}
+
+.vapor-button__label {
+	font-size: 14px;
+	line-height: 22px;
+}
+
+.vapor-button__loading-wrap {
+	flex-direction: row;
+	align-items: center;
+	margin-right: 6px;
+}
+
+/* loading 组件仅支持 width / height / border-color / color，
+   且不支持通过 CSS 变量设置颜色，因此这里使用固定色值 */
+.vapor-button__loading {
+	width: 14px;
+	height: 14px;
+}
+
+.vapor-button--round {
+	border-radius: 999px;
+}
+
+.vapor-button--block {
+	width: 100%;
+}
+
+.vapor-button--disabled {
+	opacity: 0.5;
+}
+
+.vapor-button--pressing {
+	opacity: 0.8;
+}
+
+/* 尺寸 */
+@each $size, $cfg in $vapor-button-sizes {
+	$height: nth($cfg, 1);
+	$font-size: nth($cfg, 2);
+	$line-height: nth($cfg, 3);
+	$padding-x: nth($cfg, 4);
+	$radius: nth($cfg, 5);
+
+	.vapor-button--#{$size} {
+		height: $height;
+		padding-left: $padding-x;
+		padding-right: $padding-x;
+		border-radius: $radius;
+	}
+
+	.vapor-button__text--#{$size} {
+		font-size: $font-size;
+	}
+
+	.vapor-button__label--#{$size} {
+		font-size: $font-size;
+		line-height: $line-height;
+	}
+}
+
+/* 类型 × 变体 */
+@each $type, $cfg in $vapor-button-colors {
+	$main: nth($cfg, 1);
+	$soft-bg: nth($cfg, 2);
+	$soft-fg: nth($cfg, 3);
+
+	.vapor-button--solid.vapor-button--#{$type} {
+		background-color: var(--vapor-button-#{$type}-bg, #{$main});
+		border-color: var(--vapor-button-#{$type}-bg, #{$main});
+	}
+
+	.vapor-button__text--solid.vapor-button__text--#{$type} {
+		color: var(--vapor-button-#{$type}-on-bg, #ffffff);
+	}
+
+	/* 内部 text 不继承父级样式，label 需独立携带配色类 */
+	.vapor-button__label--solid.vapor-button__label--#{$type} {
+		color: var(--vapor-button-#{$type}-on-bg, #ffffff);
+	}
+
+	.vapor-button--plain.vapor-button--#{$type},
+	.vapor-button--dashed.vapor-button--#{$type} {
+		background-color: var(--vapor-button-plain-bg, #ffffff);
+		border-color: var(--vapor-button-#{$type}-border, #{$main});
+	}
+
+	.vapor-button--soft.vapor-button--#{$type} {
+		background-color: var(--vapor-button-#{$type}-soft-bg, #{$soft-bg});
+		border-color: transparent;
+	}
+
+	.vapor-button--text.vapor-button--#{$type} {
+		background-color: transparent;
+		border-width: 0px;
+	}
+
+	.vapor-button__text--plain.vapor-button__text--#{$type},
+	.vapor-button__text--dashed.vapor-button__text--#{$type},
+	.vapor-button__text--text.vapor-button__text--#{$type} {
+		color: var(--vapor-button-#{$type}-fg, #{$main});
+	}
+
+	.vapor-button__label--plain.vapor-button__label--#{$type},
+	.vapor-button__label--dashed.vapor-button__label--#{$type},
+	.vapor-button__label--text.vapor-button__label--#{$type} {
+		color: var(--vapor-button-#{$type}-fg, #{$main});
+	}
+
+	.vapor-button__text--soft.vapor-button__text--#{$type} {
+		color: var(--vapor-button-#{$type}-soft-fg, #{$soft-fg});
+	}
+
+	.vapor-button__label--soft.vapor-button__label--#{$type} {
+		color: var(--vapor-button-#{$type}-soft-fg, #{$soft-fg});
+	}
+
+	.vapor-button__loading--plain.vapor-button__loading--#{$type},
+	.vapor-button__loading--dashed.vapor-button__loading--#{$type},
+	.vapor-button__loading--text.vapor-button__loading--#{$type} {
+		border-color: #{$main};
+	}
+
+	.vapor-button__loading--solid.vapor-button__loading--#{$type} {
+		border-color: #ffffff;
+	}
+
+	.vapor-button__loading--soft.vapor-button__loading--#{$type} {
+		border-color: #{$soft-fg};
+	}
+}
+
+.vapor-button--dashed {
+	border-style: dashed;
+}
+
+/* 深色模式 */
+@media (prefers-color-scheme: dark) {
+	@each $type, $cfg in $vapor-button-colors-dark {
+		$main: nth($cfg, 1);
+		$soft-bg: nth($cfg, 2);
+		$soft-fg: nth($cfg, 3);
+
+		.vapor-button--solid.vapor-button--#{$type} {
+			$solid-bg: map-get($vapor-button-solid-bg-dark, $type);
+			background-color: var(--vapor-button-#{$type}-bg-dark, #{$solid-bg});
+			border-color: var(--vapor-button-#{$type}-bg-dark, #{$solid-bg});
+		}
+
+		.vapor-button__text--solid.vapor-button__text--#{$type} {
+			color: var(--vapor-button-#{$type}-on-bg-dark, #ffffff);
+		}
+
+		.vapor-button__label--solid.vapor-button__label--#{$type} {
+			color: var(--vapor-button-#{$type}-on-bg-dark, #ffffff);
+		}
+
+		.vapor-button--plain.vapor-button--#{$type},
+		.vapor-button--dashed.vapor-button--#{$type} {
+			background-color: var(--vapor-button-plain-bg-dark, #{$vapor-bg-dark});
+			border-color: var(--vapor-button-#{$type}-border-dark, #{$main});
+		}
+
+		.vapor-button--soft.vapor-button--#{$type} {
+			background-color: var(--vapor-button-#{$type}-soft-bg-dark, #{$soft-bg});
+			border-color: transparent;
+		}
+
+		.vapor-button--text.vapor-button--#{$type} {
+			background-color: transparent;
+			border-width: 0px;
+		}
+
+		.vapor-button__text--plain.vapor-button__text--#{$type},
+		.vapor-button__text--dashed.vapor-button__text--#{$type},
+		.vapor-button__text--text.vapor-button__text--#{$type} {
+			color: var(--vapor-button-#{$type}-fg-dark, #{$main});
+		}
+
+		.vapor-button__label--plain.vapor-button__label--#{$type},
+		.vapor-button__label--dashed.vapor-button__label--#{$type},
+		.vapor-button__label--text.vapor-button__label--#{$type} {
+			color: var(--vapor-button-#{$type}-fg-dark, #{$main});
+		}
+
+		.vapor-button__text--soft.vapor-button__text--#{$type} {
+			color: var(--vapor-button-#{$type}-soft-fg-dark, #{$soft-fg});
+		}
+
+		.vapor-button__label--soft.vapor-button__label--#{$type} {
+			color: var(--vapor-button-#{$type}-soft-fg-dark, #{$soft-fg});
+		}
+
+		.vapor-button__loading--plain.vapor-button__loading--#{$type},
+		.vapor-button__loading--dashed.vapor-button__loading--#{$type},
+		.vapor-button__loading--text.vapor-button__loading--#{$type} {
+			border-color: #{$main};
+		}
+
+		.vapor-button__loading--solid.vapor-button__loading--#{$type} {
+			border-color: #ffffff;
+		}
+
+		.vapor-button__loading--soft.vapor-button__loading--#{$type} {
+			border-color: #{$soft-fg};
+		}
+	}
+}

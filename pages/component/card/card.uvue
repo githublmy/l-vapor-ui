@@ -1,0 +1,127 @@
+<template>
+	<view class="demo-page">
+		<text class="demo-section-title">标题与副标题</text>
+
+		<vapor-card title="卡片标题" subtitle="这是副标题">
+			<text class="demo-text">卡片内容区域，使用默认插槽。</text>
+		</vapor-card>
+
+		<text class="demo-section-title">阴影 shadow</text>
+
+		<vapor-card title="带阴影的卡片" :shadow="true" class="demo-card">
+			<text class="demo-text">通过 shadow 属性开启阴影。</text>
+		</vapor-card>
+
+		<text class="demo-section-title">边框 border</text>
+
+		<vapor-card title="无边框卡片" :border="false" class="demo-card">
+			<text class="demo-text">通过 border 属性关闭边框。</text>
+		</vapor-card>
+
+		<text class="demo-section-title">页头插槽 header</text>
+
+		<vapor-card :border="true" class="demo-card">
+			<template #header>
+				<view class="demo-custom-header">
+					<text class="demo-custom-header-text">自定义页头</text>
+				</view>
+			</template>
+			<text class="demo-text">通过 header 插槽完全自定义页头区域。</text>
+		</vapor-card>
+
+		<text class="demo-section-title">页尾插槽 footer</text>
+
+		<vapor-card title="带页尾的卡片" class="demo-card">
+			<text class="demo-text">通过 footer 插槽追加页尾区域。</text>
+			<template #footer>
+				<text class="demo-text">页尾插槽内容</text>
+			</template>
+		</vapor-card>
+
+		<text class="demo-section-title">点击事件 click</text>
+
+		<vapor-card title="可点击卡片" :hover="true" class="demo-card" @click="onCardClick">
+			<text class="demo-text">点击后触发 click 事件，当前点击次数：{{ clickCount }}</text>
+		</vapor-card>
+
+		<text class="demo-section-title">自定义样式类</text>
+
+		<vapor-card title="自定义样式类" custom-class="demo-custom-card" class="demo-card">
+			<text class="demo-text">通过 customClass 指定根节点样式类。</text>
+		</vapor-card>
+
+		<vapor-card
+			title="自定义标题样式"
+			subtitle="自定义副标题样式"
+			custom-title-class="demo-custom-title"
+			custom-subtitle-class="demo-custom-subtitle"
+			custom-body-class="demo-custom-body"
+			class="demo-card"
+		>
+			<text class="demo-text">通过 customTitleClass / customSubtitleClass / customBodyClass 指定内部区域样式类。</text>
+		</vapor-card>
+	</view>
+</template>
+
+<script setup lang="ts">
+	// easycom 规则：uni_modules/<插件ID>/components/<组件名>/<组件名>.uvue
+	// 无需 import、无需 components 注册即可直接使用
+
+	const clickCount = ref<number>(0)
+
+	function onCardClick() {
+		clickCount.value++
+	}
+</script>
+
+<style lang="scss">
+	.demo-page {
+		flex-direction: column;
+		padding: 16px;
+	}
+
+	.demo-section-title {
+		margin-top: 16px;
+		margin-bottom: 12px;
+		font-size: 15px;
+		font-weight: 600;
+		color: #1f2329;
+	}
+
+	.demo-card {
+		margin-bottom: 12px;
+	}
+
+	.demo-custom-header {
+		flex-direction: row;
+		align-items: center;
+	}
+
+	.demo-custom-header-text {
+		font-size: 16px;
+		font-weight: 600;
+		color: #1677ff;
+	}
+
+	.demo-text {
+		font-size: 14px;
+		line-height: 22px;
+		color: #4e5969;
+	}
+
+	.demo-custom-card {
+		background-color: #f7f8fa;
+	}
+
+	.demo-custom-title {
+		color: #1677ff;
+	}
+
+	.demo-custom-subtitle {
+		color: #00b42a;
+	}
+
+	.demo-custom-body {
+		background-color: #fff7e8;
+	}
+</style>

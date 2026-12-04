@@ -1,0 +1,83 @@
+{
+	"id": "l-vapor-ui",
+	"displayName": "vapor-ui 蒸汽模式组件库",
+	"version": "1.0.0",
+	"description": "面向 uni-app x 蒸汽模式的组件库示例，包含按钮、文本、标签、卡片、单元格等基础组件。",
+	"keywords": [
+		"uni-app-x",
+		"vapor",
+		"蒸汽模式",
+		"组件库",
+		"ui"
+	],
+	"repository": "",
+	"engines": {
+		"HBuilderX": "^5.38",
+		"uni-app-x": "^5.38"
+	},
+	"dcloudext": {
+		"category": [
+			"前端组件",
+			"通用组件"
+		],
+		"type": "component-vue",
+		"darkmode": "√",
+		"i18n": "√",
+		"widescreen": "√",
+		"sale": {
+			"regular": {
+				"price": "0.00"
+			},
+			"sourcecode": {
+				"price": "0.00"
+			}
+		},
+		"contact": {
+			"qq": ""
+		},
+		"declaration": {
+			"ads": "无",
+			"data": "无",
+			"permissions": "无"
+		},
+		"npmurl": ""
+	},
+	"uni_modules": {
+		"dependencies": [],
+		"encrypt": [],
+		"platforms": {
+			"cloud": {
+				"tcb": "x",
+				"aliyun": "x",
+				"alipay": "x"
+			},
+			"client": {
+				"uni-app-x": {
+					"web": {
+						"safari": "√",
+						"chrome": "√"
+					},
+					"app": {
+						"android": {
+							"minVersion": "5.38",
+							"extVersion": "1.0.0"
+						},
+						"ios": "√",
+						"harmony": "√"
+					},
+					"mp": {
+						"weixin": "√"
+					}
+				}
+			}
+		},
+		"treeShaking": {
+			"app": {
+				"android": true,
+				"ios": true,
+				"harmony": true
+			},
+			"web": true
+		}
+	}
+}

@@ -1,0 +1,76 @@
+/**
+ * l-vapor-ui 统一主题色板（唯一色源 / 原创设计）
+ *
+ * 设计思路：中性色用自调 slate 蓝灰系（带一点冷调，比纯灰更有质感），
+ * 功能色为自调的一套高饱和品牌色。每档对比度均经 WCAG 公式验算：
+ *   - 功能色作「实心底 + 白字」与「文字对白」为同一比值，primary/danger/info ≥ 4.5（AA）；
+ *     success/warning 为保留品牌鲜艳度取 3.2~3.3，主要作实心底与点缀，小号文字用加深档。
+ *   - 深色模式功能色对深底 6.7~11.3，中性文字分层清晰。
+ *
+ * 浅色背景（soft）与边框不写死，由 mix() 从基准色派生，保证改一处全组件联动。
+ * 使用：各组件 index.scss 通过 `@import '../../theme.scss';` 引入后派生各自配色 map。
+ */
+
+/* ===================== 功能色（浅色模式基准）===================== */
+$vapor-color-primary: #2563eb;
+$vapor-color-success: #16a34a;
+$vapor-color-warning: #d97706;
+$vapor-color-danger: #dc2626;
+$vapor-color-error: #dc2626;
+$vapor-color-info: #64748b;
+
+/* 功能色小号文字加深档（对白 ≥ 4.5，供 success/warning 文字场景兜底） */
+$vapor-color-success-strong: #15803d;
+$vapor-color-warning-strong: #b45309;
+
+/* ===================== 功能色（深色模式基准）===================== */
+$vapor-color-primary-dark: #5b9bff;
+$vapor-color-success-dark: #4ade80;
+$vapor-color-warning-dark: #fbbf24;
+$vapor-color-danger-dark: #f87171;
+$vapor-color-error-dark: #f87171;
+$vapor-color-info-dark: #94a3b8;
+
+/* ===================== 中性色（浅色模式）===================== */
+$vapor-text-primary: #0f172a;
+$vapor-text-regular: #334155;
+$vapor-text-secondary: #64748b;
+$vapor-text-muted: #94a3b8;
+$vapor-text-placeholder: #94a3b8;
+
+$vapor-bg: #ffffff;
+$vapor-fill: #f8fafc;
+$vapor-fill-2: #f1f5f9;
+$vapor-border: #e2e8f0;
+$vapor-border-lighter: #eef2f6;
+$vapor-divider: #eef2f6;
+
+/* ===================== 中性色（深色模式）===================== */
+$vapor-text-primary-dark: #f1f5f9;
+$vapor-text-regular-dark: #cbd5e1;
+$vapor-text-secondary-dark: #94a3b8;
+$vapor-text-muted-dark: #64748b;
+$vapor-text-placeholder-dark: #64748b;
+
+$vapor-bg-dark: #0f1216;
+$vapor-fill-dark: #161b22;
+$vapor-fill-2-dark: #1c2229;
+$vapor-border-dark: #2b323b;
+$vapor-border-lighter-dark: #1f252d;
+$vapor-divider-dark: #1f252d;
+
+/* ===================== 尺寸 Token =====================
+   公用原子尺寸，各组件（button / tag 等）由此派生各自的尺寸 map，
+   保证同名档位的字号 / 内边距 / 行高跨组件一致，改这里即可全局联动。
+   档位：mini / small / medium / large；无 mini 需求的组件可只取后三档。 */
+$vapor-size-height: (mini: 24px, small: 28px, medium: 34px, large: 42px);
+$vapor-size-font: (mini: 11px, small: 12px, medium: 14px, large: 16px);
+$vapor-size-line-height: (mini: 16px, small: 18px, medium: 22px, large: 24px);
+$vapor-size-radius: (mini: 3px, small: 4px, medium: 5px, large: 6px);
+
+/* 水平内边距：控件类（button）比标签类（tag）留白更大 */
+$vapor-size-padding-x-control: (mini: 10px, small: 14px, medium: 18px, large: 22px);
+$vapor-size-padding-x-tag: (mini: 6px, small: 8px, medium: 10px, large: 12px);
+
+/* 垂直内边距（tag 等由 padding 撑高的组件） */
+$vapor-size-padding-y-tag: (mini: 1px, small: 2px, medium: 3px, large: 4px);

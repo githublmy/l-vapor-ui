@@ -1,0 +1,124 @@
+<template>
+	<view class="demo-page">
+		<text class="demo-section-title">类型 type</text>
+
+		<view class="demo-row">
+			<vapor-button class="demo-item" type="primary">主要</vapor-button>
+			<vapor-button class="demo-item" type="success">成功</vapor-button>
+			<vapor-button class="demo-item" type="info">信息</vapor-button>
+			<vapor-button class="demo-item" type="warning">警告</vapor-button>
+			<vapor-button class="demo-item" type="danger">危险</vapor-button>
+		</view>
+
+		<text class="demo-section-title">变体 variant</text>
+
+		<view class="demo-row">
+			<vapor-button class="demo-item" variant="solid">实心</vapor-button>
+			<vapor-button class="demo-item" variant="plain">朴素</vapor-button>
+			<vapor-button class="demo-item" variant="dashed">虚线</vapor-button>
+			<vapor-button class="demo-item" variant="soft">柔和</vapor-button>
+			<vapor-button class="demo-item" variant="text">文字</vapor-button>
+		</view>
+
+		<text class="demo-section-title">尺寸 size</text>
+
+		<view class="demo-row">
+			<vapor-button class="demo-item" size="mini">mini</vapor-button>
+			<vapor-button class="demo-item" size="small">small</vapor-button>
+			<vapor-button class="demo-item" size="medium">medium</vapor-button>
+			<vapor-button class="demo-item" size="large">large</vapor-button>
+		</view>
+
+		<text class="demo-section-title">圆角与块级</text>
+
+		<view class="demo-row">
+			<vapor-button class="demo-item" round>胶囊按钮</vapor-button>
+			<vapor-button class="demo-item" variant="soft" round>柔和胶囊</vapor-button>
+		</view>
+
+		<view class="demo-row">
+			<vapor-button block>块级按钮，宽度撑满父容器</vapor-button>
+		</view>
+
+		<text class="demo-section-title">状态：禁用 / 加载</text>
+
+		<view class="demo-row">
+			<vapor-button class="demo-item" disabled>禁用</vapor-button>
+			<vapor-button class="demo-item" loading>加载中</vapor-button>
+			<vapor-button class="demo-item" variant="plain" disabled>禁用朴素</vapor-button>
+		</view>
+
+		<text class="demo-section-title">文本与插槽</text>
+
+		<view class="demo-row">
+			<vapor-button class="demo-item" text="text 属性传入"></vapor-button>
+			<vapor-button class="demo-item" variant="plain">默认插槽传入</vapor-button>
+		</view>
+
+		<text class="demo-section-title">点击事件</text>
+
+		<view class="demo-row">
+			<vapor-button @click="onButtonClick">点击我，当前次数：{{ clickCount }}</vapor-button>
+		</view>
+
+		<text class="demo-section-title">自定义样式类 customClass</text>
+
+		<view class="demo-row">
+			<vapor-button class="demo-item" custom-class="demo-custom-button">自定义背景色</vapor-button>
+		</view>
+
+		<text class="demo-section-title">点击反馈开关 hover</text>
+
+		<view class="demo-row">
+			<vapor-button class="demo-item" :hover="true">开启按压态</vapor-button>
+			<vapor-button class="demo-item" :hover="false">关闭按压态</vapor-button>
+			<vapor-button class="demo-item" :hover="false" size="medium" variant="dashed">关闭按压态</vapor-button>
+
+		</view>
+	</view>
+</template>
+
+<script setup lang="ts">
+	// easycom 规则：uni_modules/<插件ID>/components/<组件名>/<组件名>.uvue
+	// 无需 import、无需 components 注册即可直接使用
+
+	const clickCount = ref<number>(0)
+
+	function onButtonClick() {
+		clickCount.value++
+	}
+</script>
+
+<style lang="scss">
+	.demo-page {
+		flex-direction: column;
+		padding: 16px;
+	}
+
+	.demo-section-title {
+		margin-top: 16px;
+		margin-bottom: 12px;
+		font-size: 15px;
+		font-weight: 600;
+		color: #1f2329;
+	}
+
+	.demo-row {
+		flex-direction: row;
+		flex-wrap: wrap;
+		align-items: center;
+		margin-bottom: 12px;
+	}
+
+	/* 同一行示例元素之间的间距 */
+	.demo-item {
+		margin-right: 12px;
+		margin-bottom: 8px;
+	}
+
+	/* 通过主题变量改背景色：组件背景读 var(--vapor-button-primary-bg, ...)，
+	   自定义类只需覆盖该变量即可生效，无需与复合类比 CSS 权重 */
+	.demo-custom-button {
+		--vapor-button-primary-bg: #7c4dff;
+	}
+</style>

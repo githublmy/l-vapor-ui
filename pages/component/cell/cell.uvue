@@ -1,0 +1,114 @@
+<template>
+	<view class="demo-page">
+		<text class="demo-section-title">标题与内容值</text>
+
+		<vapor-cell title="单元格标题" value="内容值" class="demo-cell"></vapor-cell>
+
+		<text class="demo-section-title">说明文字 label</text>
+
+		<vapor-cell title="带说明的单元格" value="内容值" label="这是标题下方的说明文字" class="demo-cell"></vapor-cell>
+
+		<text class="demo-section-title">右侧箭头 isLink</text>
+
+		<vapor-cell title="可跳转单元格" value="查看详情" :is-link="true" class="demo-cell"></vapor-cell>
+
+		<text class="demo-section-title">点击事件 click</text>
+
+		<vapor-cell title="可点击单元格" :value="'点击次数：' + clickCount" :hover="true" :is-link="true" class="demo-cell" @click="onCellClick">
+		</vapor-cell>
+
+		<text class="demo-section-title">标题插槽 title</text>
+
+		<vapor-cell value="内容值" :is-link="true" class="demo-cell">
+			<template #title>
+				<view class="demo-custom-title">
+					<text class="demo-custom-title-text">自定义标题</text>
+				</view>
+			</template>
+		</vapor-cell>
+
+		<text class="demo-section-title">内容值插槽 value</text>
+
+		<vapor-cell title="开关单元格" class="demo-cell">
+			<template #value>
+				<text class="demo-custom-value">已开启</text>
+			</template>
+		</vapor-cell>
+
+		<text class="demo-section-title">自定义样式类</text>
+
+		<vapor-cell title="自定义样式类" value="内容值" custom-class="demo-custom-cell" class="demo-cell"></vapor-cell>
+
+		<vapor-cell
+			title="自定义内部样式"
+			value="内容值"
+			label="自定义说明文字"
+			custom-title-class="demo-custom-title-color"
+			custom-value-class="demo-custom-value-color"
+			custom-label-class="demo-custom-label-color"
+			class="demo-cell"
+		></vapor-cell>
+	</view>
+</template>
+
+<script setup lang="ts">
+	// easycom 规则：uni_modules/<插件ID>/components/<组件名>/<组件名>.uvue
+	// 无需 import、无需 components 注册即可直接使用
+
+	const clickCount = ref<number>(0)
+
+	function onCellClick() {
+		clickCount.value++
+	}
+</script>
+
+<style lang="scss">
+	.demo-page {
+		flex-direction: column;
+		padding: 16px;
+	}
+
+	.demo-section-title {
+		margin-top: 16px;
+		margin-bottom: 12px;
+		font-size: 15px;
+		font-weight: 600;
+		color: #1f2329;
+	}
+
+	.demo-cell {
+		margin-bottom: 12px;
+	}
+
+	.demo-custom-title {
+		flex-direction: row;
+		align-items: center;
+	}
+
+	.demo-custom-title-text {
+		font-size: 16px;
+		font-weight: 600;
+		color: #1677ff;
+	}
+
+	.demo-custom-value {
+		font-size: 14px;
+		color: #00b42a;
+	}
+
+	.demo-custom-cell {
+		background-color: #f7f8fa;
+	}
+
+	.demo-custom-title-color {
+		color: #1677ff;
+	}
+
+	.demo-custom-value-color {
+		color: #00b42a;
+	}
+
+	.demo-custom-label-color {
+		color: #ff7d00;
+	}
+</style>
