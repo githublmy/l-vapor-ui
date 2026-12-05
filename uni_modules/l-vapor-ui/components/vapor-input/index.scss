@@ -84,6 +84,9 @@ $vapor-input-sizes: (
 /*
  * 输入框：内置原生组件，蒸汽模式样式隔离 2.0 下父页面样式不作用于组件内部，
  * 因此这里显式给出文字色与去掉原生边框、背景，保持与容器一致。
+ * 底色必须显式设为透明：Web 端原生 input 自带白底（appearance 默认值），
+ * 不覆盖的话会把容器底色整块盖住 —— filled 变体的浅灰底失效，
+ * customClass 设的底色也只在右侧内边距露出一条竖带。
  */
 .vapor-input__field {
 	flex: 1;
@@ -91,6 +94,7 @@ $vapor-input-sizes: (
 	font-size: 15px;
 	line-height: 22px;
 	color: var(--vapor-input-color, #{$vapor-text-primary});
+	background-color: transparent;
 	border-width: 0px;
 	padding-left: 0px;
 	padding-right: 0px;
