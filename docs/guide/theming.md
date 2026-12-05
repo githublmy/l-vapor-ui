@@ -152,9 +152,10 @@
 | `--vapor-checkbox-text` / `-text-disabled` | 文案颜色与禁用时文案颜色 |
 | `--vapor-checkbox-*-dark` | 上述变量的深色模式取值 |
 | `--vapor-radio-bg` / `-border` | 圆环底色与描边色 |
-| `--vapor-radio-primary` | 选中时圆环与圆点的颜色 |
-| `--vapor-radio-disabled-bg` / `-disabled-border` | 禁用时圆环底色与描边色 |
+| `--vapor-radio-primary` | 选中时圆环与圆点的颜色（按钮形态为选中段底色） |
+| `--vapor-radio-disabled-bg` / `-disabled-border` | 禁用时圆环底色与描边色（按钮形态为禁用段底色与描边色） |
 | `--vapor-radio-text` / `-text-disabled` | 文案颜色与禁用时文案颜色 |
+| `--vapor-radio-on-text` | 按钮形态选中段上的文案颜色 |
 | `--vapor-radio-*-dark` | 上述变量的深色模式取值 |
 
 组容器（`vapor-checkbox-group` / `vapor-radio-group`）只有排列方向与换行，没有可定制的配色。

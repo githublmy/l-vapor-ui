@@ -42,7 +42,7 @@
 | [vapor-input](/components/input) | 输入框，标签 / 前后缀 / 密码切换 / 清除 / 3 外观 × 4 尺寸 |
 | [vapor-textarea](/components/textarea) | 文本域，多行输入 / 字数统计 / 长度限制 / 自动增高 / 3 外观 × 4 尺寸 |
 | [vapor-checkbox](/components/checkbox) | 多选框，方形 / 圆形 / 组内多选值数组 / 禁用 / 4 尺寸 |
-| [vapor-radio](/components/radio) | 单选框，组内单选单值 / 禁用 / 4 尺寸 |
+| [vapor-radio](/components/radio) | 单选框，组内单选单值 / 禁用 / 4 尺寸 / 按钮形态 |
 | [vapor-switch](/components/switch) | 开关，两项状态切换 / 轨道内文案 / 4 尺寸 / 颜色定制 |
 | [vapor-icon](/components/icon) | 图标，内置 599 个 iconfont 字形，6 档语义色 |
 

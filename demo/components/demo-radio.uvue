@@ -22,6 +22,25 @@
 			</vapor-radio-group>
 		</view>
 
+		<text class="db-radio-title">按钮形态（type="button"，连体分段）</text>
+
+		<view class="db-radio-block">
+			<vapor-radio-group v-model="buttonValue" direction="row">
+				<vapor-radio value="daily" label="日报" type="button" />
+				<vapor-radio value="weekly" label="周报" type="button" />
+				<vapor-radio value="monthly" label="月报" type="button" />
+			</vapor-radio-group>
+		</view>
+
+		<text class="db-radio-info">当前值：{{ buttonValue || '（空）' }}</text>
+
+		<view class="db-radio-block">
+			<vapor-radio-group v-model="buttonDisabledValue" direction="row">
+				<vapor-radio value="on" label="进行中" type="button" />
+				<vapor-radio value="off" label="已停用" type="button" disabled />
+			</vapor-radio-group>
+		</view>
+
 		<text class="db-radio-title">独立使用（不在组内，v-model 为 boolean）</text>
 
 		<view class="db-radio-block">
@@ -91,6 +110,8 @@
 
 	const groupValue = ref<string>('daily')
 	const rowValue = ref<string>('0')
+	const buttonValue = ref<string>('daily')
+	const buttonDisabledValue = ref<string>('on')
 	const standaloneChecked = ref<boolean>(false)
 	const disabledValue = ref<string>('b')
 	const groupDisabledValue = ref<string>('x')

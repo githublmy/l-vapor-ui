@@ -1,10 +1,19 @@
 <template>
-	<view class="vapor-radio" :class="rootClass" @click.stop="onTap">
+	<view v-if="!isButton" class="vapor-radio" :class="rootClass" @click.stop="onTap">
+		<!-- 常规形态：圆环 + 圆点 + 文案 -->
 		<view class="vapor-radio__box" :class="boxClass" :style="boxStyle">
 			<view class="vapor-radio__dot" :class="dotClass" :style="dotStyle"></view>
 		</view>
 		<text class="vapor-radio__label" :class="labelClass" :style="labelStyle" v-if="hasLabel">{{ labelText }}</text>
 		<view class="vapor-radio__slot" v-if="hasDefaultSlot">
+			<slot></slot>
+		</view>
+	</view>
+
+	<view v-else class="vapor-radio vapor-radio--button" :class="buttonRootClass" :style="buttonStyle" @click.stop="onTap">
+		<!-- 按钮形态：整项是一段连体按钮，选中项填主题色、文案反白 -->
+		<text class="vapor-radio__label" :class="labelClass" v-if="hasLabel">{{ labelText }}</text>
+		<view class="vapor-radio__button-slot" v-if="hasDefaultSlot">
 			<slot></slot>
 		</view>
 	</view>
@@ -14,7 +23,8 @@
 	/**
 	 * vapor-radio 单选框
 	 * @description 单项选择，可独立受控（v-model 为 boolean），也可放在 vapor-radio-group 内
-	 * 由组统一收集为单个值；选中态一律由绑定值推导，组件内部不另存状态
+	 * 由组统一收集为单个值；选中态一律由绑定值推导，组件内部不另存状态。
+	 * type="button" 时整项渲染为一段连体按钮
 	 * @uniPlatform {
 	 *   "app": {
 	 *     "android": { "unixVaporVer": "5.38" },
@@ -30,6 +40,9 @@
 	import { joinClasses } from '../../utils/style'
 
 	type RadioSize = 'mini' | 'small' | 'medium' | 'large'
+
+	/** 形态：圆环单选 / 按钮形态 */
+	type RadioType = 'default' | 'button'
 
 	type Props = {
 		/**
@@ -58,6 +71,11 @@
 		 */
 		size? : RadioSize
 		/**
+		 * @description 形态，可选 default（圆环单选，默认）/ button（按钮形态，整项是一段连体按钮）
+		 * @default "default"
+		 */
+		type? : RadioType
+		/**
 		 * @description 选中时的颜色（圆环与圆点），留空使用组件库主题色
 		 * @default ""
 		 */
@@ -85,6 +103,7 @@
 		label: '',
 		disabled: false,
 		size: 'medium',
+		type: 'default',
 		themeColor: '',
 		customClass: '',
 		customBoxClass: '',
@@ -147,6 +166,11 @@
 		return props.disabled || (group != null && group.disabled())
 	})
 
+	/** 是否按钮形态：整项渲染为连体按钮的一段，不画圆环与圆点 */
+	const isButton = computed<boolean>(() => {
+		return props.type == 'button'
+	})
+
 	const boxSize = computed<number>(() => {
 		if (props.size == 'mini') {
 			return 15
@@ -184,6 +208,26 @@
 		return joinClasses(classes, props.customClass)
 	})
 
+	/** 按钮形态的根节点类：尺寸档定内边距，选中填主题色，禁用整体置灰 */
+	const buttonRootClass = computed<string>(() => {
+		const classes : string[] = ['vapor-radio--button--' + props.size]
+		if (isChecked.value) {
+			classes.push('vapor-radio--button--checked')
+		}
+		if (isDisabled.value) {
+			classes.push('vapor-radio--button--disabled')
+		}
+		return joinClasses(classes, props.customClass)
+	})
+
+	/** 按钮形态的主题色覆盖注入根节点：选中底色读 --vapor-radio-primary */
+	const buttonStyle = computed<string>(() => {
+		if (props.themeColor == '') {
+			return ''
+		}
+		return `--vapor-radio-primary: ${props.themeColor};`
+	})
+
 	const boxClass = computed<string>(() => {
 		const classes : string[] = []
 		if (isChecked.value) {
@@ -208,6 +252,14 @@
 
 	const labelClass = computed<string>(() => {
 		const classes : string[] = ['vapor-radio__label--' + props.size]
+		if (isButton.value) {
+			classes.push('vapor-radio__label--button')
+			if (isChecked.value) {
+				classes.push('vapor-radio__label--button-checked')
+			}
+		}
+		// 禁用文案色放最后追加，样式表里也把这条规则排在选中反白之后，
+		// 保证「选中 + 禁用」同时命中时以禁用置灰为准
 		if (isDisabled.value) {
 			classes.push('vapor-radio__label--disabled')
 		}

@@ -44,6 +44,20 @@ pageClass: has-phone-preview
 <vapor-radio v-model="checked" label="独立单选"></vapor-radio>
 ```
 
+## 按钮形态
+
+`type="button"` 把整项渲染成一段连体按钮：不画圆环与圆点，选中项填主题色、文案反白。放在 `direction="row"` 的组里即成一段连体按钮组，段与段共用一条描边：
+
+```html
+<vapor-radio-group v-model="value" direction="row">
+  <vapor-radio value="daily" label="日报" type="button" />
+  <vapor-radio value="weekly" label="周报" type="button" />
+  <vapor-radio value="monthly" label="月报" type="button" />
+</vapor-radio-group>
+```
+
+连体效果靠每段自带的 `-1px` 外边距实现，因此**段必须直接作为组的插槽子项**；若把某一段用外层 `view` 包起来，那一段就退出连体、恢复 1px 间距。
+
 ## 禁用
 
 单项用 `disabled`，整组禁用用组上的 `disabled`（两者取或）：
@@ -82,9 +96,10 @@ pageClass: has-phone-preview
 | `label` | `string` | `''` | 选项文案（未提供默认插槽时生效） |
 | `disabled` | `boolean` | `false` | 是否禁用 |
 | `size` | `'mini' \| 'small' \| 'medium' \| 'large'` | `'medium'` | 尺寸档 |
-| `themeColor` | `string` | `''` | 选中时的颜色（圆环描边与圆点），留空使用组件库主题色 |
+| `type` | `'default' \| 'button'` | `'default'` | 形态：圆环单选 / 按钮形态 |
+| `themeColor` | `string` | `''` | 选中时的颜色（圆环描边与圆点，按钮形态为选中底色），留空使用组件库主题色 |
 | `customClass` | `string` | `''` | 单选框根节点样式类 |
-| `customBoxClass` | `string` | `''` | 圆环样式类 |
+| `customBoxClass` | `string` | `''` | 圆环样式类（按钮形态无圆环，不生效） |
 | `customLabelClass` | `string` | `''` | 文案样式类 |
 
 ## vapor-radio 事件
@@ -138,4 +153,5 @@ pageClass: has-phone-preview
 - **与多选框的差异**：两者共用 `utils/form-field.ts` 的组上下文，单选组只保存单值、点击即覆盖，多选组维护数组、点击按「已选则移除，否则追加」更新。
 - **单选不可自我取消**：点击已选中的单选不触发任何事件，与 uni-app x 内置 `radio` 一致。要清空选择，改绑定值（`v-model` 赋 `''`）或整组 `disabled`。
 - **点击不冒泡**：单项根节点用 `@click.stop` 拦截，点击不会冒泡到外层容器，外层再挂 `@click` 不会被单击一次触发两遍。
+- **按钮形态是纯视觉变体**：`type="button"` 只改渲染结构（不画圆环与圆点），取值、组通信、单选不可自我取消等约定与常规形态完全一致。
 - **样式定制**：圆环、圆点、文案字号随 `size` 档位联动；颜色通过 CSS 变量覆盖，见 [主题定制](/guide/theming)。

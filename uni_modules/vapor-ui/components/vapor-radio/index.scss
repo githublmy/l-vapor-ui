@@ -11,6 +11,7 @@
  *   --vapor-radio-disabled-border 禁用时圆环描边色
  *   --vapor-radio-text           文案颜色
  *   --vapor-radio-text-disabled  禁用时文案颜色
+ *   --vapor-radio-on-text        按钮形态选中时的文案颜色
  */
 @import '../../theme.scss';
 
@@ -109,6 +110,80 @@ $vapor-radio-lines: (
 	margin-left: 8px;
 }
 
+/* 按钮形态（type="button"）：整项是一段连体按钮，选中项填主题色、文案反白。
+ * 蒸汽模式无法用父子选择器，段与段之间「共用一条描边」只能落在单项自身：
+ * 相邻段各留 1px 描边，再用 -1px 外边距叠回去，接缝处就是一条线 */
+$vapor-radio-button-py: (
+	mini: 3px,
+	small: 4px,
+	medium: 5px,
+	large: 6px
+);
+
+$vapor-radio-button-px: (
+	mini: 8px,
+	small: 10px,
+	medium: 15px,
+	large: 18px
+);
+
+.vapor-radio--button {
+	justify-content: center;
+	border-width: 1px;
+	border-style: solid;
+	border-color: var(--vapor-radio-border, #{$vapor-border});
+	background-color: var(--vapor-radio-bg, #{$vapor-bg});
+	box-sizing: border-box;
+	/* 清掉常规形态为组内行距预留的下边距，换成负边距去合并相邻段的描边 */
+	margin-top: -1px;
+	margin-bottom: 0;
+	margin-left: -1px;
+	transition-property: background-color;
+	transition-duration: 180ms;
+	transition-timing-function: ease-out;
+}
+
+@each $size, $pad-y in $vapor-radio-button-py {
+	.vapor-radio--button--#{$size} {
+		padding-top: $pad-y;
+		padding-bottom: $pad-y;
+		padding-left: map-get($vapor-radio-button-px, $size);
+		padding-right: map-get($vapor-radio-button-px, $size);
+	}
+}
+
+.vapor-radio--button--checked {
+	border-color: var(--vapor-radio-primary, #{$vapor-color-primary});
+	background-color: var(--vapor-radio-primary, #{$vapor-color-primary});
+}
+
+/* 禁用态：底色与描边同时置灰，排在选中填色之后以覆盖它 */
+.vapor-radio--button--disabled {
+	border-color: var(--vapor-radio-disabled-border, #{$vapor-border-lighter});
+	background-color: var(--vapor-radio-disabled-bg, #{$vapor-fill});
+}
+
+/* 按钮形态的文案：取消常规形态里与圆环之间的间距 */
+.vapor-radio__label--button {
+	margin-left: 0;
+	margin-right: 0;
+}
+
+.vapor-radio__label--button-checked {
+	color: var(--vapor-radio-on-text, #{$vapor-bg});
+}
+
+/* 「选中 + 禁用」同时命中：复合 class 特异性更高，文案以禁用色为准 */
+.vapor-radio__label--button-checked.vapor-radio__label--disabled {
+	color: var(--vapor-radio-text-disabled, #{$vapor-text-muted});
+}
+
+/* 按钮形态下插槽内容的包裹层，与文案保持同一基线 */
+.vapor-radio__button-slot {
+	flex-direction: row;
+	align-items: center;
+}
+
 /* 深色模式 */
 @media (prefers-color-scheme: dark) {
 	.vapor-radio__box {
@@ -143,5 +218,25 @@ $vapor-radio-lines: (
 
 	.vapor-radio__label--disabled {
 		color: var(--vapor-radio-text-disabled-dark, #{$vapor-text-muted-dark});
+	}
+
+	.vapor-radio--button {
+		border-color: var(--vapor-radio-border-dark, #{$vapor-border-dark});
+		background-color: var(--vapor-radio-bg-dark, #{$vapor-bg-dark});
+	}
+
+	.vapor-radio--button--checked {
+		border-color: var(--vapor-radio-primary-dark, #{$vapor-color-primary-dark});
+		background-color: var(--vapor-radio-primary-dark, #{$vapor-color-primary-dark});
+	}
+
+	.vapor-radio--button--disabled {
+		border-color: var(--vapor-radio-disabled-border-dark, #{$vapor-border-lighter-dark});
+		background-color: var(--vapor-radio-disabled-bg-dark, #{$vapor-fill-dark});
+	}
+
+	/* 选中态的文案压在浅色主题色上，深色模式跟着反成深色 */
+	.vapor-radio__label--button-checked {
+		color: var(--vapor-radio-on-text-dark, #{$vapor-bg-dark});
 	}
 }
