@@ -5,6 +5,17 @@ on:
     branches: [main]
     paths:
       - 'docs/**'
+      - 'uni_modules/vapor-ui/**'
+      - 'pages/**'
+      - 'demo/**'
+      - 'static/**'
+      - 'App.uvue'
+      - 'main.ts'
+      - 'manifest.json'
+      - 'pages.json'
+      - 'uni.scss'
+      - 'tools/build-demo.mjs'
+      - 'tools/demo-integrity.mjs'
       - '.github/workflows/deploy-docs.yml'
   workflow_dispatch:
 
@@ -17,24 +28,94 @@ concurrency:
   group: pages
   cancel-in-progress: false
 
+env:
+  # 固定 HBuilderX 版本，保证 CI 与本地产物一致；升级时同步修改这里即可
+  HBUILDERX_VERSION: 5.38.2026113003
+
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
+
       - uses: actions/setup-node@v4
         with:
           node-version: 20
           cache: npm
           cache-dependency-path: docs/package-lock.json
-      - name: Install dependencies
+
+      # HBuilderX 是无界面 CLI，但其本体仍依赖图形/媒体运行库；
+      # xvfb 提供一个虚拟显示，供 `cli open` 启动 HBuilderX 本体。
+      - name: Install HBuilderX runtime libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            xvfb \
+            libgtk-3-0 libnss3 libasound2 libgbm1 libxss1 libxtst6 \
+            libxkbcommon0 libxdamage1 libxrandr2 libatk-bridge2.0-0
+
+      # HBuilderX Linux CLI 是官方提供的无界面构建入口：
+      # https://hx.dcloud.net.cn/Tutorial/install/linux-cli
+      - name: Cache HBuilderX CLI
+        id: hx-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.hbuilderx-ci/HBuilderX-${{ env.HBUILDERX_VERSION }}.tar.gz
+          key: hbuilderx-linux-${{ env.HBUILDERX_VERSION }}
+
+      - name: Download HBuilderX CLI
+        if: steps.hx-cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p "$HOME/.hbuilderx-ci"
+          curl -fsSL --retry 3 --retry-delay 5 \
+            "https://download1.dcloud.net.cn/download/HBuilderX.${HBUILDERX_VERSION}.linux_x64.full.tar.gz" \
+            -o "$HOME/.hbuilderx-ci/HBuilderX-${HBUILDERX_VERSION}.tar.gz"
+
+      - name: Extract HBuilderX CLI
+        run: |
+          DEST="$HOME/.hbuilderx-ci/$HBUILDERX_VERSION"
+          rm -rf "$DEST"
+          mkdir -p "$DEST"
+          tar -xzf "$HOME/.hbuilderx-ci/HBuilderX-$HBUILDERX_VERSION.tar.gz" -C "$DEST"
+
+          CLI_PATH="$(find "$DEST" -maxdepth 3 -type f -name cli | head -n 1)"
+          if [ -z "$CLI_PATH" ]; then
+            echo "::error::HBuilderX CLI not found after extracting"
+            exit 1
+          fi
+
+          chmod +x "$CLI_PATH"
+          echo "HBUILDERX_HOME=$(dirname "$CLI_PATH")" >> "$GITHUB_ENV"
+          "$CLI_PATH" --version
+
+      # 每次构建都会先把新产物校验通过，再整体替换 docs/public/demo，
+      # 因此不会累积历史 hash 文件；校验失败时保留仓库里已提交的旧产物。
+      # 若 HBuilderX 的 publish 要求登录，在仓库 Secrets 中配置
+      # HBUILDERX_USERNAME / HBUILDERX_PASSWORD。
+      - name: Build H5 demo
+        id: demo
+        continue-on-error: true
+        env:
+          HBUILDERX_USERNAME: ${{ secrets.HBUILDERX_USERNAME }}
+          HBUILDERX_PASSWORD: ${{ secrets.HBUILDERX_PASSWORD }}
+        run: xvfb-run -a node tools/build-demo.mjs
+
+      # HBuilderX 在 CI 上不可用时，不阻断文档部署，改用仓库中已提交的 demo。
+      - name: Fall back to committed demo
+        if: steps.demo.outcome == 'failure'
+        run: |
+          echo "::warning::H5 demo 构建失败，已回退到仓库中提交的 docs/public/demo。请查看上方构建日志。"
+
+      - name: Install docs dependencies
         working-directory: docs
         run: npm ci
+
+      # npm run build 会先执行 demo:check，校验 index.html 引用和 assets 残留。
       - name: Build docs
         working-directory: docs
         run: npm run build
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:

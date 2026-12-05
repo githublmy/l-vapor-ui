@@ -16,6 +16,7 @@
 | `vapor-cell` | 单元格：`title` / `value` / `label` / `isLink` / `hover` |
 | `vapor-tree` | 树形视图：展开收起 / 单选 / 复选多选与半选 / 搜索 / 禁用 / 加载态 |
 | `vapor-input` | 输入框：`v-model` / `label` / `prefix` / `suffix` / `clearable` / `disabled` / `readonly` / `variant` / `size` |
+| `vapor-icon` | 图标：内置 iconfont 字形库，`name` / `size` / `type` / `color` / `on-bg` |
 
 完整 API、主题变量与样式约定见 [`uni_modules/vapor-ui/readme.md`](uni_modules/vapor-ui/readme.md)。
 
@@ -33,10 +34,13 @@
 ├── manifest.json            # 蒸汽模式 / 样式隔离 2.0 配置
 ├── pages.json               # 页面路由
 ├── pages/                   # 演示页（index + 每组件一页）
+├── docs/                    # VitePress 文档站（public/demo 为构建产物）
 ├── tools/
+│   ├── build-demo.mjs       # H5 demo 发行 + 覆盖构建
+│   ├── demo-integrity.mjs   # demo 产物完整性检查
 │   └── contrast-check.js    # 对比度回归检查
 └── uni_modules/vapor-ui/  # 组件库本体
-    ├── components/          # vapor-button / text / tag / card / cell / tree / input
+    ├── components/          # vapor-button / text / tag / card / cell / tree / input / icon
     ├── theme.scss           # 唯一色源与尺寸 token
     ├── readme.md            # 组件 API 文档
     └── changelog.md           # 当前组件清单
@@ -66,6 +70,20 @@
 
 **本仓库作为宿主工程已在 `manifest.json` 里开启 `app.defaultAppTheme: "auto"`**，App 端跟随系统主题，深色模式会随系统夜间模式切换生效；Web 端由浏览器系统主题决定。使用组件库到自己的工程时，`theme.json`、`defaultAppTheme` 这些仍属于**宿主工程**的职责（框架层的导航栏、页面背景不在组件库的管辖范围内），需要在自己的工程里按需开启。具体配置见
 [`uni_modules/vapor-ui/readme.md`](uni_modules/vapor-ui/readme.md) 的「宿主工程的深色模式」一节。
+
+## H5 演示构建
+
+文档站里的手机预览来自 `docs/public/demo`，由 HBuilderX「发行 Web」生成。构建脚本会先删除 `unpackage/dist/build/web`，把新产物复制到临时目录并通过完整性校验后，再整体替换 `docs/public/demo`，因此不会累积不同 hash 的旧文件；校验或构建失败时旧产物保持不变。
+
+```bash
+# 本地构建（需已安装并启动 HBuilderX）
+node tools/build-demo.mjs
+
+# 只检查现有产物是否干净
+node tools/demo-integrity.mjs
+```
+
+脚本会自动查找 HBuilderX CLI；找不到时可用 `HBUILDERX_HOME`（安装目录）或 `HBUILDERX_CLI`（cli 完整路径）指定。CI 在部署前用官方 Linux CLI（固定版本 + xvfb 虚拟显示）重新构建并覆盖 `docs/public/demo`，随后直接用于文档站构建与部署；若 CI 构建失败则回退到仓库中已提交的产物，不阻断文档发布。若 `publish` 要求登录，在仓库 Secrets 中配置 `HBUILDERX_USERNAME` / `HBUILDERX_PASSWORD`。
 
 ## 对比度回归检查
 

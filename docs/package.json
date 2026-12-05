@@ -4,7 +4,9 @@
   "version": "1.0.0",
   "scripts": {
     "dev": "vitepress dev",
-    "build": "vitepress build",
+    "demo:build": "node ../tools/build-demo.mjs",
+    "demo:check": "node ../tools/demo-integrity.mjs",
+    "build": "npm run demo:check && vitepress build",
     "preview": "vitepress preview"
   },
   "devDependencies": {
