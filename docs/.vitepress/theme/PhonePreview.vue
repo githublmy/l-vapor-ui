@@ -195,18 +195,18 @@ function enableScroll() {
   pointer-events: none;
 }
 
-/* ============ 桌面端：固定在内容区右侧，不随滚动移动 ============ */
-@media (min-width: 1440px) {
+/* ============ 桌面端：固定在视口右侧，不随滚动移动 ============ */
+@media (min-width: 1600px) {
   .phone-preview {
     position: fixed;
     top: calc(var(--vp-nav-height) + 24px);
     /*
-     * 锚定在「内容区右缘」外侧，而不是视口最右缘：
-     * 视口右侧本就留有 (100vw - 布局最大宽度) / 2 的外边距，
-     * 若直接贴视口右缘会压住页内目录。这里用与导航栏一致的 32px 内缩，
-     * 让手机框右缘与导航栏右缘对齐，左侧再由内容区的 padding 让出 32px 间隙。
+     * 固定锚定视口右缘内缩 32px，任何视口宽度下都不会溢出屏幕、不会被裁。
+     * 旧写法 right: calc((100vw - 布局宽度) / 2 + 32px) 在 1440~1880px 的
+     * 笔记本视口上会算出负值，把手机框推出屏幕右侧（右侧被裁），已废弃。
+     * 左侧空间由 custom.css 给正文区 padding-right: 441px 让出。
      */
-    right: calc((100vw - var(--vp-layout-max-width)) / 2 + 32px);
+    right: 32px;
     z-index: 20;
     width: 377px;
     height: calc(100vh - var(--vp-nav-height) - 48px);

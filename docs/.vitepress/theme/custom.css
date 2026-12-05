@@ -9,34 +9,41 @@
  *
  * 选择器注意：`.VPDoc .content` 会同时命中 aside 内部的 `.aside-content`，
  * 因此正文列一律用 `.VPDoc > .container > .content` 精确定位。
+ *
+ * 定位关键：手机框一律用固定 right: 32px 锚定「视口右缘」，绝不用
+ * (100vw - 布局宽度) / 2 这类随视口变负的算式——否则在 1440~1880px
+ * 的笔记本视口上 right 会变成负值，手机框被推出屏幕右侧（右侧被裁）。
+ * 正文列改为用固定 padding-right 让出手机框 + 间隙的空间。
  */
-@media (min-width: 1440px) {
+@media (min-width: 1600px) {
   /*
-   * 四栏需要更多横向空间：默认 --vp-layout-max-width 为 1440px，
-   * 扣掉侧边栏与手机框后正文只剩 ~380px，太窄。
-   * 这里把内容区最大宽度放宽到 1880px，正文恢复到 ~640px，
-   * 与 Wot UI 文档站「正文 + 目录 + 真机预览」的分配接近。
+   * 断点 1600px：四栏（侧边栏 284 + 正文 ~580 + 目录 224 + 手机框 377 + 间隙）
+   * 至少需要 ~1530px 才摆得下且正文不挤成窄条，故取 1600px。
+   * 更窄的桌面视口降级为正文内联预览（见 PhonePreview.vue 的媒体查询）。
    */
   .Layout.has-phone-preview {
     --vp-layout-max-width: 1880px;
   }
 
   /*
-   * 右侧手机框宽度 377px（375 屏宽 + 描边），与内容区之间留 32px 间隙。
-   * 手机框要贴在「内容区右缘」而不是「视口右缘」：
-   * 视口右侧本来就有 (100vw - 布局最大宽度) / 2 的外边距，
-   * 若直接让内容区铺到视口右缘，页内目录会跑到手机框下面。
-   * 因此内容区右侧额外让出：外边距 + 间隙 32px + 手机框 377px + 间隙 32px = 441px，
-   * 手机框再用同样的外边距 + 32px 偏移，两者正好错开且右缘对齐导航栏。
+   * 手机框固定贴视口右缘内缩 32px，宽度 377px（375 屏宽 + 描边）。
+   * 固定值保证任何视口下都不会溢出、不会被裁。
+   */
+  .Layout.has-phone-preview .phone-preview {
+    right: 32px;
+  }
+
+  /*
+   * 正文区右侧让出固定空间：手机框 377 + 右内缩 32 + 间隙 32 = 441px。
+   * 固定值与手机框的 right: 32px 严格对应，二者不会重叠、也不会溢出。
    */
   .Layout.has-phone-preview .VPContent.has-sidebar {
-    padding-right: calc((100vw - var(--vp-layout-max-width)) / 2 + 441px);
+    padding-right: 441px;
   }
 
   /*
    * VitePress 默认把正文与目录作为一个整体居中；接入手机框后改为左对齐，
-   * 让正文紧贴侧边栏、目录紧贴正文，右侧空档正好留给手机框，
-   * 避免正文与手机框之间出现一大段无意义的空白。
+   * 让正文紧贴侧边栏、目录紧贴正文，右侧空档正好留给手机框。
    */
   .Layout.has-phone-preview .VPDoc > .container {
     justify-content: flex-start;
