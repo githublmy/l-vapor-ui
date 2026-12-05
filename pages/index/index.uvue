@@ -1,9 +1,39 @@
 <template>
-	<view class="home-page">
+	<view class="home">
+		<!-- 品牌头部 -->
+		<view class="hero">
+			<view class="hero-logo">
+				<vapor-icon name="thunderbolt" :size="24" type="primary"></vapor-icon>
+			</view>
+			<text class="hero-title">vapor-ui</text>
+			<text class="hero-sub">uni-app x 蒸汽模式组件库</text>
+			<view class="hero-meta">
+				<text class="hero-meta-text">8 个组件</text>
+				<text class="hero-meta-dot">·</text>
+				<text class="hero-meta-text">599 个图标字形</text>
+			</view>
+		</view>
+
+		<!-- 分组标题 -->
+		<view class="section">
+			<text class="section-title">组件</text>
+			<text class="section-desc">点击进入各组件的用法演示</text>
+		</view>
+
+		<!-- 组件入口 -->
 		<view class="entry-list">
 			<view class="entry" hover-class="entry--hover" :hover-stay-time="100" v-for="item in componentList"
 				:key="item.url" @click="goPage(item.url)">
-				<text class="entry-text">{{ item.name }}</text>
+				<view class="entry-icon">
+					<vapor-icon :name="item.icon" :size="20" type="primary"></vapor-icon>
+				</view>
+				<view class="entry-main">
+					<text class="entry-title">{{ item.name }}</text>
+					<text class="entry-desc">{{ item.desc }}</text>
+				</view>
+				<view class="entry-arrow">
+					<vapor-icon name="right" :size="16" type="info"></vapor-icon>
+				</view>
 			</view>
 		</view>
 	</view>
@@ -12,18 +42,20 @@
 <script setup lang="ts">
 	type ComponentItem = {
 		name : string
+		desc : string
+		icon : string
 		url : string
 	}
 
 	const componentList : ComponentItem[] = [
-		{ name: 'vapor-button 按钮', url: '/pages/component/button/button' },
-		{ name: 'vapor-text 文本', url: '/pages/component/text/text' },
-		{ name: 'vapor-tag 标签', url: '/pages/component/tag/tag' },
-		{ name: 'vapor-card 卡片', url: '/pages/component/card/card' },
-		{ name: 'vapor-cell 单元格', url: '/pages/component/cell/cell' },
-		{ name: 'vapor-tree-view 树形视图', url: '/pages/component/tree-view/tree-view' },
-		{ name: 'vapor-input 输入框', url: '/pages/component/input/input' },
-		{ name: 'vapor-icon 图标', url: '/pages/component/icon/icon' }
+		{ name: 'vapor-button 按钮', desc: '实心 / 朴素 / 虚线等变体与图标', icon: 'thunderbolt', url: '/pages/component/button/button' },
+		{ name: 'vapor-text 文本', desc: '字号、颜色、加粗与超长省略', icon: 'read', url: '/pages/component/text/text' },
+		{ name: 'vapor-tag 标签', desc: '多色状态标记与朴素样式', icon: 'tag', url: '/pages/component/tag/tag' },
+		{ name: 'vapor-card 卡片', desc: '带标题、副标题与自定义内容', icon: 'idcard', url: '/pages/component/card/card' },
+		{ name: 'vapor-cell 单元格', desc: '列表项、说明文字与跳转箭头', icon: 'menu', url: '/pages/component/cell/cell' },
+		{ name: 'vapor-tree 树形视图', desc: '树形数据、展开收起与勾选', icon: 'deploymentunit', url: '/pages/component/tree/tree' },
+		{ name: 'vapor-input 输入框', desc: '标签、前后缀、密码与清除', icon: 'edit', url: '/pages/component/input/input' },
+		{ name: 'vapor-icon 图标', desc: '字体图标字形、尺寸与配色', icon: 'appstore', url: '/pages/component/icon/icon' }
 	]
 
 	function goPage(url : string) {
@@ -34,28 +66,186 @@
 </script>
 
 <style lang="scss">
+	/*
+	 * 首页配色沿用组件库 theme.scss 的色值，保证演示站与组件观感一致：
+	 * 品牌蓝 #2563eb（primary-text）、浅蓝底 #ecf5ff（primary-light）、
+	 * 文字 #303133 / #6d7077、描边 #e4e7ed。
+	 * 深色模式取 theme.scss 的深色档（#f1f5f9 / #94a3b8 / #1a1e24）。
+	 */
+
+	/* 页面底色：卡片为白底，浅灰底衬托出层次；深色模式用同一套变量切换 */
+	.home {
+		flex-direction: column;
+		background-color: #f5f6f8;
+		padding: 16px;
+		padding-bottom: 32px;
+	}
+
+	/* ============ 品牌头部 ============ */
+	/* uni-app x 的 linear-gradient 不支持角度值（135deg 会编译告警），只认方向关键字 */
+	.hero {
+		flex-direction: column;
+		align-items: flex-start;
+		border-radius: 18px;
+		padding: 20px;
+		background-image: linear-gradient(to right, #2563eb 0%, #1d4ed8 100%);
+	}
+
+	.hero-logo {
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+		width: 44px;
+		height: 44px;
+		border-radius: 12px;
+		background-color: #ffffff;
+	}
+
+	.hero-title {
+		margin-top: 14px;
+		font-size: 26px;
+		line-height: 34px;
+		font-weight: 700;
+		color: #ffffff;
+	}
+
+	.hero-sub {
+		margin-top: 4px;
+		font-size: 14px;
+		line-height: 22px;
+		color: #dbe7ff;
+	}
+
+	.hero-meta {
+		flex-direction: row;
+		align-items: center;
+		margin-top: 12px;
+	}
+
+	.hero-meta-text {
+		font-size: 12px;
+		line-height: 18px;
+		color: #c7d9ff;
+	}
+
+	.hero-meta-dot {
+		margin-left: 6px;
+		margin-right: 6px;
+		font-size: 12px;
+		line-height: 18px;
+		color: #c7d9ff;
+	}
+
+	/* ============ 分组标题 ============ */
+	.section {
+		flex-direction: row;
+		align-items: center;
+		margin-top: 24px;
+		margin-bottom: 10px;
+	}
+
+	.section-title {
+		font-size: 16px;
+		line-height: 24px;
+		font-weight: 600;
+		color: #303133;
+	}
+
+	.section-desc {
+		margin-left: 8px;
+		font-size: 12px;
+		line-height: 18px;
+		color: #6d7077;
+	}
+
+	/* ============ 组件入口 ============ */
 	.entry-list {
 		flex-direction: column;
-		width: 70%;
-		margin-top: 32px;
 	}
 
 	.entry {
-		margin-bottom: 12px;
-		padding-left: 24px;
-		padding-right: 24px;
-		padding-top: 10px;
-		padding-bottom: 10px;
-		border-radius: 24px;
-		background-color: #2979ff;
+		flex-direction: row;
+		align-items: center;
+		margin-bottom: 10px;
+		border-radius: 14px;
+		border-width: 1px;
+		border-style: solid;
+		border-color: #e4e7ed;
+		background-color: #ffffff;
+		padding: 14px;
 	}
 
+	/* 按下态：卡片底色比图标块更浅，避免两者同色导致图标块失去层次 */
 	.entry--hover {
-		opacity: 0.7;
+		background-color: #f2f8ff;
 	}
 
-	.entry-text {
-		font-size: 14px;
-		color: #ffffff;
+	.entry-icon {
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+		width: 38px;
+		height: 38px;
+		border-radius: 10px;
+		background-color: #ecf5ff;
+	}
+
+	.entry-main {
+		flex: 1;
+		flex-direction: column;
+		margin-left: 12px;
+	}
+
+	.entry-title {
+		font-size: 15px;
+		line-height: 22px;
+		font-weight: 600;
+		color: #303133;
+	}
+
+	.entry-desc {
+		margin-top: 2px;
+		font-size: 12px;
+		line-height: 18px;
+		color: #6d7077;
+	}
+
+	.entry-arrow {
+		flex-direction: row;
+		align-items: center;
+		margin-left: 8px;
+	}
+
+	/* ============ 深色模式 ============ */
+	@media (prefers-color-scheme: dark) {
+		.home {
+			background-color: #0f1216;
+		}
+
+		.entry {
+			border-color: #2a2f36;
+			background-color: #1a1e24;
+		}
+
+		.entry--hover {
+			background-color: #1d2634;
+		}
+
+		.entry-icon {
+			background-color: #1c2a44;
+		}
+
+		.section-title {
+			color: #f1f5f9;
+		}
+
+		.section-desc,
+		.entry-desc {
+			color: #94a3b8;
+		}
+
+		.entry-title {
+			color: #f1f5f9;
+		}
 	}
 </style>

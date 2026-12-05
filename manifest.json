@@ -37,6 +37,9 @@
 	},
 	"vueVersion": "3",
 	"app": {
+		/* 跟随系统主题：否则 App 端 appTheme 固定为 light，
+		   组件与页面的 @media (prefers-color-scheme: dark) 不会触发 */
+		"defaultAppTheme": "auto",
 		"distribute": {
 			"icons": {
 				"android": {
@@ -98,6 +101,9 @@
 	"web": {
 		"uniStatistics": {
 			"enable": false
+		},
+		"router": {
+			"mode": ""
 		}
 	}
 }

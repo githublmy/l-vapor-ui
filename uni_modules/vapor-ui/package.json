@@ -1,21 +1,14 @@
 {
-	"id": "l-vapor-ui",
+	"id": "vapor-ui",
 	"displayName": "vapor-ui 蒸汽模式组件库",
-	"version": "1.3.0",
+	"version": "1.0.0",
 	"description": "面向 uni-app x 蒸汽模式的组件库示例，包含按钮、文本、标签、卡片、单元格、树形视图、输入框、图标等组件。",
 	"keywords": [
 		"uni-app-x",
 		"vapor",
 		"蒸汽模式",
 		"组件库",
-		"tree-view",
-		"树形视图",
-		"input",
-		"输入框",
-		"icon",
-		"图标",
-		"iconfont",
-		"ui"
+		"iconfont"
 	],
 	"repository": "https://github.com/githublmy/l-vapor-ui",
 	"engines": {

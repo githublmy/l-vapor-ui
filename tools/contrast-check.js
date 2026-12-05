@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * l-vapor-ui 对比度回归检查
+ * vapor-ui 对比度回归检查
  *
  * 用途：主题色板改动后，自动校验所有组件的文字 / 图形对比度是否仍满足 WCAG AA。
  * 做法：编译各组件 index.scss → 解析产物 CSS → 按「同一组件 + 同一组修饰类」配对
@@ -23,7 +23,7 @@ const path = require('path');
 const { execSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..');
-const PLUGIN = path.join(ROOT, 'uni_modules', 'l-vapor-ui');
+const PLUGIN = path.join(ROOT, 'uni_modules', 'vapor-ui');
 const COMPONENTS = path.join(PLUGIN, 'components');
 
 /* 页面底色：与根目录 theme.json 的 bgColor 保持一致 */
@@ -50,7 +50,7 @@ function findFillException(fg, bg) {
 
 /* ---------- 1. 编译 SCSS ---------- */
 function compile() {
-	const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'l-vapor-ui-sass-'));
+	const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vapor-ui-sass-'));
 	const files = fs.readdirSync(COMPONENTS)
 		.map((dir) => path.join(COMPONENTS, dir, 'index.scss'))
 		.filter((f) => fs.existsSync(f));
@@ -332,7 +332,7 @@ function main() {
 		console.log('');
 	};
 
-	console.log('# l-vapor-ui 对比度检查\n');
+	console.log('# vapor-ui 对比度检查\n');
 	console.log(`> 浅色模式页面底色 ${PAGE_BG.light}，深色模式页面底色 ${PAGE_BG.dark}\n`);
 	print('文字对比度（阻断项，阈值 4.5:1）', text, true);
 	print('品牌填充上的白字（阻断项，阈值 3:1，按 WCAG 1.4.11 非文本对比度判定）', fillText, true);

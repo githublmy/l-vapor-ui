@@ -4,7 +4,7 @@
 
 		<view class="demo-block">
 			<view class="demo-tree-wrap">
-				<vapor-tree-view :data="treeData" v-model="selectedKey" @node-click="onNodeClick"></vapor-tree-view>
+				<vapor-tree :data="treeData" v-model="selectedKey" @node-click="onNodeClick"></vapor-tree>
 			</view>
 		</view>
 
@@ -18,7 +18,7 @@
 
 		<view class="demo-block">
 			<view class="demo-tree-wrap">
-				<vapor-tree-view :data="treeData" v-model="checkedKeys" checkable @check="onCheck"></vapor-tree-view>
+				<vapor-tree :data="treeData" v-model="checkedKeys" checkable @check="onCheck"></vapor-tree>
 			</view>
 		</view>
 
@@ -34,7 +34,7 @@
 		     「uni-form 模块不存在，请重新打自定义基座」，需使用包含 uni-form 的自定义调试基座 -->
 		<view class="demo-block">
 			<view class="demo-tree-wrap">
-				<vapor-tree-view :data="treeData" searchable :default-expand-all="true"></vapor-tree-view>
+				<vapor-tree :data="treeData" searchable :default-expand-all="true"></vapor-tree>
 			</view>
 		</view>
 
@@ -42,7 +42,7 @@
 
 		<view class="demo-block">
 			<view class="demo-tree-wrap">
-				<vapor-tree-view :data="treeData" selectable-type="leaf" v-model="leafSelectedKey"></vapor-tree-view>
+				<vapor-tree :data="treeData" selectable-type="leaf" v-model="leafSelectedKey"></vapor-tree>
 			</view>
 		</view>
 
@@ -50,7 +50,7 @@
 
 		<view class="demo-block">
 			<view class="demo-tree-wrap">
-				<vapor-tree-view :data="treeDataWithDisabled" :default-expand-all="true"></vapor-tree-view>
+				<vapor-tree :data="treeDataWithDisabled" :default-expand-all="true"></vapor-tree>
 			</view>
 		</view>
 
@@ -58,7 +58,7 @@
 
 		<view class="demo-block">
 			<view class="demo-tree-wrap">
-				<vapor-tree-view :data="treeData" custom-class="demo-custom-tree" custom-node-class="demo-custom-node"></vapor-tree-view>
+				<vapor-tree :data="treeData" custom-class="demo-custom-tree" custom-node-class="demo-custom-node"></vapor-tree>
 			</view>
 		</view>
 	</view>

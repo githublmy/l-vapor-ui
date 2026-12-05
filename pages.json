@@ -3,7 +3,7 @@
 		{
 			"path": "pages/index/index",
 			"style": {
-				"navigationBarTitleText": "uni-app x"
+				"navigationBarTitleText": "vapor-ui"
 			}
 		},
 		{
@@ -37,9 +37,9 @@
 			}
 		},
 		{
-			"path": "pages/component/tree-view/tree-view",
+			"path": "pages/component/tree/tree",
 			"style": {
-				"navigationBarTitleText": "vapor-tree-view"
+				"navigationBarTitleText": "vapor-tree"
 			}
 		},
 		{
@@ -57,9 +57,9 @@
 	],
 	"globalStyle": {
 		"navigationBarTextStyle": "black",
-		"navigationBarTitleText": "uni-app x",
+		"navigationBarTitleText": "vapor-ui",
 		"navigationBarBackgroundColor": "#F8F8F8",
-		"backgroundColor": "#F8F8F8"
+		"backgroundColor": "#F5F6F8"
 	},
 	"uniIdRouter": {}
 }

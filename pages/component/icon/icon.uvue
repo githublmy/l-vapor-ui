@@ -138,7 +138,7 @@
 
 <script setup lang="ts">
 	// 图标清单来自组件库内自动生成的映射表，路径与官方组件库保持一致写法
-	import { iconNames } from '../../../uni_modules/l-vapor-ui/components/vapor-icon/icons'
+	import { iconNames } from '../../../uni_modules/vapor-ui/components/vapor-icon/icons'
 
 	function onIconClick() {
 		uni.showToast({ title: '图标被点击', icon: 'none' })

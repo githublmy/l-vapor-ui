@@ -1,6 +1,6 @@
 import json, struct, os, hashlib
 
-BASE = r'D:\Project\l-vapor-ui\uni_modules\l-vapor-ui\static'
+BASE = r'D:\Project\l-vapor-ui\uni_modules\vapor-ui\static'
 THEIRS = r'C:\Users\lumengyu\Desktop\download\font_5258894_y6hpork1e4i'
 
 def read_cmap(path):

@@ -1,7 +1,7 @@
 import json, struct, os, re, sys
 
 ROOT = r'D:\Project\l-vapor-ui'
-PLUGIN = os.path.join(ROOT, 'uni_modules', 'l-vapor-ui')
+PLUGIN = os.path.join(ROOT, 'uni_modules', 'vapor-ui')
 TTF = os.path.join(PLUGIN, 'static', 'vapor-icons.ttf')
 TS = os.path.join(PLUGIN, 'components', 'vapor-icon', 'icons.ts')
 JSON_SRC = os.path.join(ROOT, 'tools', 'icons', 'iconfont.json')

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * l-vapor-ui 图标资源生成
+ * vapor-ui 图标资源生成
  *
  * 用途：把 iconfont.cn 导出的图标数据转成组件可直接使用的 TS 映射表与 @font-face 样式。
  * 背景：蒸汽模式（App 平台）不支持伪元素，字体图标必须用 unicode 直显，
@@ -38,7 +38,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
-const PLUGIN = path.join(ROOT, 'uni_modules', 'l-vapor-ui');
+const PLUGIN = path.join(ROOT, 'uni_modules', 'vapor-ui');
 const SOURCE = path.join(ROOT, 'tools', 'icons', 'iconfont.json');
 const WOFF2 = path.join(PLUGIN, 'static', 'vapor-icons.woff2');
 const OUT_DIR = path.join(PLUGIN, 'components', 'vapor-icon');

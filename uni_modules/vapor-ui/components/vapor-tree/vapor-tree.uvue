@@ -1,16 +1,16 @@
 <template>
-	<view class="vapor-tree-view" :class="props.customClass">
+	<view class="vapor-tree" :class="props.customClass">
 		<!-- 搜索栏 -->
-		<view class="vapor-tree-view__search-bar" :class="props.customSearchClass" v-if="searchable && !isLoading">
-			<input class="vapor-tree-view__search-input" type="text" v-model="searchKeyword" placeholder="输入关键字搜索" />
-			<text class="vapor-tree-view__search-clear" :style="{ color: theme.text }" @click="clearSearch">清除</text>
+		<view class="vapor-tree__search-bar" :class="props.customSearchClass" v-if="searchable && !isLoading">
+			<input class="vapor-tree__search-input" type="text" v-model="searchKeyword" placeholder="输入关键字搜索" />
+			<text class="vapor-tree__search-clear" :style="{ color: theme.text }" @click="clearSearch">清除</text>
 		</view>
 
 		<!-- 树列表：list-view + list-item 必须在同一个文件内，否则 list-item 不复用 -->
-		<list-view class="vapor-tree-view__list" direction="vertical" v-if="!isLoading">
-			<list-item class="vapor-tree-view__item" type="1" v-for="row in visibleRows" :key="row.key">
-				<view class="vapor-tree-view__row"
-					:class="[props.customNodeClass, (!props.checkable && row.selected) ? 'vapor-tree-view__row--selected' : '']"
+		<list-view class="vapor-tree__list" direction="vertical" v-if="!isLoading">
+			<list-item class="vapor-tree__item" type="1" v-for="row in visibleRows" :key="row.key">
+				<view class="vapor-tree__row"
+					:class="[props.customNodeClass, (!props.checkable && row.selected) ? 'vapor-tree__row--selected' : '']"
 					:style="row.rowStyle"
 					@click="onRowClick(row)">
 					<!--
@@ -18,20 +18,20 @@
 						只用 caret-right 一个字形，展开时把图标容器整体旋转 90°，
 						这样才有旋转过渡；换成 caret-right / caret-down 两个字形直接切换就没有动画了。
 					-->
-					<view class="vapor-tree-view__arrow-hit" @click.stop="onArrowClick(row)">
-						<view class="vapor-tree-view__arrow-icon" v-if="row.hasChildren"
-							:class="row.expanded ? 'vapor-tree-view__arrow-icon--open' : 'vapor-tree-view__arrow-icon--close'">
+					<view class="vapor-tree__arrow-hit" @click.stop="onArrowClick(row)">
+						<view class="vapor-tree__arrow-icon" v-if="row.hasChildren"
+							:class="row.expanded ? 'vapor-tree__arrow-icon--open' : 'vapor-tree__arrow-icon--close'">
 							<vapor-icon name="caret-right" :size="arrowIconSize" type="info" />
 						</view>
-						<view class="vapor-tree-view__arrow-placeholder" v-else></view>
+						<view class="vapor-tree__arrow-placeholder" v-else></view>
 					</view>
 
 					<!-- 复选框：方框用 CSS 绘制，框内的对勾 / 半选线用字体图标 -->
-					<view class="vapor-tree-view__check-hit" v-if="checkable" @click.stop="onCheckClick(row)">
-						<view class="vapor-tree-view__check-box" :style="checkBoxStyle(row)"
-							:class="row.disabled ? 'vapor-tree-view__check-box--disabled'
-								: (!row.selectable ? 'vapor-tree-view__check-box--unselectable'
-									: ((row.checked || row.indeterminate) ? 'vapor-tree-view__check-box--active' : ''))">
+					<view class="vapor-tree__check-hit" v-if="checkable" @click.stop="onCheckClick(row)">
+						<view class="vapor-tree__check-box" :style="checkBoxStyle(row)"
+							:class="row.disabled ? 'vapor-tree__check-box--disabled'
+								: (!row.selectable ? 'vapor-tree__check-box--unselectable'
+									: ((row.checked || row.indeterminate) ? 'vapor-tree__check-box--active' : ''))">
 							<!-- 对勾 / 半选：压在品牌色块上，用 on-bg 前景色（浅色模式白字，深色模式深底文字） -->
 							<vapor-icon v-if="row.checked" name="check" :size="checkIconSize" on-bg />
 							<vapor-icon v-else-if="row.indeterminate" name="minus" :size="checkIconSize" on-bg />
@@ -39,31 +39,31 @@
 					</view>
 
 					<!-- 标签（命中关键字高亮；禁用 / 不可选节点置灰） -->
-					<view class="vapor-tree-view__label-wrap">
-						<text class="vapor-tree-view__label" :class="[row.disabled ? 'vapor-tree-view__label--disabled' : '', props.customLabelClass ?? '']">{{ row.before }}</text>
-						<text class="vapor-tree-view__label-match" v-if="row.match" :style="{ color: theme.text }">{{ row.match }}</text>
-						<text class="vapor-tree-view__label" :class="[row.disabled ? 'vapor-tree-view__label--disabled' : '', props.customLabelClass ?? '']">{{ row.after }}</text>
+					<view class="vapor-tree__label-wrap">
+						<text class="vapor-tree__label" :class="[row.disabled ? 'vapor-tree__label--disabled' : '', props.customLabelClass ?? '']">{{ row.before }}</text>
+						<text class="vapor-tree__label-match" v-if="row.match" :style="{ color: theme.text }">{{ row.match }}</text>
+						<text class="vapor-tree__label" :class="[row.disabled ? 'vapor-tree__label--disabled' : '', props.customLabelClass ?? '']">{{ row.after }}</text>
 					</view>
 				</view>
 			</list-item>
 		</list-view>
 
 		<!-- 加载中 -->
-		<view class="vapor-tree-view__loading" v-if="isLoading">
-			<view class="vapor-tree-view__spinner-ring" :style="{ borderTopColor: theme.fill }"></view>
-			<text class="vapor-tree-view__loading-text">{{ loadingText }}</text>
+		<view class="vapor-tree__loading" v-if="isLoading">
+			<view class="vapor-tree__spinner-ring" :style="{ borderTopColor: theme.fill }"></view>
+			<text class="vapor-tree__loading-text">{{ loadingText }}</text>
 		</view>
 
 		<!-- 空态 -->
-		<view class="vapor-tree-view__empty" v-if="!isLoading && visibleRows.length === 0">
-			<text class="vapor-tree-view__empty-text">{{ emptyText }}</text>
+		<view class="vapor-tree__empty" v-if="!isLoading && visibleRows.length === 0">
+			<text class="vapor-tree__empty-text">{{ emptyText }}</text>
 		</view>
 	</view>
 </template>
 
 <script setup lang="ts">
 	/**
-	 * vapor-tree-view 树形视图
+	 * vapor-tree 树形视图
 	 * @description 通用树形组件，支持展开/收起、单选高亮、复选框多选与半选态、搜索定位、节点禁用、主题色与加载态。基于 list-view 虚拟列表实现，大数据量下只渲染可见行
 	 * @uniPlatform {
 	 *   "app": {
@@ -117,7 +117,7 @@
 	import VaporIcon from '../vapor-icon/vapor-icon.uvue'
 
 	defineOptions({
-		name: 'VaporTreeView',
+		name: 'VaporTree',
 		externalClasses: ['custom-class', 'custom-node-class', 'custom-label-class', 'custom-search-class']
 	})
 
@@ -743,7 +743,7 @@
 	 * 行的动态样式
 	 *
 	 * 缩进与行高随层级 / 配置变化，用内联样式表达；
-	 * 选中行底色默认交给样式类（vapor-tree-view__row--selected），
+	 * 选中行底色默认交给样式类（vapor-tree__row--selected），
 	 * 这样深色模式与组件库色板都能生效；
 	 * 只有显式指定 themeColor 时，才用内联样式覆盖为该主题色的浅色底。
 	 */

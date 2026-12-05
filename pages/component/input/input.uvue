@@ -42,6 +42,16 @@
 			<vapor-input v-model="readonlyText" placeholder="只读状态" readonly></vapor-input>
 		</view>
 
+		<text class="demo-section-title">类型（type）</text>
+
+		<view class="demo-block">
+			<vapor-input v-model="typeNumberText" type="number" placeholder="数字类型（type=number）"></vapor-input>
+		</view>
+
+		<view class="demo-block">
+			<vapor-input v-model="typeDigitText" type="digit" placeholder="小数类型（type=digit）"></vapor-input>
+		</view>
+
 		<text class="demo-section-title">外观（variant）</text>
 
 		<view class="demo-block">
@@ -139,6 +149,8 @@
 	const passwordLabelText = ref<string>('')
 	const disabledText = ref<string>('不可编辑')
 	const readonlyText = ref<string>('只读内容')
+	const typeNumberText = ref<string>('')
+	const typeDigitText = ref<string>('')
 	const variantText = ref<string>('')
 	const sizeText = ref<string>('')
 	const labelText = ref<string>('')

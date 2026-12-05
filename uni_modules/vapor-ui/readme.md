@@ -1,4 +1,4 @@
-# l-vapor-ui
+# vapor-ui
 
 面向 uni-app x **蒸汽（Vapor）模式**的组件库示例。
 
@@ -35,7 +35,7 @@
 | `vapor-tag` | 标签，支持 `type` / `plain` / `round` / `size` / `text` |
 | `vapor-card` | 卡片，支持 `title` / `subtitle` / `border` / `shadow` / `hover` |
 | `vapor-cell` | 单元格，支持 `title` / `value` / `label` / `isLink` / `hover` |
-| `vapor-tree-view` | 树形视图，支持展开收起 / 单选 / 复选多选与半选 / 搜索 / 禁用 / 加载态 |
+| `vapor-tree` | 树形视图，支持展开收起 / 单选 / 复选多选与半选 / 搜索 / 禁用 / 加载态 |
 | `vapor-input` | 输入框，支持 `v-model` / `label` / `prefix` / `suffix` / `prefixIcon` / `suffixIcon` / `password` / `passwordToggle` / `clearable` / `disabled` / `readonly` / `variant` / `size` |
 | `vapor-icon` | 图标，内置 599 个 iconfont 字形，支持 `name` / `size` / `type` / `color` |
 
@@ -171,7 +171,7 @@
 </vapor-cell>
 ```
 
-### vapor-tree-view
+### vapor-tree
 
 树形视图：展开 / 收起、单选高亮、复选框多选与半选态、搜索定位、节点禁用、加载态，基于 `list-view` 虚拟列表实现，大数据量下只渲染可见行。
 
@@ -208,9 +208,9 @@
 
 组件方法（通过 ref 调用）：`setLoading(visible)`、`isLoading()`、`expandAll()`、`collapseAll()`、`getCheckedKeys()`、`getCheckedNodes()`、`getIndeterminateKeys()`、`getIndeterminateNodes()`、`getSelectedKey()`、`getSelectedNode()`。
 
-样式变量：`--vapor-tree-view-row-bg`、`--vapor-tree-view-selected-bg`、`--vapor-tree-view-primary`、`--vapor-tree-view-primary-text` 等，可在组件上通过 `custom-class` 覆盖。
+样式变量：`--vapor-tree-row-bg`、`--vapor-tree-selected-bg`、`--vapor-tree-primary`、`--vapor-tree-primary-text` 等，可在组件上通过 `custom-class` 覆盖。
 
-> `vapor-tree-view` 目前仅在 App-Android 端实测通过，iOS / HarmonyOS / 小程序 / Web 端待验证；组件基于内置 `list-view` / `list-item` 实现，二者必须写在同一个 `.uvue` 文件内，否则 `list-item` 不会复用。
+> `vapor-tree` 目前仅在 App-Android 端实测通过，iOS / HarmonyOS / 小程序 / Web 端待验证；组件基于内置 `list-view` / `list-item` 实现，二者必须写在同一个 `.uvue` 文件内，否则 `list-item` 不会复用。
 
 > **基座依赖**：`searchable` 搜索框使用内置 `input` 组件，App 端属 `uni-form` 模块。App 端若提示「uni-form 模块不存在，请重新打自定义基座」，说明当前基座是在引入本组件之前制作的、不含该模块，需要重新制作包含 `uni-form` 的自定义调试基座；不开启 `searchable` 时组件不渲染 `input`，不依赖该模块。
 >
@@ -218,10 +218,10 @@
 
 ```html
 <!-- 单选 -->
-<vapor-tree-view :data="treeData" v-model="selectedKey" @node-click="onNodeClick"></vapor-tree-view>
+<vapor-tree :data="treeData" v-model="selectedKey" @node-click="onNodeClick"></vapor-tree>
 
 <!-- 多选 -->
-<vapor-tree-view :data="treeData" v-model="checkedKeys" checkable @check="onCheck"></vapor-tree-view>
+<vapor-tree :data="treeData" v-model="checkedKeys" checkable @check="onCheck"></vapor-tree>
 ```
 
 ### vapor-input
@@ -280,7 +280,7 @@
 
 > **清除按钮与前后缀图标**：叉号与前后缀图标都由 `vapor-icon` 渲染（`close` 字形），配色走图标的信息色（`--vapor-icon-info-color`），不再单独提供 `--vapor-input-clear-color` 变量。
 
-> **基座依赖**：输入框基于内置 `input` 组件，App 端属 `uni-form` 模块。与 `vapor-tree-view` 的搜索框同理，App 端若提示「uni-form 模块不存在，请重新打自定义基座」，需要重新制作包含 `uni-form` 的自定义调试基座。
+> **基座依赖**：输入框基于内置 `input` 组件，App 端属 `uni-form` 模块。与 `vapor-tree` 的搜索框同理，App 端若提示「uni-form 模块不存在，请重新打自定义基座」，需要重新制作包含 `uni-form` 的自定义调试基座。
 >
 > **实现说明**：内置 `input` 没有 `readonly` 属性，组件以 `disabled` 实现只读，因此只读态下部分平台仍可能把文字显示为系统禁用色；`customClass` 等外部样式类在样式隔离 2.0 下才会作用于组件内部节点，页面里的普通 class 不生效。
 >
@@ -547,19 +547,19 @@ App 端只需让应用主题跟随系统：
 
 | 变量 | 说明 |
 | --- | --- |
-| `--vapor-tree-view-row-bg` | 节点行背景色 |
-| `--vapor-tree-view-selected-bg` | 单选选中行背景色 |
-| `--vapor-tree-view-primary` | 主题色（复选框选中态等填充） |
-| `--vapor-tree-view-primary-text` | 主题色文字档（命中高亮、清除按钮） |
-| `--vapor-tree-view-label-color` | 节点文字颜色 |
-| `--vapor-tree-view-label-disabled-color` | 禁用节点文字颜色 |
-| `--vapor-tree-view-arrow-color` | 展开箭头颜色 |
-| `--vapor-tree-view-check-border` / `-check-bg` | 复选框描边与底色 |
-| `--vapor-tree-view-check-disabled-bg` / `-check-disabled-border` | 禁用 / 不可选复选框配色 |
-| `--vapor-tree-view-search-bg` / `-search-input-bg` | 搜索栏与输入框底色 |
-| `--vapor-tree-view-loading-track` / `-loading-text-color` | 加载指示器配色 |
-| `--vapor-tree-view-empty-color` | 空态文字颜色 |
-| `--vapor-tree-view-*-dark` | 上述变量的深色模式取值 |
+| `--vapor-tree-row-bg` | 节点行背景色 |
+| `--vapor-tree-selected-bg` | 单选选中行背景色 |
+| `--vapor-tree-primary` | 主题色（复选框选中态等填充） |
+| `--vapor-tree-primary-text` | 主题色文字档（命中高亮、清除按钮） |
+| `--vapor-tree-label-color` | 节点文字颜色 |
+| `--vapor-tree-label-disabled-color` | 禁用节点文字颜色 |
+| `--vapor-tree-arrow-color` | 展开箭头颜色 |
+| `--vapor-tree-check-border` / `-check-bg` | 复选框描边与底色 |
+| `--vapor-tree-check-disabled-bg` / `-check-disabled-border` | 禁用 / 不可选复选框配色 |
+| `--vapor-tree-search-bg` / `-search-input-bg` | 搜索栏与输入框底色 |
+| `--vapor-tree-loading-track` / `-loading-text-color` | 加载指示器配色 |
+| `--vapor-tree-empty-color` | 空态文字颜色 |
+| `--vapor-tree-*-dark` | 上述变量的深色模式取值 |
 
 ### 图标变量
 
