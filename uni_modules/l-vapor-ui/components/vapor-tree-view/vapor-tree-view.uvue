@@ -15,7 +15,7 @@
 					@click="onRowClick(row)">
 					<!-- 展开箭头：字体图标（vapor-icon），收起为 caret-right、展开为 caret-down -->
 					<view class="vapor-tree-view__arrow-hit" @click.stop="onArrowClick(row)">
-						<vapor-icon v-if="row.hasChildren" :name="row.expanded ? 'caret-down' : 'caret-right'" :size="12" type="info" />
+						<vapor-icon v-if="row.hasChildren" :name="row.expanded ? 'caret-down' : 'caret-right'" :size="arrowIconSize" type="info" />
 						<view class="vapor-tree-view__arrow-placeholder" v-else></view>
 					</view>
 
@@ -26,8 +26,8 @@
 								: (!row.selectable ? 'vapor-tree-view__check-box--unselectable'
 									: ((row.checked || row.indeterminate) ? 'vapor-tree-view__check-box--active' : ''))">
 							<!-- 对勾 / 半选：压在品牌色块上，用 on-bg 前景色（浅色模式白字，深色模式深底文字） -->
-							<vapor-icon v-if="row.checked" name="check" :size="12" on-bg />
-							<vapor-icon v-else-if="row.indeterminate" name="minus" :size="12" on-bg />
+							<vapor-icon v-if="row.checked" name="check" :size="checkIconSize" on-bg />
+							<vapor-icon v-else-if="row.indeterminate" name="minus" :size="checkIconSize" on-bg />
 						</view>
 					</view>
 
@@ -113,6 +113,26 @@
 		name: 'VaporTreeView',
 		externalClasses: ['custom-class', 'custom-node-class', 'custom-label-class', 'custom-search-class']
 	})
+
+	/* ------------------------------------------------------------------ */
+	/* 图标尺寸                                                            */
+	/* ------------------------------------------------------------------ */
+
+	/**
+	 * 展开箭头尺寸。
+	 * 字体图标的字形墨迹只占 em 框的一部分：caret-down 为 0.69 × 0.41，
+	 * caret-right 为 0.41 × 0.69（两者互为旋转）。
+	 * 12px 时箭头墨迹只有 10 × 5px，比 14px 的节点文字（墨迹高约 13px）明显偏小；
+	 * 这里让三角形的最长边与文字墨迹高齐平：19px 时长边 13.1px。
+	 */
+	const arrowIconSize = 19
+
+	/**
+	 * 复选框内对勾 / 半选线尺寸。
+	 * 复选框 18px、边框 2px，内部可用 14px；
+	 * 12px 时对勾墨迹仅 7.5 × 9.6px，占不满方框，13px 时为 8.2 × 10.4px，更饱满。
+	 */
+	const checkIconSize = 13
 
 	/* ------------------------------------------------------------------ */
 	/* 类型定义                                                            */

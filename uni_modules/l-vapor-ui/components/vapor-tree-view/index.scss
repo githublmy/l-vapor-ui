@@ -104,10 +104,10 @@
 	height: 32px;
 }
 
-/* 叶子节点占位：与展开箭头图标同宽，保证复选框纵向对齐 */
+/* 叶子节点占位：与展开箭头图标同宽（箭头字号 19px），保证复选框纵向对齐 */
 .vapor-tree-view__arrow-placeholder {
-	width: 12px;
-	height: 12px;
+	width: 19px;
+	height: 19px;
 }
 
 /* 复选框点击热区：比视觉方框大，便于手指点击 */
