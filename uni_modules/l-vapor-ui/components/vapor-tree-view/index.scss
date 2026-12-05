@@ -95,13 +95,19 @@
 	background-color: var(--vapor-tree-view-selected-bg, #{$vapor-color-primary-light});
 }
 
-/* 箭头点击热区（宽度收紧，避免与复选框距离过远） */
+/*
+ * 箭头点击热区（宽度收紧，避免与复选框距离过远）
+ * 右侧留 5px：三角箭头展开后（旋转 90°）墨迹宽 13px，比收起态（8.8px）宽，
+ * 不留间距时展开态几乎顶到标签文字（实测仅剩 2~3px）。
+ * 间距加在热区上，箭头自身位置不动，父子层级的缩进不受影响。
+ */
 .vapor-tree-view__arrow-hit {
 	flex-direction: row;
 	align-items: center;
 	justify-content: center;
 	width: 18px;
 	height: 32px;
+	margin-right: 5px;
 }
 
 /*
