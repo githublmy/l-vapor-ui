@@ -47,3 +47,7 @@ docs/
 ## base 路径
 
 `config.mts` 的 `base` 设为 `/vapor-ui/`，与 GitHub Pages 项目站点地址 `https://<user>.github.io/vapor-ui/` 对应。若仓库名变更，需同步修改 `base` 与 `head` 中的 favicon 路径。
+
+## 目录根缓存
+
+GitHub Pages 的 CDN（Fastly）会缓存站点路径。若曾在 Pages 设置里配置过自定义域名又移除，`/vapor-ui/` 目录根可能被边缘节点缓存成旧的 301 重定向，且无显式过期头、短期内不会自愈（`index.html` 及各子页面不受影响）。触发一次重新部署（推送任意 `docs/` 改动）会用新构建产物覆盖该路径缓存，恢复根路径 200。
