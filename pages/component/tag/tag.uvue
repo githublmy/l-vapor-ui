@@ -1,130 +1,17 @@
 <template>
-	<view class="demo-page">
-		<text class="demo-section-title">类型 type</text>
-
-		<view class="demo-row">
-			<view class="demo-item">
-				<vapor-tag type="primary">主要</vapor-tag>
-			</view>
-			<view class="demo-item">
-				<vapor-tag type="success">成功</vapor-tag>
-			</view>
-			<view class="demo-item">
-				<vapor-tag type="warning">警告</vapor-tag>
-			</view>
-			<view class="demo-item">
-				<vapor-tag type="danger">危险</vapor-tag>
-			</view>
-			<view class="demo-item">
-				<vapor-tag type="info">信息</vapor-tag>
-			</view>
-		</view>
-
-		<text class="demo-section-title">朴素与实心 plain</text>
-
-		<view class="demo-row">
-			<view class="demo-item">
-				<vapor-tag type="primary">朴素</vapor-tag>
-			</view>
-			<view class="demo-item">
-				<vapor-tag type="primary" :plain="false">实心</vapor-tag>
-			</view>
-			<view class="demo-item">
-				<vapor-tag type="success" :plain="false">实心</vapor-tag>
-			</view>
-			<view class="demo-item">
-				<vapor-tag type="danger" :plain="false">实心</vapor-tag>
-			</view>
-		</view>
-
-		<text class="demo-section-title">尺寸 size</text>
-
-		<view class="demo-row">
-			<view class="demo-item">
-				<vapor-tag type="primary" size="mini">极小</vapor-tag>
-			</view>
-			<view class="demo-item">
-				<vapor-tag type="primary" size="small">小</vapor-tag>
-			</view>
-			<view class="demo-item">
-				<vapor-tag type="primary" size="medium">中</vapor-tag>
-			</view>
-			<view class="demo-item">
-				<vapor-tag type="primary" size="large">大</vapor-tag>
-			</view>
-		</view>
-
-		<text class="demo-section-title">圆角 round</text>
-
-		<view class="demo-row">
-			<view class="demo-item">
-				<vapor-tag type="primary" round>胶囊</vapor-tag>
-			</view>
-			<view class="demo-item">
-				<vapor-tag type="success" :plain="false" round>实心胶囊</vapor-tag>
-			</view>
-		</view>
-
-		<text class="demo-section-title">文本与插槽</text>
-
-		<view class="demo-row">
-			<view class="demo-item">
-				<vapor-tag text="text 属性传入"></vapor-tag>
-			</view>
-			<view class="demo-item">
-				<vapor-tag>插槽传入</vapor-tag>
-			</view>
-		</view>
-
-		<text class="demo-section-title">自定义样式类 customClass</text>
-
-		<view class="demo-row">
-			<view class="demo-item">
-				<vapor-tag custom-class="demo-custom-tag">自定义标签</vapor-tag>
-			</view>
-		</view>
+	<!-- 深链独立页：复用 playground 的演示块，保证与首页预览一致 -->
+	<view class="demo-page-host">
+		<demo-tag></demo-tag>
 	</view>
 </template>
 
 <script setup lang="ts">
-	// easycom 规则：uni_modules/<插件ID>/components/<组件名>/<组件名>.uvue
-	// 无需 import、无需 components 注册即可直接使用
+	import DemoTag from '../../../demo/components/demo-tag.uvue'
 </script>
 
 <style lang="scss">
-	.demo-page {
-		flex-direction: column;
-		padding: 16px;
-	}
-
-	.demo-section-title {
-		margin-top: 16px;
-		margin-bottom: 12px;
-		font-size: 15px;
-		font-weight: 600;
-		color: #303133;
-	}
-
-	.demo-row {
-		flex-direction: row;
-		flex-wrap: wrap;
-		align-items: center;
-		margin-bottom: 12px;
-	}
-
-	/* 示例元素的外层容器：只负责间距与横向排布。
-	   间距不直接挂在组件根节点上——样式隔离策略 2.0 下父组件样式不作用于子组件
-	   （仅 Web 端根节点可能受影响），挂在组件上会导致各端表现不一致。 */
-	.demo-item {
-		flex-direction: row;
-		align-items: center;
-		margin-right: 12px;
-		margin-bottom: 8px;
-	}
-
-	.demo-custom-tag {
-		background-color: #f3e8ff;
-		border-color: #d9b8ff;
-		color: #7c4dff;
+	.demo-page-host {
+		flex: 1;
+		background-color: #f5f6f8;
 	}
 </style>

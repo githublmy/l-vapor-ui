@@ -1,0 +1,144 @@
+<template>
+	<view class="demo-card">
+		<text class="db-card-title">标题与副标题</text>
+
+		<view class="db-card-block">
+			<vapor-card title="卡片标题" subtitle="这是副标题">
+				<text class="db-card-text">卡片内容区域，使用默认插槽。</text>
+			</vapor-card>
+		</view>
+
+		<text class="db-card-title">阴影 shadow</text>
+
+		<view class="db-card-block">
+			<vapor-card title="带阴影的卡片" :shadow="true">
+				<text class="db-card-text">通过 shadow 属性开启阴影。</text>
+			</vapor-card>
+		</view>
+
+		<text class="db-card-title">边框 border</text>
+
+		<view class="db-card-block">
+			<vapor-card title="无边框卡片" :border="false">
+				<text class="db-card-text">通过 border 属性关闭边框。</text>
+			</vapor-card>
+		</view>
+
+		<text class="db-card-title">页头插槽 header</text>
+
+		<view class="db-card-block">
+			<vapor-card :border="true">
+				<template #header>
+					<view class="db-card-custom-header">
+						<text class="db-card-custom-header-text">自定义页头</text>
+					</view>
+				</template>
+				<text class="db-card-text">通过 header 插槽完全自定义页头区域。</text>
+			</vapor-card>
+		</view>
+
+		<text class="db-card-title">页尾插槽 footer</text>
+
+		<view class="db-card-block">
+			<vapor-card title="带页尾的卡片">
+				<text class="db-card-text">通过 footer 插槽追加页尾区域。</text>
+				<template #footer>
+					<text class="db-card-text">页尾插槽内容</text>
+				</template>
+			</vapor-card>
+		</view>
+
+		<text class="db-card-title">点击事件 click</text>
+
+		<view class="db-card-block">
+			<vapor-card title="可点击卡片" :hover="true" @click="onCardClick">
+				<text class="db-card-text">点击后触发 click 事件，当前点击次数：{{ clickCount }}</text>
+			</vapor-card>
+		</view>
+
+		<text class="db-card-title">自定义样式类</text>
+
+		<view class="db-card-block">
+			<vapor-card title="自定义样式类" custom-class="db-card-custom">
+				<text class="db-card-text">通过 customClass 指定根节点样式类。</text>
+			</vapor-card>
+		</view>
+
+		<view class="db-card-block">
+			<vapor-card
+				title="自定义标题样式"
+				subtitle="自定义副标题样式"
+				custom-title-class="db-card-custom-title"
+				custom-subtitle-class="db-card-custom-subtitle"
+				custom-body-class="db-card-custom-body"
+			>
+				<text class="db-card-text">通过 customTitleClass / customSubtitleClass / customBodyClass 指定内部区域样式类。</text>
+			</vapor-card>
+		</view>
+	</view>
+</template>
+
+<script setup lang="ts">
+	// easycom 规则：uni_modules/<插件ID>/components/<组件名>/<组件名>.uvue
+	// 无需 import、无需 components 注册即可直接使用
+
+	const clickCount = ref<number>(0)
+
+	function onCardClick() {
+		clickCount.value++
+	}
+</script>
+
+<style lang="scss">
+	.demo-card {
+		flex-direction: column;
+		padding: 16px;
+	}
+
+	.db-card-title {
+		margin-top: 16px;
+		margin-bottom: 12px;
+		font-size: 15px;
+		font-weight: 600;
+		color: #303133;
+	}
+
+	/* 块级组件（卡片 / 单元格）的外层容器：只负责间距，
+	   不把页面样式直接挂到组件根节点上，保证各端表现一致 */
+	.db-card-block {
+		margin-bottom: 12px;
+	}
+
+	.db-card-custom-header {
+		flex-direction: row;
+		align-items: center;
+	}
+
+	.db-card-custom-header-text {
+		font-size: 16px;
+		font-weight: 600;
+		color: #2979ff;
+	}
+
+	.db-card-text {
+		font-size: 14px;
+		line-height: 22px;
+		color: #606266;
+	}
+
+	.db-card-custom {
+		background-color: #f3f4f6;
+	}
+
+	.db-card-custom-title {
+		color: #2979ff;
+	}
+
+	.db-card-custom-subtitle {
+		color: #107a45;
+	}
+
+	.db-card-custom-body {
+		background-color: #fdf6ec;
+	}
+</style>

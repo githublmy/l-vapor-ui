@@ -1,144 +1,17 @@
 <template>
-	<view class="demo-page">
-		<text class="demo-section-title">标题与副标题</text>
-
-		<view class="demo-block">
-			<vapor-card title="卡片标题" subtitle="这是副标题">
-				<text class="demo-text">卡片内容区域，使用默认插槽。</text>
-			</vapor-card>
-		</view>
-
-		<text class="demo-section-title">阴影 shadow</text>
-
-		<view class="demo-block">
-			<vapor-card title="带阴影的卡片" :shadow="true">
-				<text class="demo-text">通过 shadow 属性开启阴影。</text>
-			</vapor-card>
-		</view>
-
-		<text class="demo-section-title">边框 border</text>
-
-		<view class="demo-block">
-			<vapor-card title="无边框卡片" :border="false">
-				<text class="demo-text">通过 border 属性关闭边框。</text>
-			</vapor-card>
-		</view>
-
-		<text class="demo-section-title">页头插槽 header</text>
-
-		<view class="demo-block">
-			<vapor-card :border="true">
-				<template #header>
-					<view class="demo-custom-header">
-						<text class="demo-custom-header-text">自定义页头</text>
-					</view>
-				</template>
-				<text class="demo-text">通过 header 插槽完全自定义页头区域。</text>
-			</vapor-card>
-		</view>
-
-		<text class="demo-section-title">页尾插槽 footer</text>
-
-		<view class="demo-block">
-			<vapor-card title="带页尾的卡片">
-				<text class="demo-text">通过 footer 插槽追加页尾区域。</text>
-				<template #footer>
-					<text class="demo-text">页尾插槽内容</text>
-				</template>
-			</vapor-card>
-		</view>
-
-		<text class="demo-section-title">点击事件 click</text>
-
-		<view class="demo-block">
-			<vapor-card title="可点击卡片" :hover="true" @click="onCardClick">
-				<text class="demo-text">点击后触发 click 事件，当前点击次数：{{ clickCount }}</text>
-			</vapor-card>
-		</view>
-
-		<text class="demo-section-title">自定义样式类</text>
-
-		<view class="demo-block">
-			<vapor-card title="自定义样式类" custom-class="demo-custom-card">
-				<text class="demo-text">通过 customClass 指定根节点样式类。</text>
-			</vapor-card>
-		</view>
-
-		<view class="demo-block">
-			<vapor-card
-				title="自定义标题样式"
-				subtitle="自定义副标题样式"
-				custom-title-class="demo-custom-title"
-				custom-subtitle-class="demo-custom-subtitle"
-				custom-body-class="demo-custom-body"
-			>
-				<text class="demo-text">通过 customTitleClass / customSubtitleClass / customBodyClass 指定内部区域样式类。</text>
-			</vapor-card>
-		</view>
+	<!-- 深链独立页：复用 playground 的演示块，保证与首页预览一致 -->
+	<view class="demo-page-host">
+		<demo-card></demo-card>
 	</view>
 </template>
 
 <script setup lang="ts">
-	// easycom 规则：uni_modules/<插件ID>/components/<组件名>/<组件名>.uvue
-	// 无需 import、无需 components 注册即可直接使用
-
-	const clickCount = ref<number>(0)
-
-	function onCardClick() {
-		clickCount.value++
-	}
+	import DemoCard from '../../../demo/components/demo-card.uvue'
 </script>
 
 <style lang="scss">
-	.demo-page {
-		flex-direction: column;
-		padding: 16px;
-	}
-
-	.demo-section-title {
-		margin-top: 16px;
-		margin-bottom: 12px;
-		font-size: 15px;
-		font-weight: 600;
-		color: #303133;
-	}
-
-	/* 块级组件（卡片 / 单元格）的外层容器：只负责间距，
-	   不把页面样式直接挂到组件根节点上，保证各端表现一致 */
-	.demo-block {
-		margin-bottom: 12px;
-	}
-
-	.demo-custom-header {
-		flex-direction: row;
-		align-items: center;
-	}
-
-	.demo-custom-header-text {
-		font-size: 16px;
-		font-weight: 600;
-		color: #2979ff;
-	}
-
-	.demo-text {
-		font-size: 14px;
-		line-height: 22px;
-		color: #606266;
-	}
-
-	.demo-custom-card {
-		background-color: #f3f4f6;
-	}
-
-	.demo-custom-title {
-		color: #2979ff;
-	}
-
-	.demo-custom-subtitle {
-		color: #107a45;
-	}
-
-	.demo-custom-body {
-		background-color: #fdf6ec;
+	.demo-page-host {
+		flex: 1;
+		background-color: #f5f6f8;
 	}
 </style>

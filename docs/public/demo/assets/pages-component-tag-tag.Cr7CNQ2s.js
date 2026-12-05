@@ -1,0 +1,1 @@
+import{d as a,o as s,c as e,w as t,e as o,u as d,_ as m,k as r}from"./index-CoZ7iKdh.js";import{D as p}from"./demo-tag.BbFWKGoa.js";const _=r(a({__name:"tag",setup:a=>(a,r)=>{const _=m;return s(),e(_,{class:"demo-page-host"},{default:t((()=>[o(d(p))])),_:1})}}),[["__scopeId","data-v-8978f094"]]);export{_ as default};

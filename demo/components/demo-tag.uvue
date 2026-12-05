@@ -1,0 +1,127 @@
+<template>
+	<view class="demo-tag">
+		<text class="db-tag-title">类型 type</text>
+
+		<view class="db-tag-row">
+			<view class="db-tag-item">
+				<vapor-tag type="primary">主要</vapor-tag>
+			</view>
+			<view class="db-tag-item">
+				<vapor-tag type="success">成功</vapor-tag>
+			</view>
+			<view class="db-tag-item">
+				<vapor-tag type="warning">警告</vapor-tag>
+			</view>
+			<view class="db-tag-item">
+				<vapor-tag type="danger">危险</vapor-tag>
+			</view>
+			<view class="db-tag-item">
+				<vapor-tag type="info">信息</vapor-tag>
+			</view>
+		</view>
+
+		<text class="db-tag-title">朴素与实心 plain</text>
+
+		<view class="db-tag-row">
+			<view class="db-tag-item">
+				<vapor-tag type="primary">朴素</vapor-tag>
+			</view>
+			<view class="db-tag-item">
+				<vapor-tag type="primary" :plain="false">实心</vapor-tag>
+			</view>
+			<view class="db-tag-item">
+				<vapor-tag type="success" :plain="false">实心</vapor-tag>
+			</view>
+			<view class="db-tag-item">
+				<vapor-tag type="danger" :plain="false">实心</vapor-tag>
+			</view>
+		</view>
+
+		<text class="db-tag-title">尺寸 size</text>
+
+		<view class="db-tag-row">
+			<view class="db-tag-item">
+				<vapor-tag type="primary" size="mini">极小</vapor-tag>
+			</view>
+			<view class="db-tag-item">
+				<vapor-tag type="primary" size="small">小</vapor-tag>
+			</view>
+			<view class="db-tag-item">
+				<vapor-tag type="primary" size="medium">中</vapor-tag>
+			</view>
+			<view class="db-tag-item">
+				<vapor-tag type="primary" size="large">大</vapor-tag>
+			</view>
+		</view>
+
+		<text class="db-tag-title">圆角 round</text>
+
+		<view class="db-tag-row">
+			<view class="db-tag-item">
+				<vapor-tag type="primary" round>胶囊</vapor-tag>
+			</view>
+			<view class="db-tag-item">
+				<vapor-tag type="success" :plain="false" round>实心胶囊</vapor-tag>
+			</view>
+		</view>
+
+		<text class="db-tag-title">文本与插槽</text>
+
+		<view class="db-tag-row">
+			<view class="db-tag-item">
+				<vapor-tag text="text 属性传入"></vapor-tag>
+			</view>
+			<view class="db-tag-item">
+				<vapor-tag>插槽传入</vapor-tag>
+			</view>
+		</view>
+
+		<text class="db-tag-title">自定义样式类 customClass</text>
+
+		<view class="db-tag-row">
+			<view class="db-tag-item">
+				<vapor-tag custom-class="db-tag-custom">自定义标签</vapor-tag>
+			</view>
+		</view>
+	</view>
+</template>
+
+<script setup lang="ts">
+	// easycom 规则：uni_modules/<插件ID>/components/<组件名>/<组件名>.uvue
+	// 无需 import、无需 components 注册即可直接使用
+</script>
+
+<style lang="scss">
+	.demo-tag {
+		flex-direction: column;
+		padding: 16px;
+	}
+
+	.db-tag-title {
+		margin-top: 16px;
+		margin-bottom: 12px;
+		font-size: 15px;
+		font-weight: 600;
+		color: #303133;
+	}
+
+	.db-tag-row {
+		flex-direction: row;
+		flex-wrap: wrap;
+		align-items: center;
+		margin-bottom: 12px;
+	}
+
+	.db-tag-item {
+		flex-direction: row;
+		align-items: center;
+		margin-right: 12px;
+		margin-bottom: 8px;
+	}
+
+	.db-tag-custom {
+		background-color: #f3e8ff;
+		border-color: #d9b8ff;
+		color: #7c4dff;
+	}
+</style>

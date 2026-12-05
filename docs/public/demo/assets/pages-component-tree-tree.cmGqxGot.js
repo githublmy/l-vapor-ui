@@ -1,0 +1,1 @@
+import{d as s,o as a,c as e,w as o,e as t,u as r,_ as d,k as m}from"./index-CoZ7iKdh.js";import{D as p}from"./demo-tree.DRwf5UVM.js";import"./vapor-icon.Cle7eWjA.js";const c=m(s({__name:"tree",setup:s=>(s,m)=>{const c=d;return a(),e(c,{class:"demo-page-host"},{default:o((()=>[t(r(p))])),_:1})}}),[["__scopeId","data-v-64323e89"]]);export{c as default};

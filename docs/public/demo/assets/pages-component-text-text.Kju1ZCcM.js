@@ -1,0 +1,1 @@
+import{d as s,o as a,c as t,w as e,e as o,u as d,_ as m,k as r}from"./index-CoZ7iKdh.js";import{D as p}from"./demo-text.DQ2XjsNW.js";const _=r(s({__name:"text",setup:s=>(s,r)=>{const _=m;return a(),t(_,{class:"demo-page-host"},{default:e((()=>[o(d(p))])),_:1})}}),[["__scopeId","data-v-509013df"]]);export{_ as default};
