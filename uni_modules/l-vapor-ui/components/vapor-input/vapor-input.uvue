@@ -274,8 +274,9 @@
 	const inputRef = ref<UniInputElement | null>(null)
 
 	/**
-	 * 图标尺寸：跟随输入框字号档位，
-	 * 前后缀图标与同档文字等高，清除叉号略小一档。
+	 * 图标尺寸：跟随输入框字号档位。
+	 * 字体图标的字形只占 em 框的 0.78 左右，与文字同字号会显得偏小，
+	 * 因此前后缀图标取文字字号的 1.08 倍左右，清除叉号再略大一档。
 	 */
 	function iconSizeOf(size : string, mini : number, small : number, medium : number, large : number) : number {
 		if (size == 'mini') {
@@ -290,18 +291,18 @@
 		return medium
 	}
 
-	/** 前后缀图标尺寸（与同档字号一致） */
+	/** 前后缀图标尺寸 */
 	const prefixIconSize = computed<number>(() => {
-		return iconSizeOf(props.size, 11, 12, 15, 18)
+		return iconSizeOf(props.size, 12, 13, 16, 19)
 	})
 
 	const suffixIconSize = computed<number>(() => {
-		return iconSizeOf(props.size, 11, 12, 15, 18)
+		return iconSizeOf(props.size, 12, 13, 16, 19)
 	})
 
-	/** 清除叉号尺寸（比文字略小，避免抢视觉） */
+	/** 清除叉号尺寸（独立图形，比前后缀图标略大） */
 	const clearIconSize = computed<number>(() => {
-		return iconSizeOf(props.size, 12, 13, 14, 16)
+		return iconSizeOf(props.size, 13, 14, 16, 18)
 	})
 
 	/** 原生输入框是否处于不可编辑状态（内置 input 无 readonly 属性，用 disabled 实现） */

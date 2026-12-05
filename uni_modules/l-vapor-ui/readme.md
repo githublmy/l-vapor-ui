@@ -52,6 +52,7 @@
 | `disabled` | `boolean` | `false` | 是否禁用（不触发 `click`，无点击态） |
 | `loading` | `boolean` | `false` | 是否展示加载态（不触发 `click`） |
 | `icon` | `string` | `''` | 按钮图标名，取值为 `vapor-icon` 的图标名（如 `search`、`star`）；加载态下不显示 |
+| `iconSize` | `number \| string` | `''` | 按钮图标尺寸，留空时跟随按钮字号档位（比同档文字略大）；数字按 px 处理，纯数字字符串同样按 px，带单位（如 `18px`、`1.2rem`）的字符串原样透传 |
 | `customClass` | `string` | `''` | 根节点附加样式类 |
 | `hover` | `boolean` | `true` | 是否展示点击按压态反馈；设为 `false` 关闭按压态 |
 | `hoverStayTime` | `number` | `60` | 手指松开后点击态保留时间（毫秒），默认比原生 `view` 的 400ms 更快消失 |
@@ -66,9 +67,14 @@
 <!-- 带图标：图标取 vapor-icon 的图标名 -->
 <vapor-button icon="search">搜索</vapor-button>
 <vapor-button icon="delete" type="danger" variant="soft">删除</vapor-button>
+
+<!-- 自定义图标尺寸 -->
+<vapor-button icon="bell" :icon-size="24">自定义尺寸</vapor-button>
 ```
 
 图标配色自动跟随按钮：`plain` / `dashed` / `text` / `soft` 变体用类型色（与文字同色），`solid` 变体用「压在品牌色块上的前景色」（浅色模式白字、深色模式深底文字）。
+
+图标尺寸默认跟随按钮字号档位，但比同档文字略大一档：字体图标的字形只占 em 框的 0.78 左右（`search` 为 0.783em），与文字同字号时视觉上会小一截，因此默认取文字字号的 1.15 倍左右（mini 13 / small 14 / medium 17 / large 20）。需要另定时用 `iconSize`。
 
 ### vapor-text
 
@@ -244,6 +250,8 @@
 | `prefixIcon` | `string` | `''` | 前缀图标名，取值为 `vapor-icon` 的图标名（如 `search`、`user`）；与 `prefix` 文本同时存在时图标在前 |
 | `suffix` | `string` | `''` | 后缀文本（配合 `suffix` 插槽使用） |
 | `suffixIcon` | `string` | `''` | 后缀图标名，取值为 `vapor-icon` 的图标名（如 `close`、`eye`）；与 `suffix` 文本同时存在时图标在后 |
+
+输入框的图标尺寸跟随 `size` 档位（前后缀 12 / 13 / 16 / 19，清除叉号 13 / 14 / 16 / 18）：字体图标的字形只占 em 框的 0.78 左右，与文字同字号会显得偏小，因此比同档文字略大一档。
 | `themeColor` | `string` | `''` | 常态边框颜色（下划线变体为底边颜色），留空使用组件库默认边框色；聚焦时不换色 |
 | `customClass` | `string` | `''` | 根节点样式类 |
 | `customInputClass` | `string` | `''` | 输入框样式类 |

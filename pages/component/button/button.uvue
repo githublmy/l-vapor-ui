@@ -52,6 +52,9 @@
 			<view class="demo-item">
 				<vapor-button icon="delete" type="danger" variant="soft">删除</vapor-button>
 			</view>
+			<view class="demo-item">
+				<vapor-button icon="bell" :icon-size="24">自定义尺寸</vapor-button>
+			</view>
 		</view>
 
 		<text class="demo-section-title">尺寸 size</text>

@@ -92,6 +92,12 @@
 		 */
 		icon? : string
 		/**
+		 * @description 按钮图标尺寸，留空时跟随按钮字号档位（比同档文字略大）；
+		 * 数字按 px 处理，纯数字字符串同样按 px，带单位（如 18px、1.2rem）的字符串原样透传
+		 * @default ""
+		 */
+		iconSize? : number | string
+		/**
 		 * @description 按钮根节点样式类
 		 * @default ""
 		 */
@@ -118,6 +124,7 @@
 		disabled: false,
 		loading: false,
 		icon: '',
+		iconSize: '',
 		customClass: '',
 		hover: true,
 		hoverStayTime: 60
@@ -176,18 +183,45 @@
 		return props.icon != '' && !props.loading
 	})
 
-	/** 图标尺寸：与同档文字字号一致 */
-	const iconSize = computed<number>(() => {
+	/**
+	 * 图标默认尺寸：比同档文字略大一档。
+	 * 字体图标的字形只占 em 框的 0.78 左右（search 为 0.783em），
+	 * 若与文字同字号，视觉上会比文字小一截，这里放到文字字号的 1.15 倍左右，
+	 * 让图标与文字的观感高度一致。
+	 */
+	const defaultIconSize = computed<number>(() => {
 		if (props.size == 'mini') {
-			return 11
+			return 13
 		}
 		if (props.size == 'small') {
-			return 12
+			return 14
 		}
 		if (props.size == 'large') {
-			return 18
+			return 20
 		}
-		return 15
+		return 17
+	})
+
+	/**
+	 * 图标尺寸：留空时跟随按钮字号档位；
+	 * 传数字按 px 处理，纯数字字符串同样按 px，带单位的字符串原样透传。
+	 */
+	const iconSize = computed<string>(() => {
+		const raw = props.iconSize
+		if (typeof raw == 'number') {
+			return raw > 0 ? raw + 'px' : defaultIconSize.value + 'px'
+		}
+		const text = raw.trim()
+		if (text == '') {
+			return defaultIconSize.value + 'px'
+		}
+		// 纯数字按像素处理，兼容 icon-size="18" 的写法
+		if (/^[0-9]+(\.[0-9]+)?$/.test(text)) {
+			const num = parseFloat(text)
+			return num > 0 ? num + 'px' : defaultIconSize.value + 'px'
+		}
+		// 带单位的写法原样透传
+		return text
 	})
 
 	/**
