@@ -1,8 +1,12 @@
+---
+pageClass: has-phone-preview
+---
+
 # Text 文本
 
 文本，5 档语义色 × 4 档字号，支持加粗、装饰线、自定义颜色、超行省略、文本选择，以及前缀 / 后缀文本。
 
-<DemoPreview name="text" :height="320" title="Text 演示" />
+<PhonePreview name="text" title="Text 文本" />
 
 ## 基础用法
 

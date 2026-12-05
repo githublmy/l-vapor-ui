@@ -1,8 +1,12 @@
+---
+pageClass: has-phone-preview
+---
+
 # Input 输入框
 
 单行输入框：支持左侧标签、前后缀、清除按钮、禁用 / 只读、聚焦态、三种外观与四档尺寸。
 
-<DemoPreview name="input" :height="620" title="Input 演示" />
+<PhonePreview name="input" title="Input 输入框" />
 
 ## 基础用法
 

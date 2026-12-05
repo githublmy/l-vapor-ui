@@ -1,0 +1,57 @@
+/*
+ * 组件文档页四栏布局（仿 Wot UI 文档站）：
+ *   左：VitePress 侧边导航（全局组件列表）
+ *   中：文档正文（代码示例 + API 表）
+ *   右中：页内目录（VitePress 内置 aside）
+ *   最右：固定定位的手机模拟器预览（position: fixed，不随滚动移动）
+ *
+ * 开启方式：在组件文档页 frontmatter 里写 pageClass: has-phone-preview
+ *
+ * 选择器注意：`.VPDoc .content` 会同时命中 aside 内部的 `.aside-content`，
+ * 因此正文列一律用 `.VPDoc > .container > .content` 精确定位。
+ */
+@media (min-width: 1440px) {
+  /*
+   * 四栏需要更多横向空间：默认 --vp-layout-max-width 为 1440px，
+   * 扣掉侧边栏与手机框后正文只剩 ~380px，太窄。
+   * 这里把内容区最大宽度放宽到 1880px，正文恢复到 ~640px，
+   * 与 Wot UI 文档站「正文 + 目录 + 真机预览」的分配接近。
+   */
+  .Layout.has-phone-preview {
+    --vp-layout-max-width: 1880px;
+  }
+
+  /*
+   * 右侧手机框宽度 360px，与内容区之间留 32px 间隙。
+   * 手机框要贴在「内容区右缘」而不是「视口右缘」：
+   * 视口右侧本来就有 (100vw - 布局最大宽度) / 2 的外边距，
+   * 若直接让内容区铺到视口右缘，页内目录会跑到手机框下面。
+   * 因此内容区右侧额外让出：外边距 + 间隙 32px + 手机框 360px + 间隙 32px = 424px，
+   * 手机框再用同样的外边距 + 32px 偏移，两者正好错开且右缘对齐导航栏。
+   */
+  .Layout.has-phone-preview .VPContent.has-sidebar {
+    padding-right: calc((100vw - var(--vp-layout-max-width)) / 2 + 424px);
+  }
+
+  /*
+   * VitePress 默认把正文与目录作为一个整体居中；接入手机框后改为左对齐，
+   * 让正文紧贴侧边栏、目录紧贴正文，右侧空档正好留给手机框，
+   * 避免正文与手机框之间出现一大段无意义的空白。
+   */
+  .Layout.has-phone-preview .VPDoc > .container {
+    justify-content: flex-start;
+  }
+
+  /* 正文列恢复默认宽度上限，min-width 放开以便在窄屏下收缩 */
+  .Layout.has-phone-preview .VPDoc > .container > .content {
+    min-width: 0;
+  }
+
+  .Layout.has-phone-preview .VPDoc.has-aside > .container > .content > .content-container {
+    max-width: 688px;
+  }
+
+  .Layout.has-phone-preview .VPDoc > .container > .aside {
+    max-width: 224px;
+  }
+}

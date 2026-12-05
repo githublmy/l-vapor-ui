@@ -1,8 +1,12 @@
+---
+pageClass: has-phone-preview
+---
+
 # Card 卡片
 
 卡片，标题、副标题、边框、阴影与点击态，提供页头 / 内容区 / 页尾三个插槽。
 
-<DemoPreview name="card" :height="460" title="Card 演示" />
+<PhonePreview name="card" title="Card 卡片" />
 
 ## 基础用法
 

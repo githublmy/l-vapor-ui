@@ -1,8 +1,12 @@
+---
+pageClass: has-phone-preview
+---
+
 # Tag 标签
 
 标签，5 档语义色，朴素（浅底彩字）与实心两种风格，支持胶囊圆角与 4 档尺寸。
 
-<DemoPreview name="tag" :height="300" title="Tag 演示" />
+<PhonePreview name="tag" title="Tag 标签" />
 
 ## 基础用法
 

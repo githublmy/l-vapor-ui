@@ -1,8 +1,12 @@
+---
+pageClass: has-phone-preview
+---
+
 # Icon 图标
 
 图标，内置 599 个 iconfont 字形，支持尺寸、6 档语义色、自定义颜色，以及压在品牌色块上的前景色。
 
-<DemoPreview name="icon" :height="520" title="Icon 演示" />
+<PhonePreview name="icon" title="Icon 图标" />
 
 ## 基础用法
 
