@@ -299,21 +299,78 @@ function verifyOutput(dir) {
 	return { count: report.files.length, bytes };
 }
 
-/** 用临时目录原子替换旧 demo 目录 */
+/** 递归列出目录下所有文件的相对路径（统一用 / 分隔） */
+function walkFiles(dir, base = dir, out = []) {
+	if (!fs.existsSync(dir)) return out;
+	for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+		const abs = path.join(dir, entry.name);
+		if (entry.isDirectory()) walkFiles(abs, base, out);
+		else if (entry.isFile()) out.push(path.relative(base, abs).split(path.sep).join('/'));
+	}
+	return out;
+}
+
+/**
+ * 按文件把 src 同步到 dest：删除 dest 中多余的文件、复制 src 全部文件。
+ *
+ * 不重命名 / 删除 dest 目录本身——HBuilderX「运行到浏览器」与文件监视器会持有
+ * docs/public/demo 目录句柄，Windows 上 rename/rmdir 目录会 EPERM，而删除其中的文件不受影响。
+ */
+function syncDirContents(src, dest) {
+	fs.mkdirSync(dest, { recursive: true });
+	const srcFiles = new Set(walkFiles(src));
+	for (const rel of walkFiles(dest)) {
+		if (!srcFiles.has(rel)) fs.rmSync(path.join(dest, rel), { force: true });
+	}
+	for (const rel of srcFiles) {
+		const from = path.join(src, rel);
+		const to = path.join(dest, rel);
+		fs.mkdirSync(path.dirname(to), { recursive: true });
+		fs.copyFileSync(from, to);
+	}
+	fs.rmSync(src, { recursive: true, force: true });
+}
+
+/** 自底向上删除空目录（被占用时跳过，不影响构建结果） */
+function removeEmptyDirs(dir) {
+	let entries;
+	try {
+		entries = fs.readdirSync(dir, { withFileTypes: true });
+	} catch {
+		return;
+	}
+	for (const entry of entries) {
+		if (entry.isDirectory()) removeEmptyDirs(path.join(dir, entry.name));
+	}
+	try {
+		if (fs.readdirSync(dir).length === 0) fs.rmdirSync(dir);
+	} catch {
+		/* 目录被占用时跳过 */
+	}
+}
+
+/**
+ * 覆盖输出目录。优先原子 rename 替换；目录被占用（HBuilderX 预览 / fs 监视器）
+ * 时退化为按文件同步，产物始终与「校验通过的临时目录」一致。
+ */
 function swapOutput(tmp) {
 	const backup = `${OUT_DIR}.bak-${process.pid}`;
 	fs.rmSync(backup, { recursive: true, force: true });
-	if (fs.existsSync(OUT_DIR)) fs.renameSync(OUT_DIR, backup);
-
 	try {
+		if (fs.existsSync(OUT_DIR)) fs.renameSync(OUT_DIR, backup);
 		fs.renameSync(tmp, OUT_DIR);
-	} catch (error) {
-		/* 替换失败时回滚，避免把旧产物弄丢 */
-		if (fs.existsSync(backup)) fs.renameSync(backup, OUT_DIR);
-		throw error;
+		fs.rmSync(backup, { recursive: true, force: true });
+		return;
+	} catch {
+		/* rename 被占用：回滚已移动的 backup，再按文件同步（不改动目录句柄本身） */
+		try {
+			if (fs.existsSync(backup) && !fs.existsSync(OUT_DIR)) fs.renameSync(backup, OUT_DIR);
+		} catch {
+			/* ignore */
+		}
+		syncDirContents(tmp, OUT_DIR);
+		removeEmptyDirs(OUT_DIR);
 	}
-
-	fs.rmSync(backup, { recursive: true, force: true });
 }
 
 async function main() {

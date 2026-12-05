@@ -62,3 +62,9 @@ pageClass: has-phone-preview
 > **字体加载**：App 三端使用插件自带的 `static/vapor-icons.ttf`（Android 不支持 woff/woff2），Web 使用 `static/vapor-icons.woff2`，小程序端因 `@font-face` 无法引用本地字体文件，改用 base64 内嵌 woff2（自包含，不依赖网络）。
 >
 > **行高**：App 原生 `text` 会按行高裁剪字形，组件在 App 端使用 `line-height: normal`，避免大尺寸图标顶部缺失。
+
+## 平台支持
+
+| Web | 微信小程序 | Android | iOS | HarmonyOS |
+| :- | :- | :- | :- | :- |
+| √ | √ | √ | √ | √ |

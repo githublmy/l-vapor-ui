@@ -8,21 +8,22 @@
 			<text class="hero-title">vapor-ui</text>
 			<text class="hero-sub">uni-app x 蒸汽模式组件库</text>
 			<view class="hero-meta">
-				<text class="hero-meta-text">8 个组件</text>
+				<text class="hero-meta-text">9 个组件</text>
 				<text class="hero-meta-dot">·</text>
 				<text class="hero-meta-text">599 个图标字形</text>
 			</view>
 		</view>
 
-		<!-- 分组标题 -->
-		<view class="section">
-			<text class="section-title">组件</text>
-			<text class="section-desc">点击进入各组件的用法演示</text>
-		</view>
+		<!-- 组件入口：按功能分模块 -->
+		<view class="entry-list" v-for="group in componentGroups" :key="group.title">
+			<!-- 分组标题 -->
+			<view class="section">
+				<text class="section-title">{{ group.title }}</text>
+				<text class="section-desc">{{ group.desc }}</text>
+			</view>
 
-		<!-- 组件入口 -->
-		<view class="entry-list">
-			<view class="entry" hover-class="entry--hover" :hover-stay-time="100" v-for="item in componentList"
+			<!-- 组内组件入口 -->
+			<view class="entry" hover-class="entry--hover" :hover-stay-time="100" v-for="item in group.items"
 				:key="item.url" @click="goPage(item.url)">
 				<view class="entry-icon">
 					<vapor-icon :name="item.icon" :size="20" type="primary"></vapor-icon>
@@ -47,15 +48,41 @@
 		url : string
 	}
 
-	const componentList : ComponentItem[] = [
-		{ name: 'vapor-button 按钮', desc: '实心 / 朴素 / 虚线等变体与图标', icon: 'thunderbolt', url: '/pages/component/button/button' },
-		{ name: 'vapor-text 文本', desc: '字号、颜色、加粗与超长省略', icon: 'read', url: '/pages/component/text/text' },
-		{ name: 'vapor-tag 标签', desc: '多色状态标记与朴素样式', icon: 'tag', url: '/pages/component/tag/tag' },
-		{ name: 'vapor-card 卡片', desc: '带标题、副标题与自定义内容', icon: 'idcard', url: '/pages/component/card/card' },
-		{ name: 'vapor-cell 单元格', desc: '列表项、说明文字与跳转箭头', icon: 'menu', url: '/pages/component/cell/cell' },
-		{ name: 'vapor-tree 树形视图', desc: '树形数据、展开收起与勾选', icon: 'deploymentunit', url: '/pages/component/tree/tree' },
-		{ name: 'vapor-input 输入框', desc: '标签、前后缀、密码与清除', icon: 'edit', url: '/pages/component/input/input' },
-		{ name: 'vapor-icon 图标', desc: '字体图标字形、尺寸与配色', icon: 'appstore', url: '/pages/component/icon/icon' }
+	/** 首页入口按功能分模块 */
+	type ComponentGroup = {
+		title : string
+		desc : string
+		items : ComponentItem[]
+	}
+
+	const componentGroups : ComponentGroup[] = [
+		{
+			title: '基础组件',
+			desc: '通用交互与图标',
+			items: [
+				{ name: 'vapor-button 按钮', desc: '实心 / 朴素 / 虚线等变体与图标', icon: 'thunderbolt', url: '/pages/component/button/button' },
+				{ name: 'vapor-icon 图标', desc: '字体图标字形、尺寸与配色', icon: 'appstore', url: '/pages/component/icon/icon' }
+			]
+		},
+		{
+			title: '数据展示',
+			desc: '文本、标签、卡片、单元格与树形视图',
+			items: [
+				{ name: 'vapor-text 文本', desc: '字号、颜色、加粗与超长省略', icon: 'read', url: '/pages/component/text/text' },
+				{ name: 'vapor-tag 标签', desc: '多色状态标记与朴素样式', icon: 'tag', url: '/pages/component/tag/tag' },
+				{ name: 'vapor-card 卡片', desc: '带标题、副标题与自定义内容', icon: 'idcard', url: '/pages/component/card/card' },
+				{ name: 'vapor-cell 单元格', desc: '列表项、说明文字与跳转箭头', icon: 'menu', url: '/pages/component/cell/cell' },
+				{ name: 'vapor-tree 树形视图', desc: '树形数据、展开收起与勾选', icon: 'deploymentunit', url: '/pages/component/tree/tree' }
+			]
+		},
+		{
+			title: '表单组件',
+			desc: '输入框与文本域',
+			items: [
+				{ name: 'vapor-input 输入框', desc: '标签、前后缀、密码与清除', icon: 'edit', url: '/pages/component/input/input' },
+				{ name: 'vapor-textarea 文本域', desc: '多行输入、字数统计与自动增高', icon: 'file-text', url: '/pages/component/textarea/textarea' }
+			]
+		}
 	]
 
 	function goPage(url : string) {

@@ -57,3 +57,9 @@ pageClass: has-phone-preview
 - `value`（内容值，作用域 props：`value`）
 
 右侧箭头默认色取 `$vapor-text-secondary`（对白 4.96:1），可用 `--vapor-cell-arrow-color` 覆盖。
+
+## 平台支持
+
+| Web | 微信小程序 | Android | iOS | HarmonyOS |
+| :- | :- | :- | :- | :- |
+| √ | √ | √ | √ | √ |

@@ -55,3 +55,9 @@ pageClass: has-phone-preview
 - `default`（内容区，作用域 props：`title` / `subtitle`）
 - `header`（页头，作用域 props：`title` / `subtitle`）
 - `footer`（页尾，作用域 props：`title`）
+
+## 平台支持
+
+| Web | 微信小程序 | Android | iOS | HarmonyOS |
+| :- | :- | :- | :- | :- |
+| √ | √ | √ | √ | √ |

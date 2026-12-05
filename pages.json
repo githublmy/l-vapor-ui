@@ -49,6 +49,12 @@
 			}
 		},
 		{
+			"path": "pages/component/textarea/textarea",
+			"style": {
+				"navigationBarTitleText": "vapor-textarea"
+			}
+		},
+		{
 			"path": "pages/component/icon/icon",
 			"style": {
 				"navigationBarTitleText": "vapor-icon"

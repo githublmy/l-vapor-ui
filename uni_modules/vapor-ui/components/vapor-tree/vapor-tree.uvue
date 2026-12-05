@@ -70,12 +70,13 @@
 	 *     "android": { "unixVaporVer": "5.38" },
 	 *     "ios": { "unixVaporVer": "5.38" },
 	 *     "harmony": { "unixVaporVer": "5.38" }
-	 *   }
+	 *   },
+	 *   "web": { "unixVer": "5.38" }
 	 * }
 	 *
 	 * 平台范围：组件基于 App 内置 list-view / list-item（虚拟列表）与 input（uni-form 模块）
 	 * 实现，目前仅在 App-Android 端实测通过；iOS / HarmonyOS 使用同一套原生 list-view，
-	 * 尚未实测；小程序 / Web 端暂未适配验证，因此不声明对应平台支持。
+	 * 尚未实测；Web 端已适配验证，声明支持；小程序端暂未适配验证，不声明支持。
 	 *
 	 * 实现要点：
 	 * 1. 逻辑层按展开状态把树拍平成 visibleRows（每行带 level），视图层用 list-view 渲染。

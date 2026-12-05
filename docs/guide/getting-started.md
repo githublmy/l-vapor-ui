@@ -40,6 +40,7 @@
 | [vapor-cell](/components/cell) | 单元格，标题 / 内容值 / 说明 / 跳转箭头，三个具名插槽 |
 | [vapor-tree](/components/tree) | 树形视图，展开收起 / 单选 / 复选多选半选 / 搜索 / 虚拟列表 |
 | [vapor-input](/components/input) | 输入框，标签 / 前后缀 / 密码切换 / 清除 / 3 外观 × 4 尺寸 |
+| [vapor-textarea](/components/textarea) | 文本域，多行输入 / 字数统计 / 长度限制 / 自动增高 / 3 外观 × 4 尺寸 |
 | [vapor-icon](/components/icon) | 图标，内置 599 个 iconfont 字形，6 档语义色 |
 
 ## 运行演示
@@ -48,7 +49,7 @@
 2. 「运行 → 运行到浏览器」可在 Web 端快速预览；「运行到手机或模拟器」可验证 App 端。
 3. 首页可进入各组件的演示页。
 
-> `vapor-tree` 的搜索示例与 `vapor-input` 用到内置 `input`（App 端属 `uni-form` 模块）。App 端若报「uni-form 模块不存在，请重新打自定义基座」，需重新制作包含该模块的自定义调试基座；不开启相关功能时组件不渲染 `input`，不依赖该模块。
+> `vapor-tree` 的搜索示例、`vapor-input` 与 `vapor-textarea` 用到内置 `input` / `textarea`（App 端属 `uni-form` 模块）。App 端若报「uni-form 模块不存在，请重新打自定义基座」，需重新制作包含该模块的自定义调试基座；不开启相关功能时组件不渲染 `input` / `textarea`，不依赖该模块。
 
 ## 平台支持
 

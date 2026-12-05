@@ -31,18 +31,24 @@ export default defineConfig({
           text: '基础组件',
           items: [
             { text: 'Button 按钮', link: '/components/button' },
-            { text: 'Text 文本', link: '/components/text' },
-            { text: 'Tag 标签', link: '/components/tag' },
             { text: 'Icon 图标', link: '/components/icon' }
           ]
         },
         {
-          text: '布局与数据',
+          text: '数据展示',
           items: [
+            { text: 'Text 文本', link: '/components/text' },
+            { text: 'Tag 标签', link: '/components/tag' },
             { text: 'Card 卡片', link: '/components/card' },
             { text: 'Cell 单元格', link: '/components/cell' },
-            { text: 'Input 输入框', link: '/components/input' },
             { text: 'Tree 树形视图', link: '/components/tree' }
+          ]
+        },
+        {
+          text: '表单组件',
+          items: [
+            { text: 'Input 输入框', link: '/components/input' },
+            { text: 'Textarea 文本域', link: '/components/textarea' }
           ]
         }
       ]

@@ -1,0 +1,169 @@
+<template>
+	<view class="demo-textarea">
+		<text class="db-textarea-title">基础用法（v-model 双向绑定）</text>
+
+		<view class="db-textarea-block">
+			<vapor-textarea v-model="text" placeholder="请输入内容"></vapor-textarea>
+		</view>
+
+		<text class="db-textarea-info">当前值：{{ text || '（空）' }}</text>
+
+		<text class="db-textarea-title">字数统计与长度限制</text>
+
+		<view class="db-textarea-block">
+			<vapor-textarea v-model="countText" placeholder="最多输入 20 字" :maxlength="20" show-count></vapor-textarea>
+		</view>
+
+		<view class="db-textarea-block">
+			<vapor-textarea v-model="countOnlyText" placeholder="仅统计字数（不限长度）" show-count></vapor-textarea>
+		</view>
+
+		<text class="db-textarea-hint">超出上限（如粘贴 / 程序化赋值）时计数字标红</text>
+
+		<text class="db-textarea-title">自动增高（autoHeight）</text>
+
+		<view class="db-textarea-block">
+			<vapor-textarea v-model="autoHeightText" placeholder="内容增多时自动增高" auto-height></vapor-textarea>
+		</view>
+
+		<view class="db-textarea-block">
+			<vapor-textarea v-model="autoHeightLimitText" placeholder="最小 2 行、最多 6 行" auto-height
+				:min-height="60" :max-height="140"></vapor-textarea>
+		</view>
+
+		<text class="db-textarea-title">禁用与只读</text>
+
+		<view class="db-textarea-block">
+			<vapor-textarea v-model="disabledText" placeholder="禁用状态" disabled></vapor-textarea>
+		</view>
+
+		<view class="db-textarea-block">
+			<vapor-textarea v-model="readonlyText" placeholder="只读状态" readonly></vapor-textarea>
+		</view>
+
+		<text class="db-textarea-title">外观（variant）</text>
+
+		<view class="db-textarea-block">
+			<vapor-textarea v-model="variantText" placeholder="描边 outlined（默认）"></vapor-textarea>
+		</view>
+
+		<view class="db-textarea-block">
+			<vapor-textarea v-model="variantText" placeholder="浅灰底 filled" variant="filled"></vapor-textarea>
+		</view>
+
+		<view class="db-textarea-block">
+			<vapor-textarea v-model="variantText" placeholder="下划线 underline" variant="underline"></vapor-textarea>
+		</view>
+
+		<text class="db-textarea-title">尺寸（size）</text>
+
+		<view class="db-textarea-block">
+			<vapor-textarea v-model="sizeText" placeholder="mini" size="mini"></vapor-textarea>
+		</view>
+
+		<view class="db-textarea-block">
+			<vapor-textarea v-model="sizeText" placeholder="small" size="small"></vapor-textarea>
+		</view>
+
+		<view class="db-textarea-block">
+			<vapor-textarea v-model="sizeText" placeholder="medium（默认）" size="medium"></vapor-textarea>
+		</view>
+
+		<view class="db-textarea-block">
+			<vapor-textarea v-model="sizeText" placeholder="large" size="large"></vapor-textarea>
+		</view>
+
+		<text class="db-textarea-title">自定义样式类</text>
+
+		<view class="db-textarea-block">
+			<vapor-textarea v-model="customText" placeholder="自定义描边与底色"
+				custom-class="db-textarea-custom" custom-input-class="db-textarea-custom-field"
+				:maxlength="50" show-count></vapor-textarea>
+		</view>
+
+		<text class="db-textarea-title">事件</text>
+
+		<view class="db-textarea-block">
+			<vapor-textarea v-model="eventText" placeholder="输入 / 聚焦 / 确认 / 行数变化"
+				@focus="onFocus" @blur="onBlur" @confirm="onConfirm" @linechange="onLinechange"></vapor-textarea>
+		</view>
+
+		<text class="db-textarea-info">最近事件：{{ lastEvent || '（无）' }}</text>
+	</view>
+</template>
+
+<script setup lang="ts">
+	// easycom 规则：uni_modules/<插件ID>/components/<组件名>/<组件名>.uvue
+	// 无需 import、无需 components 注册即可直接使用
+
+	const text = ref<string>('')
+	const countText = ref<string>('')
+	const countOnlyText = ref<string>('')
+	const autoHeightText = ref<string>('')
+	const autoHeightLimitText = ref<string>('')
+	const disabledText = ref<string>('不可编辑')
+	const readonlyText = ref<string>('只读内容\n第二行')
+	const variantText = ref<string>('')
+	const sizeText = ref<string>('')
+	const customText = ref<string>('')
+	const eventText = ref<string>('')
+
+	const lastEvent = ref<string>('')
+
+	function onFocus() {
+		lastEvent.value = 'focus'
+	}
+
+	function onBlur() {
+		lastEvent.value = 'blur'
+	}
+
+	function onConfirm() {
+		lastEvent.value = 'confirm'
+	}
+
+	function onLinechange(event: UniTextareaLineChangeEvent) {
+		lastEvent.value = 'linechange（行数 ' + event.detail.lineCount + '）'
+	}
+</script>
+
+<style lang="scss">
+	.demo-textarea {
+		flex-direction: column;
+		padding: 16px;
+	}
+
+	.db-textarea-title {
+		margin-top: 16px;
+		margin-bottom: 12px;
+		font-size: 15px;
+		font-weight: 600;
+		color: #303133;
+	}
+
+	.db-textarea-block {
+		margin-bottom: 12px;
+	}
+
+	.db-textarea-info {
+		font-size: 14px;
+		line-height: 22px;
+		color: #606266;
+	}
+
+	.db-textarea-hint {
+		font-size: 12px;
+		color: #909399;
+		margin-bottom: 8px;
+	}
+
+	/* 外部样式类：作用于组件根节点 / 输入框 */
+	.db-textarea-custom {
+		border-color: #19be6b;
+		background-color: #dbf1e1;
+	}
+
+	.db-textarea-custom-field {
+		color: #107a45;
+	}
+</style>

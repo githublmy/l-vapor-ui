@@ -37,3 +37,9 @@ pageClass: has-phone-preview
 ## 插槽
 
 `default`（文本内容），作用域 props：`text` / `type` / `size`。
+
+## 平台支持
+
+| Web | 微信小程序 | Android | iOS | HarmonyOS |
+| :- | :- | :- | :- | :- |
+| √ | √ | √ | √ | √ |

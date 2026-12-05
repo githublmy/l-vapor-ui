@@ -71,3 +71,9 @@ pageClass: has-phone-preview
 ## 覆盖配色
 
 `customClass` 覆盖背景/文字配色的注意点：组件的变体配色由复合类（如 `.vapor-button--solid.vapor-button--primary`）控制，CSS 权重高于单个自定义类，直接在自定义类里写 `background-color` 会被压过。蒸汽模式禁用后代选择器，也无法靠 `.parent .custom` 提权重。改背景/文字色请覆盖对应主题变量（如 `--vapor-button-primary-bg`），见[主题定制](/guide/theming)。
+
+## 平台支持
+
+| Web | 微信小程序 | Android | iOS | HarmonyOS |
+| :- | :- | :- | :- | :- |
+| √ | √ | √ | √ | √ |
