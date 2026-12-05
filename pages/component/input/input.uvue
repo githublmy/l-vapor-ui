@@ -88,6 +88,21 @@
 			<vapor-input v-model="labelText" prefix="¥" suffix="元" placeholder="金额"></vapor-input>
 		</view>
 
+		<text class="demo-section-title">前后缀图标</text>
+
+		<view class="demo-block">
+			<vapor-input v-model="iconText" prefix-icon="search" placeholder="带前缀图标"></vapor-input>
+		</view>
+
+		<view class="demo-block">
+			<vapor-input v-model="iconText" suffix-icon="eye" placeholder="带后缀图标"></vapor-input>
+		</view>
+
+		<view class="demo-block">
+			<vapor-input v-model="iconText" prefix-icon="user" prefix="账号" suffix-icon="close" clearable
+				placeholder="图标 + 文本"></vapor-input>
+		</view>
+
 		<text class="demo-section-title">自定义样式类</text>
 
 		<view class="demo-block">
@@ -119,6 +134,7 @@
 	const variantText = ref<string>('')
 	const sizeText = ref<string>('')
 	const labelText = ref<string>('')
+	const iconText = ref<string>('')
 	const customText = ref<string>('')
 	const eventText = ref<string>('')
 

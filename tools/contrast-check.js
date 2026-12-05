@@ -207,6 +207,14 @@ function main() {
 		const dark = mode === 'dark';
 		const pool = rules.filter((r) => r.dark === dark);
 		const bgRules = pool.filter((r) => r.decls['background-color']);
+		/* 品牌填充色块：实心按钮 / 实心标签的底色，
+		   「压在色块上的前景色」（on-bg）要逐个与它们核对。
+		   只取「类型 × 变体」的组合规则（solid / filled 后面还跟着类型），
+		   并排除按压态（--pressing）的临时底色。 */
+		const brandFillRules = bgRules.filter((r) => {
+			if (!/--(solid|filled)\./.test(r.sel)) return false;
+			return !modifiersOf(r.sel).split('+').includes('pressing');
+		});
 
 		const findBg = (sel) => {
 			const comp = componentOf(sel);
@@ -217,7 +225,8 @@ function main() {
 		for (const rule of pool) {
 			// 文字
 			const colorValue = rule.decls['color'];
-			if (colorValue) {
+			// on-bg 前景色不走常规文字判定（底色在宿主控件上），单独按品牌填充色核对
+			if (colorValue && !/--on-bg/.test(rule.sel)) {
 				const fg = hexOf(colorValue);
 				const bgRule = findBg(rule.sel);
 				const bg = bgRule ? hexOf(bgRule.decls['background-color']) : PAGE_BG[mode];
@@ -239,6 +248,28 @@ function main() {
 						inactiveText.push(row);
 					} else {
 						text.push(row);
+					}
+				}
+			}
+			/*
+			 * on-bg 前景色（实心按钮里的图标、复选框里的对勾等）：
+			 * 这类图标自身没有底色，底色来自宿主控件的品牌色块，
+			 * 因此按 WCAG 1.4.11 非文本对比度（3:1）与各品牌填充色逐一核对，
+			 * 不能拿页面底色去比（白字对白底必然不达标）。
+			 */
+			if (/--on-bg/.test(rule.sel) && rule.decls['color']) {
+				const fg = hexOf(rule.decls['color']);
+				if (fg) {
+					for (const fill of brandFillRules) {
+						const fillBg = hexOf(fill.decls['background-color']);
+						if (!fillBg) continue;
+						const exception = findFillException(fg, fillBg);
+						fillText.push({
+							mode, selector: rule.sel, fg, bg: fillBg,
+							on: fill.sel,
+							ratio: contrast(fg, fillBg), min: FILL_TEXT_MIN,
+							exempt: exception ? exception.reason : null
+						});
 					}
 				}
 			}

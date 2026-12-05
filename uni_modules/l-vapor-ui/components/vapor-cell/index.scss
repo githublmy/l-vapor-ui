@@ -66,13 +66,6 @@
 	margin-left: 6px;
 }
 
-.vapor-cell__arrow-icon {
-	font-size: 18px;
-	line-height: 22px;
-	/* 箭头是功能指示（非纯装饰），用 secondary 而非 muted：muted 对白仅 2.56:1，低于 3:1 */
-	color: var(--vapor-cell-arrow-color, #{$vapor-text-secondary});
-}
-
 /* 深色模式 */
 @media (prefers-color-scheme: dark) {
 	.vapor-cell {
@@ -93,9 +86,5 @@
 
 	.vapor-cell__value {
 		color: var(--vapor-cell-value-color-dark, #{$vapor-text-regular-dark});
-	}
-
-	.vapor-cell__arrow-icon {
-		color: var(--vapor-cell-arrow-color-dark, #{$vapor-text-secondary-dark});
 	}
 }

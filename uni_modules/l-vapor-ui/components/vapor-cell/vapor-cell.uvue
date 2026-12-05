@@ -24,7 +24,7 @@
 				<text class="vapor-cell__value" :class="props.customValueClass" v-if="props.value != ''">{{ props.value }}</text>
 			</slot>
 			<view class="vapor-cell__arrow" v-if="props.isLink">
-				<text class="vapor-cell__arrow-icon">{{ arrowText }}</text>
+				<vapor-icon name="arrowright" :size="18" type="info" />
 			</view>
 		</view>
 	</view>
@@ -44,6 +44,8 @@
 	 *   "web": { "unixVer": "5.38" }
 	 * }
 	 */
+
+	import VaporIcon from '../vapor-icon/vapor-icon.uvue'
 
 	type Props = {
 		/**
@@ -163,9 +165,6 @@
 	}>()
 
 	const slots = useSlots()
-
-	// 右侧箭头使用字符绘制，避免依赖图片与伪类选择器
-	const arrowText = '›'
 
 	const rootClass = computed<string>(() => {
 		const classes: string[] = []

@@ -72,6 +72,13 @@ $vapor-button-sizes: (
 	background-color: transparent;
 }
 
+/* 按钮图标：字体图标（vapor-icon），只负责留白与对齐，颜色由图标自身配色决定 */
+.vapor-button__icon-wrap {
+	flex-direction: row;
+	align-items: center;
+	margin-right: 6px;
+}
+
 .vapor-button__text {
 	font-size: 15px;
 	line-height: 22px;

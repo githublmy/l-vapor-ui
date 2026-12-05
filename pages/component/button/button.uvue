@@ -40,6 +40,20 @@
 			</view>
 		</view>
 
+		<text class="demo-section-title">图标 icon</text>
+
+		<view class="demo-row">
+			<view class="demo-item">
+				<vapor-button icon="search">搜索</vapor-button>
+			</view>
+			<view class="demo-item">
+				<vapor-button icon="star" variant="plain">收藏</vapor-button>
+			</view>
+			<view class="demo-item">
+				<vapor-button icon="delete" type="danger" variant="soft">删除</vapor-button>
+			</view>
+		</view>
+
 		<text class="demo-section-title">尺寸 size</text>
 
 		<view class="demo-row">

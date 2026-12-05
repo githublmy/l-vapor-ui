@@ -39,6 +39,17 @@ $vapor-icon-colors: (
 	}
 }
 
+/*
+ * 实心底上的前景色：用于「压在品牌色块上」的图标
+ * （实心按钮的图标、树形视图复选框里的对勾等）。
+ * 这类图标不能跟着 type 走 —— 实心按钮的底色是品牌色，前景色固定为白字；
+ * 深色模式下实心底色变成亮色，前景色随之反转为深底文字。
+ * 放在类型配色之后：同权重下后写的规则生效，保证覆盖 type 配色。
+ */
+.vapor-icon--on-bg {
+	color: var(--vapor-icon-on-bg-color, #ffffff);
+}
+
 /* 深色模式 */
 @media (prefers-color-scheme: dark) {
 	@each $type, $cfg in $vapor-icon-colors {
@@ -47,5 +58,9 @@ $vapor-icon-colors: (
 		.vapor-icon--#{$type} {
 			color: var(--vapor-icon-#{$type}-color-dark, #{$fg});
 		}
+	}
+
+	.vapor-icon--on-bg {
+		color: var(--vapor-icon-on-bg-color-dark, #{$vapor-bg-dark});
 	}
 }

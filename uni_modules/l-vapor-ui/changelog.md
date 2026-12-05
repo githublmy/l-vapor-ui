@@ -1,5 +1,15 @@
 # 更新日志
 
+## 1.2.0
+
+- 组件库内的图标统一改用 `vapor-icon` 渲染，不再用 CSS 画线或字符拼图：输入框的清除叉号、单元格的右箭头、树形视图的展开箭头与复选框对勾 / 半选线全部换成字体图标，各端字形一致
+- `vapor-input` 新增 `prefixIcon` / `suffixIcon` 属性，支持在前后缀位置放置图标（图标名取 `vapor-icon` 的图标名）；清除叉号改用 `close` 字形，配色走图标信息色，`--vapor-input-clear-color` 变量随之移除
+- `vapor-button` 新增 `icon` 属性，支持按钮前置图标；图标配色自动跟随变体：`plain` / `dashed` / `text` / `soft` 用类型色（与文字同色），`solid` 用「压在品牌色块上的前景色」；加载态下不显示图标
+- `vapor-icon` 新增「压在品牌色块上的前景色」`vapor-icon--on-bg`（浅色模式白字、深色模式深底文字），供实心按钮图标、复选框对勾等场景使用，开放 `--vapor-icon-on-bg-color` 及其深色模式变量
+- 跨组件使用 `vapor-icon` 时在 `<script setup>` 里显式 `import`（页面里仍可依赖 easycom 直接使用）
+- `tools/contrast-check.js` 补充 on-bg 前景色的判定：这类图标没有自身底色，改为与各品牌填充色块逐一核对（按 WCAG 1.4.11 非文本对比度 3:1）
+- 演示页补充输入框前后缀图标、按钮图标示例
+
 ## 1.1.0
 
 - 新增 `vapor-icon` 图标组件：支持 `name` / `size` / `type` / `color` / `customClass`，派发 `click` 事件；图标集来自 iconfont.cn 项目「l-vapor-icon」（projectId 5258894），共 599 个字形

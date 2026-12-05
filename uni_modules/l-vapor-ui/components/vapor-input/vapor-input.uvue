@@ -5,6 +5,9 @@
 
 		<!-- 前缀内容 -->
 		<slot name="prefix">
+			<view class="vapor-input__prefix-icon" v-if="props.prefixIcon != ''">
+				<vapor-icon :name="props.prefixIcon" :size="prefixIconSize" type="info" />
+			</view>
 			<text class="vapor-input__prefix" :class="props.customPrefixClass" v-if="props.prefix != ''">{{ props.prefix }}</text>
 		</slot>
 
@@ -34,20 +37,20 @@
 			@confirm="onConfirm"
 		/>
 
-		<!-- 清除按钮：叉号用 CSS 绘制，避免依赖图标字体与图片资源 -->
+		<!-- 清除按钮：叉号改用字体图标（vapor-icon），各端字形一致，不再用 CSS 画线 -->
 		<view class="vapor-input__clear" :class="props.customClearClass"
 			:hover-class="props.clearable ? 'vapor-input__clear--hover' : 'none'"
 			@touchstart.stop
 			v-if="showClear" @click="onClear">
-			<view class="vapor-input__clear-icon">
-				<view class="vapor-input__clear-line vapor-input__clear-line--a"></view>
-				<view class="vapor-input__clear-line vapor-input__clear-line--b"></view>
-			</view>
+			<vapor-icon name="close" :size="clearIconSize" type="info" />
 		</view>
 
 		<!-- 后缀内容 -->
 		<slot name="suffix">
 			<text class="vapor-input__suffix" :class="props.customSuffixClass" v-if="props.suffix != ''">{{ props.suffix }}</text>
+			<view class="vapor-input__suffix-icon" v-if="props.suffixIcon != ''">
+				<vapor-icon :name="props.suffixIcon" :size="suffixIconSize" type="info" />
+			</view>
 		</slot>
 	</view>
 </template>
@@ -66,6 +69,8 @@
 	 *   "web": { "unixVer": "5.38" }
 	 * }
 	 */
+
+	import VaporIcon from '../vapor-icon/vapor-icon.uvue'
 
 	type Props = {
 		/**
@@ -154,10 +159,20 @@
 		 */
 		prefix? : string
 		/**
+		 * @description 前缀图标名，取值为 vapor-icon 的图标名（如 search、user）；与 prefix 文本同时存在时图标在前
+		 * @default ""
+		 */
+		prefixIcon? : string
+		/**
 		 * @description 后缀文本（配合 suffix 插槽使用）
 		 * @default ""
 		 */
 		suffix? : string
+		/**
+		 * @description 后缀图标名，取值为 vapor-icon 的图标名（如 close、eye）；与 suffix 文本同时存在时图标在后
+		 * @default ""
+		 */
+		suffixIcon? : string
 		/**
 		 * @description 常态边框颜色（下划线变体为底边颜色），留空使用组件库默认边框色；聚焦时不换色
 		 * @default ""
@@ -213,7 +228,9 @@
 		label: '',
 		labelWidth: 0,
 		prefix: '',
+		prefixIcon: '',
 		suffix: '',
+		suffixIcon: '',
 		themeColor: '',
 		customClass: '',
 		customInputClass: '',
@@ -255,6 +272,38 @@
 	}>()
 
 	const inputRef = ref<UniInputElement | null>(null)
+
+	/**
+	 * 图标尺寸：跟随输入框字号档位，
+	 * 前后缀图标与同档文字等高，清除叉号略小一档。
+	 */
+	function iconSizeOf(size : string, mini : number, small : number, medium : number, large : number) : number {
+		if (size == 'mini') {
+			return mini
+		}
+		if (size == 'small') {
+			return small
+		}
+		if (size == 'large') {
+			return large
+		}
+		return medium
+	}
+
+	/** 前后缀图标尺寸（与同档字号一致） */
+	const prefixIconSize = computed<number>(() => {
+		return iconSizeOf(props.size, 11, 12, 15, 18)
+	})
+
+	const suffixIconSize = computed<number>(() => {
+		return iconSizeOf(props.size, 11, 12, 15, 18)
+	})
+
+	/** 清除叉号尺寸（比文字略小，避免抢视觉） */
+	const clearIconSize = computed<number>(() => {
+		return iconSizeOf(props.size, 12, 13, 14, 16)
+	})
+
 	/** 原生输入框是否处于不可编辑状态（内置 input 无 readonly 属性，用 disabled 实现） */
 	const isDisabled = computed<boolean>(() => {
 		return props.disabled || props.readonly

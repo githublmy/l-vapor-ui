@@ -13,22 +13,21 @@
 					:class="[props.customNodeClass, (!props.checkable && row.selected) ? 'vapor-tree-view__row--selected' : '']"
 					:style="row.rowStyle"
 					@click="onRowClick(row)">
-					<!-- 展开箭头：CSS 绘制 chevron，避免字体字形差异 -->
+					<!-- 展开箭头：字体图标（vapor-icon），收起为 caret-right、展开为 caret-down -->
 					<view class="vapor-tree-view__arrow-hit" @click.stop="onArrowClick(row)">
-						<view class="vapor-tree-view__arrow"
-							:class="row.hasChildren ? (row.expanded ? 'vapor-tree-view__arrow--open' : 'vapor-tree-view__arrow--close') : 'vapor-tree-view__arrow--hidden'"></view>
+						<vapor-icon v-if="row.hasChildren" :name="row.expanded ? 'caret-down' : 'caret-right'" :size="12" type="info" />
+						<view class="vapor-tree-view__arrow-placeholder" v-else></view>
 					</view>
 
-					<!-- 复选框：CSS 绘制，避免依赖字体字形 -->
+					<!-- 复选框：方框用 CSS 绘制，框内的对勾 / 半选线用字体图标 -->
 					<view class="vapor-tree-view__check-hit" v-if="checkable" @click.stop="onCheckClick(row)">
 						<view class="vapor-tree-view__check-box" :style="checkBoxStyle(row)"
 							:class="row.disabled ? 'vapor-tree-view__check-box--disabled'
 								: (!row.selectable ? 'vapor-tree-view__check-box--unselectable'
 									: ((row.checked || row.indeterminate) ? 'vapor-tree-view__check-box--active' : ''))">
-							<!-- 对勾：两条边 + 旋转 45° -->
-							<view class="vapor-tree-view__check-tick" v-if="row.checked"></view>
-							<!-- 半选：居中横线 -->
-							<view class="vapor-tree-view__check-bar" v-if="row.indeterminate"></view>
+							<!-- 对勾 / 半选：压在品牌色块上，用 on-bg 前景色（浅色模式白字，深色模式深底文字） -->
+							<vapor-icon v-if="row.checked" name="check" :size="12" custom-class="vapor-icon--on-bg" />
+							<vapor-icon v-else-if="row.indeterminate" name="minus" :size="12" custom-class="vapor-icon--on-bg" />
 						</view>
 					</view>
 
@@ -107,6 +106,8 @@
 	 * - 多选模式（开启 checkable）：不选中，改为切换展开 / 收起
 	 *   （多选状态由复选框表达，node-click 事件不会触发）
 	 */
+
+	import VaporIcon from '../vapor-icon/vapor-icon.uvue'
 
 	defineOptions({
 		name: 'VaporTreeView',

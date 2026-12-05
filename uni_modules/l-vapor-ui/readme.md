@@ -30,13 +30,13 @@
 
 | 组件 | 说明 |
 | --- | --- |
-| `vapor-button` | 按钮，支持 `type` / `variant` / `size` / `round` / `block` / `disabled` / `loading` |
+| `vapor-button` | 按钮，支持 `type` / `variant` / `size` / `round` / `block` / `disabled` / `loading` / `icon` |
 | `vapor-text` | 文本，支持 `type` / `size` / `bold` / `decoration` / `color` / `lines` / `userSelect` |
 | `vapor-tag` | 标签，支持 `type` / `plain` / `round` / `size` / `text` |
 | `vapor-card` | 卡片，支持 `title` / `subtitle` / `border` / `shadow` / `hover` |
 | `vapor-cell` | 单元格，支持 `title` / `value` / `label` / `isLink` / `hover` |
 | `vapor-tree-view` | 树形视图，支持展开收起 / 单选 / 复选多选与半选 / 搜索 / 禁用 / 加载态 |
-| `vapor-input` | 输入框，支持 `v-model` / `label` / `prefix` / `suffix` / `password` / `clearable` / `disabled` / `readonly` / `variant` / `size` |
+| `vapor-input` | 输入框，支持 `v-model` / `label` / `prefix` / `suffix` / `prefixIcon` / `suffixIcon` / `password` / `clearable` / `disabled` / `readonly` / `variant` / `size` |
 | `vapor-icon` | 图标，内置 599 个 iconfont 字形，支持 `name` / `size` / `type` / `color` |
 
 ### vapor-button
@@ -51,6 +51,7 @@
 | `block` | `boolean` | `false` | 是否宽度撑满父容器 |
 | `disabled` | `boolean` | `false` | 是否禁用（不触发 `click`，无点击态） |
 | `loading` | `boolean` | `false` | 是否展示加载态（不触发 `click`） |
+| `icon` | `string` | `''` | 按钮图标名，取值为 `vapor-icon` 的图标名（如 `search`、`star`）；加载态下不显示 |
 | `customClass` | `string` | `''` | 根节点附加样式类 |
 | `hover` | `boolean` | `true` | 是否展示点击按压态反馈；设为 `false` 关闭按压态 |
 | `hoverStayTime` | `number` | `60` | 手指松开后点击态保留时间（毫秒），默认比原生 `view` 的 400ms 更快消失 |
@@ -60,6 +61,14 @@
 插槽：`default`（按钮内容），作用域 props：`text` / `type` / `variant` / `size` / `disabled` / `loading`。
 
 `customClass` 覆盖背景/文字配色的注意点：组件的变体配色由复合类（如 `.vapor-button--solid.vapor-button--primary`）控制，CSS 权重高于单个自定义类，直接在自定义类里写 `background-color` 会被压过。蒸汽模式禁用后代选择器，也无法靠 `.parent .custom` 提权重。改背景/文字色请覆盖对应主题变量（如 `--vapor-button-primary-bg`），见下方「主题变量」。
+
+```html
+<!-- 带图标：图标取 vapor-icon 的图标名 -->
+<vapor-button icon="search">搜索</vapor-button>
+<vapor-button icon="delete" type="danger" variant="soft">删除</vapor-button>
+```
+
+图标配色自动跟随按钮：`plain` / `dashed` / `text` / `soft` 变体用类型色（与文字同色），`solid` 变体用「压在品牌色块上的前景色」（浅色模式白字、深色模式深底文字）。
 
 ### vapor-text
 
@@ -232,7 +241,9 @@
 | `label` | `string` | `''` | 左侧标签文案 |
 | `labelWidth` | `number \| string` | `0` | 左侧标签固定宽度：数字按 px 处理（`64` → `64px`），带单位的字符串原样透传（`"64px"` / `"50%"` / `"300rpx"` / `"2rem"`）；`0` 或空表示自适应 |
 | `prefix` | `string` | `''` | 前缀文本（配合 `prefix` 插槽使用） |
+| `prefixIcon` | `string` | `''` | 前缀图标名，取值为 `vapor-icon` 的图标名（如 `search`、`user`）；与 `prefix` 文本同时存在时图标在前 |
 | `suffix` | `string` | `''` | 后缀文本（配合 `suffix` 插槽使用） |
+| `suffixIcon` | `string` | `''` | 后缀图标名，取值为 `vapor-icon` 的图标名（如 `close`、`eye`）；与 `suffix` 文本同时存在时图标在后 |
 | `themeColor` | `string` | `''` | 常态边框颜色（下划线变体为底边颜色），留空使用组件库默认边框色；聚焦时不换色 |
 | `customClass` | `string` | `''` | 根节点样式类 |
 | `customInputClass` | `string` | `''` | 输入框样式类 |
@@ -256,7 +267,9 @@
 
 组件方法（通过 ref 调用）：`focus()`（获取焦点）、`blur()`（失去焦点）、`clear()`（清空输入值）。
 
-样式变量：`--vapor-input-bg`、`--vapor-input-bg-filled`、`--vapor-input-border-color`、`--vapor-input-border-underline`、`--vapor-input-color`、`--vapor-input-label-color`、`--vapor-input-prefix-color`、`--vapor-input-suffix-color`、`--vapor-input-placeholder-color`、`--vapor-input-clear-color`、`--vapor-input-clear-hover-bg`，以及深色模式对应的 `-dark` 版本。
+样式变量：`--vapor-input-bg`、`--vapor-input-bg-filled`、`--vapor-input-border-color`、`--vapor-input-border-underline`、`--vapor-input-color`、`--vapor-input-label-color`、`--vapor-input-prefix-color`、`--vapor-input-suffix-color`、`--vapor-input-placeholder-color`、`--vapor-input-clear-hover-bg`，以及深色模式对应的 `-dark` 版本。
+
+> **清除按钮与前后缀图标**：叉号与前后缀图标都由 `vapor-icon` 渲染（`close` 字形），配色走图标的信息色（`--vapor-icon-info-color`），不再单独提供 `--vapor-input-clear-color` 变量。
 
 > **基座依赖**：输入框基于内置 `input` 组件，App 端属 `uni-form` 模块。与 `vapor-tree-view` 的搜索框同理，App 端若提示「uni-form 模块不存在，请重新打自定义基座」，需要重新制作包含 `uni-form` 的自定义调试基座。
 >
@@ -272,6 +285,10 @@
 
 <!-- 带标签与后缀 -->
 <vapor-input v-model="value" label="用户名" label-width="64" suffix="元"></vapor-input>
+
+<!-- 前后缀图标：图标名取 vapor-icon 的图标名 -->
+<vapor-input v-model="value" prefix-icon="user" prefix="账号"></vapor-input>
+<vapor-input v-model="value" suffix-icon="eye" clearable></vapor-input>
 ```
 
 ### vapor-icon
@@ -285,6 +302,13 @@
 | `customClass` | `string` | `''` | 根节点附加样式类 |
 
 事件：`click`（`UniPointerEvent`）。
+
+除 6 档 `type` 配色外，还有一个「压在品牌色块上」的前景色 `vapor-icon--on-bg`（浅色模式白字、深色模式深底文字），用于实心按钮里的图标、复选框里的对勾这类场景，通过 `custom-class` 传入：
+
+```html
+<!-- 压在品牌色块上的前景色 -->
+<vapor-icon name="check" :size="12" custom-class="vapor-icon--on-bg"></vapor-icon>
+```
 
 ```html
 <vapor-icon name="search"></vapor-icon>
@@ -535,6 +559,7 @@ App 端只需让应用主题跟随系统：
 | `--vapor-icon-warning-color` | 警告色图标 |
 | `--vapor-icon-danger-color` | 危险色图标 |
 | `--vapor-icon-info-color` | 信息色图标 |
+| `--vapor-icon-on-bg-color` | 压在品牌色块上的前景色（实心按钮图标、复选框对勾），浅色模式为白色 |
 | `--vapor-icon-*-color-dark` | 上述变量的深色模式取值 |
 
 图标默认取各色板的「文字色档」，与页面底色对比度 ≥ 4.5:1（高于 WCAG 1.4.11 对图形内容 3:1 的要求）。
@@ -548,6 +573,8 @@ App 端只需让应用主题跟随系统：
 - 蒸汽模式不支持 `gap`，元素间距统一使用 `margin`。
 - `max-width` 仅支持像素值，不支持百分比。
 - App 平台不支持伪元素（含 `::before` / `::after`），字体图标一律 unicode 直显；`@font-face` 的 `src` 按平台条件编译区分（App 用本地 ttf、Web 用本地 woff2、小程序用 base64 内嵌）。
+- **组件库内的图标统一走 `vapor-icon`**：输入框的清除叉号与前后缀图标、按钮图标、单元格的右箭头、树形视图的展开箭头与对勾，都由 `vapor-icon` 渲染，不再用 CSS 画线或字符拼图。跨组件使用 `vapor-icon` 时在 `<script setup>` 里显式 `import VaporIcon from '../vapor-icon/vapor-icon.uvue'`（页面里仍可依赖 easycom 直接用）。
+  - 图标配色跟随宿主：`type` 取 6 档语义色；压在品牌色块上的图标（实心按钮图标、复选框对勾）用 `custom-class="vapor-icon--on-bg"`，浅色模式白字、深色模式深底文字，随深色模式自动切换。
 - 样式隔离策略 2.0 下，父组件（页面）样式不作用于子组件，仅 Web 端根节点可能受影响。因此：
   - **间距与排版由外层 `<view>` 承载**，不要把页面 class 直接挂在组件标签上，否则各端表现不一致。
   - 需要定制组件根节点时，使用组件开放的外部样式类（`custom-class` 等）或组件标签上的内联 `style`（内联样式不受隔离影响）。

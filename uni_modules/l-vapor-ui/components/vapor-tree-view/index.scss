@@ -104,43 +104,10 @@
 	height: 32px;
 }
 
-/* chevron 基础形状：上边界 + 右边界（构成一个「┐」角），
-   通过绕中心旋转得到「>」（收起）与「v」（展开） */
-.vapor-tree-view__arrow {
-	width: 8px;
-	height: 8px;
-	border-top-width: 2px;
-	border-right-width: 2px;
-	border-top-style: solid;
-	border-right-style: solid;
-	border-top-color: var(--vapor-tree-view-arrow-color, #{$vapor-text-secondary});
-	border-right-color: var(--vapor-tree-view-arrow-color, #{$vapor-text-secondary});
-	/* 旋转动画：只过渡 transform，避免位置突变 */
-	transition-property: transform;
-	transition-duration: 180ms;
-	transition-timing-function: ease-out;
-}
-
-/*
- * 收起：指向右。
- * rotate 绕盒子中心，而「┐」角的重心偏右上，旋转后图形会偏右，
- * 因此在 transform 中前置 translate（CSS 多值 transform 从左到右依次应用，
- * 先 rotate 再 translate，translate 处于屏幕坐标系），把图形拉回中心。
- */
-.vapor-tree-view__arrow--close {
-	transform: translate(-2px, 0px) rotate(45deg);
-}
-
-/* 展开：指向下。同样用 translate 抵消偏下的偏移 */
-.vapor-tree-view__arrow--open {
-	transform: translate(0px, -2px) rotate(135deg);
-}
-
-/* 叶子节点：保留占位宽度，保证复选框纵向对齐 */
-.vapor-tree-view__arrow--hidden {
-	border-top-color: transparent;
-	border-right-color: transparent;
-	transform: translate(-2px, 0px) rotate(45deg);
+/* 叶子节点占位：与展开箭头图标同宽，保证复选框纵向对齐 */
+.vapor-tree-view__arrow-placeholder {
+	width: 12px;
+	height: 12px;
 }
 
 /* 复选框点击热区：比视觉方框大，便于手指点击 */
@@ -181,28 +148,6 @@
 .vapor-tree-view__check-box--unselectable {
 	border-color: var(--vapor-tree-view-check-disabled-border, #{$vapor-divider});
 	background-color: var(--vapor-tree-view-check-bg, #{$vapor-bg});
-}
-
-/* 对勾：右边界 + 下边界 + 旋转 45° 组成 */
-.vapor-tree-view__check-tick {
-	width: 4px;
-	height: 8px;
-	border-right-width: 2px;
-	border-bottom-width: 2px;
-	border-right-style: solid;
-	border-bottom-style: solid;
-	border-right-color: #ffffff;
-	border-bottom-color: #ffffff;
-	transform: rotate(45deg);
-	margin-top: -2px;
-}
-
-/* 半选态：居中白色横线 */
-.vapor-tree-view__check-bar {
-	width: 9px;
-	height: 2px;
-	border-radius: 1px;
-	background-color: #ffffff;
 }
 
 .vapor-tree-view__label-wrap {
@@ -253,11 +198,6 @@
 
 	.vapor-tree-view__row--selected {
 		background-color: var(--vapor-tree-view-selected-bg-dark, #{mix($vapor-color-primary-dark, $vapor-bg-dark, 18%)});
-	}
-
-	.vapor-tree-view__arrow {
-		border-top-color: var(--vapor-tree-view-arrow-color-dark, #{$vapor-text-secondary-dark});
-		border-right-color: var(--vapor-tree-view-arrow-color-dark, #{$vapor-text-secondary-dark});
 	}
 
 	.vapor-tree-view__check-box {

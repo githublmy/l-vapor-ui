@@ -44,12 +44,26 @@ $vapor-input-sizes: (
 	margin-right: 6px;
 }
 
+/* 前缀图标：字体图标（vapor-icon），只负责留白与对齐，颜色由图标自身配色决定 */
+.vapor-input__prefix-icon {
+	flex-direction: row;
+	align-items: center;
+	margin-right: 4px;
+}
+
 /* 后缀 */
 .vapor-input__suffix {
 	font-size: 15px;
 	line-height: 22px;
 	color: var(--vapor-input-suffix-color, #{$vapor-text-secondary});
 	margin-left: 6px;
+}
+
+/* 后缀图标 */
+.vapor-input__suffix-icon {
+	flex-direction: row;
+	align-items: center;
+	margin-left: 4px;
 }
 
 /*
@@ -97,30 +111,6 @@ $vapor-input-sizes: (
 
 .vapor-input__clear--hover {
 	background-color: var(--vapor-input-clear-hover-bg, #{$vapor-fill});
-}
-
-/* 叉号：两条 1px 竖线交叉绘制，避免依赖图标字体与图片资源 */
-.vapor-input__clear-icon {
-	position: relative;
-	width: 14px;
-	height: 14px;
-}
-
-.vapor-input__clear-line {
-	position: absolute;
-	left: 6px;
-	top: 2px;
-	width: 1px;
-	height: 10px;
-	background-color: var(--vapor-input-clear-color, #{$vapor-text-secondary});
-}
-
-.vapor-input__clear-line--a {
-	transform: rotate(45deg);
-}
-
-.vapor-input__clear-line--b {
-	transform: rotate(-45deg);
 }
 
 /* 尺寸 */
@@ -262,10 +252,6 @@ $vapor-input-sizes: (
 
 	.vapor-input__clear--hover {
 		background-color: var(--vapor-input-clear-hover-bg-dark, #{$vapor-fill-2-dark});
-	}
-
-	.vapor-input__clear-line {
-		background-color: var(--vapor-input-clear-color-dark, #{$vapor-text-secondary-dark});
 	}
 }
 
