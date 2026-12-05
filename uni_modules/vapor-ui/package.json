@@ -9,17 +9,18 @@
     "蒸汽模式",
     "组件库",
     "iconfont"
-  ],
+],
   "repository": "https://github.com/githublmy/l-vapor-ui",
   "engines": {
     "HBuilderX": "^5.38",
-    "uni-app-x": "^5.38"
+    "uni-app-x": "^5.31",
+    "uni-app": ""
   },
   "dcloudext": {
     "type": "component-vue",
     "darkmode": "√",
-    "i18n": "×",
-    "widescreen": "×",
+    "i18n": "x",
+    "widescreen": "x",
     "sale": {
       "regular": {
         "price": "0.00"
@@ -37,7 +38,7 @@
       "permissions": "无"
     },
     "npmurl": "",
-    "vapor": "-"
+    "vapor": "√"
   },
   "uni_modules": {
     "dependencies": [],
@@ -55,15 +56,13 @@
             "chrome": "√"
           },
           "app": {
-            "android": {
-              "minVersion": "5.38",
-              "extVersion": "1.0.0"
-            },
+            "android": "√",
             "ios": "√",
             "harmony": "√"
           },
           "mp": {
-            "weixin": "√"
+            "weixin": "√",
+            "alipay": "-"
           }
         }
       }
