@@ -43,6 +43,12 @@
 		 */
 		color? : string
 		/**
+		 * @description 是否使用「压在色块上的前景色」：浅色模式白字、深色模式深底文字，
+		 * 用于实心按钮里的图标、复选框里的对勾这类压在品牌色块上的图标
+		 * @default false
+		 */
+		onBg? : boolean
+		/**
 		 * @description 图标根节点样式类，可用于定制图标外观
 		 * @default ""
 		 */
@@ -53,6 +59,7 @@
 		size: 16,
 		type: 'default',
 		color: '',
+		onBg: false,
 		customClass: ''
 	})
 
@@ -78,6 +85,11 @@
 		const classes: string[] = [
 			`vapor-icon--${props.type}`
 		]
+		if (props.onBg) {
+			// 压在色块上的前景色：语义色由组件自己挂载，
+			// 不依赖外部样式类通道（蒸汽模式样式隔离 2.0 下外部 class 传不进来）
+			classes.push('vapor-icon--on-bg')
+		}
 		if (props.customClass != '') {
 			// customClass 支持空格分隔的多个类名；
 			// 用 concat 而非 push，是为了兼容个别平台以数组形态传入的情况（展开一层，避免 join 时被逗号拼接）

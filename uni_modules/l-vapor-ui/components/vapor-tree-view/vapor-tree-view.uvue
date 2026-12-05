@@ -26,8 +26,8 @@
 								: (!row.selectable ? 'vapor-tree-view__check-box--unselectable'
 									: ((row.checked || row.indeterminate) ? 'vapor-tree-view__check-box--active' : ''))">
 							<!-- 对勾 / 半选：压在品牌色块上，用 on-bg 前景色（浅色模式白字，深色模式深底文字） -->
-							<vapor-icon v-if="row.checked" name="check" :size="12" custom-class="vapor-icon--on-bg" />
-							<vapor-icon v-else-if="row.indeterminate" name="minus" :size="12" custom-class="vapor-icon--on-bg" />
+							<vapor-icon v-if="row.checked" name="check" :size="12" on-bg />
+							<vapor-icon v-else-if="row.indeterminate" name="minus" :size="12" on-bg />
 						</view>
 					</view>
 

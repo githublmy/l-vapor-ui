@@ -4,7 +4,7 @@
 			<loading class="vapor-button__loading" :class="loadingClass"></loading>
 		</view>
 		<view class="vapor-button__icon-wrap" v-if="hasIcon">
-			<vapor-icon :name="props.icon" :size="iconSize" :type="iconType" :custom-class="iconClass" />
+			<vapor-icon :name="props.icon" :size="iconSize" :type="iconType" :on-bg="props.variant == 'solid'" />
 		</view>
 		<text class="vapor-button__text" :class="textClass">
 			<text class="vapor-button__label" :class="labelClass" v-if="hasDefaultSlot">
@@ -202,10 +202,6 @@
 			return 'default'
 		}
 		return props.type
-	})
-
-	const iconClass = computed<string>(() => {
-		return props.variant == 'solid' ? 'vapor-icon--on-bg' : ''
 	})
 
 	const rootClass = computed<string>(() => {

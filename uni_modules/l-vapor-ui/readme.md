@@ -299,16 +299,19 @@
 | `size` | `number \| string` | `16` | 图标尺寸，数字按 px 处理，纯数字字符串同样按 px 处理，带单位（如 `20px`、`2rem`、`30rpx`）的字符串原样透传给 CSS |
 | `type` | `'default' \| 'primary' \| 'success' \| 'warning' \| 'danger' \| 'info'` | `'default'` | 图标类型（配色） |
 | `color` | `string` | `''` | 自定义图标颜色，优先级高于 `type` 配色 |
+| `onBg` | `boolean` | `false` | 是否使用「压在色块上的前景色」：浅色模式白字、深色模式深底文字，用于实心按钮里的图标、复选框里的对勾这类压在品牌色块上的图标 |
 | `customClass` | `string` | `''` | 根节点附加样式类 |
 
 事件：`click`（`UniPointerEvent`）。
 
-除 6 档 `type` 配色外，还有一个「压在品牌色块上」的前景色 `vapor-icon--on-bg`（浅色模式白字、深色模式深底文字），用于实心按钮里的图标、复选框里的对勾这类场景，通过 `custom-class` 传入：
+除 6 档 `type` 配色外，还有一个「压在品牌色块上」的前景色（浅色模式白字、深色模式深底文字），用于实心按钮里的图标、复选框里的对勾这类场景，通过 `on-bg` 属性开启：
 
 ```html
 <!-- 压在品牌色块上的前景色 -->
-<vapor-icon name="check" :size="12" custom-class="vapor-icon--on-bg"></vapor-icon>
+<vapor-icon name="check" :size="12" on-bg></vapor-icon>
 ```
+
+> 语义色由组件自己挂载 class（`vapor-icon--on-bg`），不通过外部样式类通道传入 —— 蒸汽模式样式隔离 2.0 下，父组件传入的 class 进不了子组件内部。
 
 ```html
 <vapor-icon name="search"></vapor-icon>
@@ -574,7 +577,7 @@ App 端只需让应用主题跟随系统：
 - `max-width` 仅支持像素值，不支持百分比。
 - App 平台不支持伪元素（含 `::before` / `::after`），字体图标一律 unicode 直显；`@font-face` 的 `src` 按平台条件编译区分（App 用本地 ttf、Web 用本地 woff2、小程序用 base64 内嵌）。
 - **组件库内的图标统一走 `vapor-icon`**：输入框的清除叉号与前后缀图标、按钮图标、单元格的右箭头、树形视图的展开箭头与对勾，都由 `vapor-icon` 渲染，不再用 CSS 画线或字符拼图。跨组件使用 `vapor-icon` 时在 `<script setup>` 里显式 `import VaporIcon from '../vapor-icon/vapor-icon.uvue'`（页面里仍可依赖 easycom 直接用）。
-  - 图标配色跟随宿主：`type` 取 6 档语义色；压在品牌色块上的图标（实心按钮图标、复选框对勾）用 `custom-class="vapor-icon--on-bg"`，浅色模式白字、深色模式深底文字，随深色模式自动切换。
+  - 图标配色跟随宿主：`type` 取 6 档语义色；压在品牌色块上的图标（实心按钮图标、复选框对勾）用 `on-bg` 属性，浅色模式白字、深色模式深底文字，随深色模式自动切换。
 - 样式隔离策略 2.0 下，父组件（页面）样式不作用于子组件，仅 Web 端根节点可能受影响。因此：
   - **间距与排版由外层 `<view>` 承载**，不要把页面 class 直接挂在组件标签上，否则各端表现不一致。
   - 需要定制组件根节点时，使用组件开放的外部样式类（`custom-class` 等）或组件标签上的内联 `style`（内联样式不受隔离影响）。

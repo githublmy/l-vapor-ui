@@ -28,6 +28,14 @@ $vapor-icon-colors: (
 	text-align: center;
 	/* App 原生 text 会按行高裁剪字形，大尺寸下顶部会缺失，这里交给字体自身度量 */
 	line-height: normal;
+	/*
+	 * 光学对齐：图标字形在 em 框内居中（ascent 0.875em / descent 0.125em），
+	 * 而文字字形偏 em 框上方，两者差约 0.08em，
+	 * 直接并排时图标会比文字低 1~1.5px，这里整体上移做视觉对齐。
+	 * 先写 px 版本兜底（部分平台对 em 支持有限），再用 em 精确覆盖。
+	 */
+	transform: translateY(-1px);
+	transform: translateY(-0.08em);
 }
 
 /* 类型配色 */
@@ -45,8 +53,9 @@ $vapor-icon-colors: (
  * 这类图标不能跟着 type 走 —— 实心按钮的底色是品牌色，前景色固定为白字；
  * 深色模式下实心底色变成亮色，前景色随之反转为深底文字。
  * 放在类型配色之后：同权重下后写的规则生效，保证覆盖 type 配色。
+ * 用复合选择器再提一档权重：无论规则顺序如何，都能盖过 type 配色。
  */
-.vapor-icon--on-bg {
+.vapor-icon.vapor-icon--on-bg {
 	color: var(--vapor-icon-on-bg-color, #ffffff);
 }
 
@@ -60,7 +69,7 @@ $vapor-icon-colors: (
 		}
 	}
 
-	.vapor-icon--on-bg {
+	.vapor-icon.vapor-icon--on-bg {
 		color: var(--vapor-icon-on-bg-color-dark, #{$vapor-bg-dark});
 	}
 }
