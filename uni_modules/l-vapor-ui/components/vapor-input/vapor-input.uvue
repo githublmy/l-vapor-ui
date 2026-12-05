@@ -276,7 +276,7 @@
 	/**
 	 * 图标尺寸：跟随输入框字号档位。
 	 * 字体图标的字形只占 em 框的 0.78 左右，与文字同字号会显得偏小，
-	 * 因此前后缀图标取文字字号的 1.08 倍左右，清除叉号再略大一档。
+	 * 因此前后缀图标取文字字号的 1.15 倍左右，清除叉号再略大一档。
 	 */
 	function iconSizeOf(size : string, mini : number, small : number, medium : number, large : number) : number {
 		if (size == 'mini') {
@@ -293,16 +293,16 @@
 
 	/** 前后缀图标尺寸 */
 	const prefixIconSize = computed<number>(() => {
-		return iconSizeOf(props.size, 12, 13, 16, 19)
+		return iconSizeOf(props.size, 13, 14, 17, 20)
 	})
 
 	const suffixIconSize = computed<number>(() => {
-		return iconSizeOf(props.size, 12, 13, 16, 19)
+		return iconSizeOf(props.size, 13, 14, 17, 20)
 	})
 
 	/** 清除叉号尺寸（独立图形，比前后缀图标略大） */
 	const clearIconSize = computed<number>(() => {
-		return iconSizeOf(props.size, 13, 14, 16, 18)
+		return iconSizeOf(props.size, 14, 15, 18, 20)
 	})
 
 	/** 原生输入框是否处于不可编辑状态（内置 input 无 readonly 属性，用 disabled 实现） */

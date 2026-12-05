@@ -184,22 +184,23 @@
 	})
 
 	/**
-	 * 图标默认尺寸：比同档文字略大一档。
+	 * 图标默认尺寸：比同档文字大两成左右。
 	 * 字体图标的字形只占 em 框的 0.78 左右（search 为 0.783em），
-	 * 若与文字同字号，视觉上会比文字小一截，这里放到文字字号的 1.15 倍左右，
-	 * 让图标与文字的观感高度一致。
+	 * 而文字字形几乎撑满 em 框，若与文字同字号，图标墨迹只有文字的 0.86 倍，
+	 * 视觉上明显偏小；这里放到文字字号的 1.23 倍左右，
+	 * 让图标墨迹与文字墨迹基本齐平。
 	 */
 	const defaultIconSize = computed<number>(() => {
 		if (props.size == 'mini') {
-			return 13
-		}
-		if (props.size == 'small') {
 			return 14
 		}
-		if (props.size == 'large') {
-			return 20
+		if (props.size == 'small') {
+			return 15
 		}
-		return 17
+		if (props.size == 'large') {
+			return 22
+		}
+		return 19
 	})
 
 	/**
