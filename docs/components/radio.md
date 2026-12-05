@@ -75,6 +75,8 @@ pageClass: has-phone-preview
 
 连体效果靠每段自带的 `-1px` 外边距实现，因此**段必须直接作为组的插槽子项**；若把某一段用外层 `view` 包起来，那一段就退出连体、恢复 1px 间距。
 
+**组级按钮形态带浅色轨道**：`type="button"` 设在组上时，组容器会垫一层与未选中段同色的圆角轨道，段落在轨道内改为透明底，**选中段的圆角处露出的是轨道色而不是页面底色**（看起来像分段控件）。单项自己设 `type="button"`（组未设）时退化为独立按钮，不垫轨道，保持自带底色。
+
 **圆角只落在组的外侧**：首段左上 + 左下圆角、末段右上 + 右下圆角，中间段直角；组里只有一段（或独立使用不在组内）时，四个角都圆。圆角按段的登记顺序（即模板书写顺序）判定，动态增减单项后会自动重算末段。
 
 ## 禁用
@@ -115,7 +117,7 @@ pageClass: has-phone-preview
 | `label` | `string` | `''` | 选项文案（未提供默认插槽时生效） |
 | `disabled` | `boolean` | `false` | 是否禁用 |
 | `size` | `'mini' \| 'small' \| 'medium' \| 'large'` | `'medium'` | 尺寸档 |
-| `type` | `'default' \| 'button'` | `'default'` | 形态：圆环单选 / 按钮形态；自身未设置时跟随所属组的 `type` |
+| `type` | `'default' \| 'button'` | `''` | 形态：圆环单选 / 按钮形态；空串（未设置）时跟随所属组的 `type`，显式 `type="default"` 可覆盖组的 `button` |
 | `themeColor` | `string` | `''` | 选中时的颜色（圆环描边与圆点，按钮形态为选中底色），留空使用组件库主题色 |
 | `customClass` | `string` | `''` | 单选框根节点样式类 |
 | `customBoxClass` | `string` | `''` | 圆环样式类（按钮形态无圆环，不生效） |
@@ -152,7 +154,7 @@ pageClass: has-phone-preview
 | `disabled` | `boolean` | `false` | 是否禁用组内全部单选框 |
 | `direction` | `'row' \| 'column'` | `'column'` | 排列方向 |
 | `wrap` | `boolean` | `true` | 横向排列时是否允许换行 |
-| `type` | `'default' \| 'button'` | `'default'` | 组内单选框的形态；单项自身设置 `type` 时以单项为准 |
+| `type` | `'default' \| 'button'` | `''` | 组内单选框的形态；单项自身设置 `type` 时以单项为准，组未设置时单项回落到 default |
 | `customClass` | `string` | `''` | 组容器样式类 |
 
 ### 事件

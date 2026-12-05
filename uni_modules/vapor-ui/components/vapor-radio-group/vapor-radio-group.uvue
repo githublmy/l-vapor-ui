@@ -46,8 +46,8 @@
 		wrap? : boolean
 		/**
 		 * @description 组内单选框的形态，可选 default（圆环单选）/ button（按钮形态）；
-		 * 单项自身设置了 type 时以单项为准
-		 * @default "default"
+		 * 空串（未设置）时组内单项回落到 default；单项自身设置了 type 时以单项为准
+		 * @default ""
 		 */
 		type? : string
 		/**
@@ -62,7 +62,7 @@
 		disabled: false,
 		direction: 'column',
 		wrap: true,
-		type: 'default',
+		type: '',
 		customClass: ''
 	})
 
@@ -85,8 +85,17 @@
 		default(): void
 	}>()
 
+	/**
+	 * 组级按钮形态：垫一层圆角轨道背景（与未选中段同色），
+	 * 选中段的圆角处露出的是轨道色而非页面底色。只有组级 type="button" 才垫轨道，
+	 * 单项自己设 type="button"（组未设）时退化为独立按钮，不垫轨道。
+	 */
 	const rootClass = computed<string>(() => {
-		return joinClasses(['vapor-radio-group--' + props.direction], props.customClass)
+		const classes : string[] = ['vapor-radio-group--' + props.direction]
+		if (props.type == 'button') {
+			classes.push('vapor-radio-group--button')
+		}
+		return joinClasses(classes, props.customClass)
 	})
 
 	/**

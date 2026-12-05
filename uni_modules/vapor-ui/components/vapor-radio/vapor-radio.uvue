@@ -44,6 +44,9 @@
 	/** 形态：圆环单选 / 按钮形态 */
 	type RadioType = 'default' | 'button'
 
+	/** 单项的 type 属性值：空串表示未设置，跟随所属组的 type */
+	type RadioTypeProp = '' | RadioType
+
 	type Props = {
 		/**
 		 * @description 单选框的值，配合组使用；未提供时不参与组的取值
@@ -71,11 +74,11 @@
 		 */
 		size? : RadioSize
 		/**
-		 * @description 形态，可选 default（圆环单选，默认）/ button（按钮形态，整项是一段连体按钮）；
-		 * 未设置时跟随所属 vapor-radio-group 的 type，两者都未设置才是 default
-		 * @default "default"
+		 * @description 形态，可选 default（圆环单选）/ button（按钮形态，整项是一段连体按钮）；
+		 * 空串（未设置）时跟随所属 vapor-radio-group 的 type，两者都未设置才是 default
+		 * @default ""
 		 */
-		type? : RadioType
+		type? : RadioTypeProp
 		/**
 		 * @description 选中时的颜色（圆环与圆点），留空使用组件库主题色
 		 * @default ""
@@ -104,7 +107,7 @@
 		label: '',
 		disabled: false,
 		size: 'medium',
-		type: 'default',
+		type: '' as RadioTypeProp,
 		themeColor: '',
 		customClass: '',
 		customBoxClass: '',
@@ -183,11 +186,12 @@
 	})
 
 	/**
-	 * 生效形态：单项自身设置的 type 优先，未设置（仍为默认值 default）时跟随所属组，
-	 * 组也没设置才回落到 default。这样「组统一成按钮形态」与「个别项仍是圆环」可以共存。
+	 * 生效形态：单项自身设置的 type 优先（显式 default 也优先，因为空串才是「未设置」），
+	 * 未设置时跟随所属组，组也没设置才回落到 default。
+	 * 这样「整组按钮 + 其中一项保持圆环」可以共存。
 	 */
 	const effectiveType = computed<string>(() => {
-		if (props.type != 'default') {
+		if (props.type != '') {
 			return props.type
 		}
 		if (group != null && group.groupType() != '') {
@@ -199,6 +203,15 @@
 	/** 是否按钮形态：整项渲染为连体按钮的一段，不画圆环与圆点 */
 	const isButton = computed<boolean>(() => {
 		return effectiveType.value == 'button'
+	})
+
+	/**
+	 * 是否位于组级按钮轨道的内部：组 type="button" 时组容器会垫一层浅色轨道，
+	 * 段落在轨道内改透明底（露出轨道色），只有选中段才填主题色；
+	 * 不在轨道内（独立使用 / 组未设 type）时保持自带底色，避免透明后看不见。
+	 */
+	const inTrack = computed<boolean>(() => {
+		return group != null && group.groupType() == 'button'
 	})
 
 	const boxSize = computed<number>(() => {
@@ -247,6 +260,10 @@
 		}
 		if (isLastItem.value) {
 			classes.push('vapor-radio--button--last')
+		}
+		// 组级按钮轨道内：分段改透明底露出轨道色，选中段再填主题色
+		if (inTrack.value) {
+			classes.push('vapor-radio--button--in-track')
 		}
 		if (isChecked.value) {
 			classes.push('vapor-radio--button--checked')
