@@ -20,7 +20,7 @@
 		"type": "component-vue",
 		"darkmode": "√",
 		"i18n": "x",
-		"widescreen": "x",
+		"widescreen": "√",
 		"sale": {
 			"regular": {
 				"price": "0.00"
