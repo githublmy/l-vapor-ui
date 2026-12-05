@@ -79,6 +79,20 @@ $vapor-button-sizes: (
 	margin-right: 6px;
 }
 
+/*
+ * 图标与文字的光学对齐：
+ * App 端图标字形比文字低约 1px —— 图标字体 ascent 0.875em / descent 0.125em，
+ * 字形在 em 框内居中；而文字字形偏 em 框上方，两者差约 0.09em。
+ * 这里把图标整体上移 1px 抵消；Web 端两者本身基本对齐，不做修正。
+ * 修正加在包裹 view 上而不是图标 text 节点上：App 端 text 节点上的 transform
+ * 几乎不改变字形的实际位置。
+ */
+/* #ifdef APP */
+.vapor-button__icon-wrap {
+	transform: translateY(-1px);
+}
+/* #endif */
+
 .vapor-button__text {
 	font-size: 15px;
 	line-height: 22px;

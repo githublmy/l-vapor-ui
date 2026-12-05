@@ -67,6 +67,21 @@ $vapor-input-sizes: (
 }
 
 /*
+ * 图标与输入框文字的光学对齐（仅 App 端）：
+ * 图标字体 ascent 0.875em / descent 0.125em，字形在 em 框内居中；
+ * 文字字形偏 em 框上方，两者差约 0.09em，App 端图标会低约 1px。
+ * 修正加在包裹 view 上而不是图标 text 节点上：App 端 text 节点上的 transform
+ * 几乎不改变字形的实际位置；Web 端两者本身基本对齐，不做修正。
+ */
+/* #ifdef APP */
+.vapor-input__prefix-icon,
+.vapor-input__suffix-icon,
+.vapor-input__clear {
+	transform: translateY(-1px);
+}
+/* #endif */
+
+/*
  * 输入框：内置原生组件，蒸汽模式样式隔离 2.0 下父页面样式不作用于组件内部，
  * 因此这里显式给出文字色与去掉原生边框、背景，保持与容器一致。
  */

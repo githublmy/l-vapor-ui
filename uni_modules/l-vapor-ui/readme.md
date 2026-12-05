@@ -578,6 +578,7 @@ App 端只需让应用主题跟随系统：
 - App 平台不支持伪元素（含 `::before` / `::after`），字体图标一律 unicode 直显；`@font-face` 的 `src` 按平台条件编译区分（App 用本地 ttf、Web 用本地 woff2、小程序用 base64 内嵌）。
 - **组件库内的图标统一走 `vapor-icon`**：输入框的清除叉号与前后缀图标、按钮图标、单元格的右箭头、树形视图的展开箭头与对勾，都由 `vapor-icon` 渲染，不再用 CSS 画线或字符拼图。跨组件使用 `vapor-icon` 时在 `<script setup>` 里显式 `import VaporIcon from '../vapor-icon/vapor-icon.uvue'`（页面里仍可依赖 easycom 直接用）。
   - 图标配色跟随宿主：`type` 取 6 档语义色；压在品牌色块上的图标（实心按钮图标、复选框对勾）用 `on-bg` 属性，浅色模式白字、深色模式深底文字，随深色模式自动切换。
+  - **图标与文字并排时的光学对齐**：图标字体 ascent 0.875em / descent 0.125em，字形在 em 框内居中，而文字字形偏 em 框上方，两者差约 0.09em。App 端因此比文字低约 1px，组件库在按钮 / 输入框的图标包裹 view 上按平台做了上移修正（App 端 -1px，Web 端不修正）；自行在页面里放 `vapor-icon` 挨着文字时，App 端可自行加同样的 `transform: translateY(-1px)`。
 - 样式隔离策略 2.0 下，父组件（页面）样式不作用于子组件，仅 Web 端根节点可能受影响。因此：
   - **间距与排版由外层 `<view>` 承载**，不要把页面 class 直接挂在组件标签上，否则各端表现不一致。
   - 需要定制组件根节点时，使用组件开放的外部样式类（`custom-class` 等）或组件标签上的内联 `style`（内联样式不受隔离影响）。
