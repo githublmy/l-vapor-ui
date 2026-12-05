@@ -2,6 +2,8 @@
 
 单元格，标题、内容值、说明文字、跳转箭头与点击态，提供标题 / 说明 / 内容值三个具名插槽。
 
+<DemoPreview name="cell" :height="440" title="Cell 演示" />
+
 ## 基础用法
 
 ```html

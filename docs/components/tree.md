@@ -2,6 +2,8 @@
 
 树形视图：展开 / 收起、单选高亮、复选框多选与半选态、搜索定位、节点禁用、加载态，基于 `list-view` 虚拟列表实现，大数据量下只渲染可见行。
 
+<DemoPreview name="tree" :height="560" title="Tree 演示" />
+
 ## 单选
 
 ```html

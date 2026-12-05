@@ -2,6 +2,8 @@
 
 标签，5 档语义色，朴素（浅底彩字）与实心两种风格，支持胶囊圆角与 4 档尺寸。
 
+<DemoPreview name="tag" :height="300" title="Tag 演示" />
+
 ## 基础用法
 
 ```html

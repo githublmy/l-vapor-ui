@@ -103,7 +103,10 @@
 			"enable": false
 		},
 		"router": {
-			"mode": ""
+			// hash 路由：适配 GitHub Pages 子路径托管，刷新不 404
+			"mode": "hash",
+			// 部署在 https://<user>.github.io/vapor-ui/demo/ 下，base 需与之对应
+			"base": "/vapor-ui/demo/"
 		}
 	}
 }
