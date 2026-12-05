@@ -64,8 +64,12 @@ jobs:
           path: ~/.hbuilderx-ci/HBuilderX-${{ env.HBUILDERX_VERSION }}.tar.gz
           key: hbuilderx-linux-${{ env.HBUILDERX_VERSION }}
 
+      # HBuilderX CLI 的下载 / 解压 / 构建均为「尽力而为」：任一环节失败都不阻断文档部署，
+      # 回退到仓库中已提交的 docs/public/demo（见下方 Fall back 步骤）。
       - name: Download HBuilderX CLI
+        id: hx-download
         if: steps.hx-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
         run: |
           mkdir -p "$HOME/.hbuilderx-ci"
           curl -fsSL --retry 3 --retry-delay 5 \
@@ -73,6 +77,8 @@ jobs:
             -o "$HOME/.hbuilderx-ci/HBuilderX-${HBUILDERX_VERSION}.tar.gz"
 
       - name: Extract HBuilderX CLI
+        id: hx-extract
+        continue-on-error: true
         run: |
           DEST="$HOME/.hbuilderx-ci/$HBUILDERX_VERSION"
           rm -rf "$DEST"
@@ -87,7 +93,8 @@ jobs:
 
           chmod +x "$CLI_PATH"
           echo "HBUILDERX_HOME=$(dirname "$CLI_PATH")" >> "$GITHUB_ENV"
-          "$CLI_PATH" --version
+          # 版本检查可能返回非零（部分 Linux CLI 不支持 --version），不阻断；真实可用性由 Build 步骤验证。
+          "$CLI_PATH" --version || true
 
       # 每次构建都会先把新产物校验通过，再整体替换 docs/public/demo，
       # 因此不会累积历史 hash 文件；校验失败时保留仓库里已提交的旧产物。

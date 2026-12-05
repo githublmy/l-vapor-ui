@@ -6,6 +6,12 @@ pageClass: has-phone-preview
 
 树形视图：展开 / 收起、单选高亮、复选框多选与半选态、搜索定位、节点禁用、加载态，基于 `list-view` 虚拟列表实现，大数据量下只渲染可见行。
 
+## 平台支持
+
+| Web | 微信小程序 | Android | iOS | HarmonyOS |
+| :- | :- | :- | :- | :- |
+| 5.38 | - | 5.38 | 5.38 | 5.38 |
+
 <PhonePreview name="tree" title="Tree 树形视图" />
 
 ## 单选
@@ -81,9 +87,3 @@ const treeData = [
 > `vapor-tree` 目前仅在 App-Android 端实测通过；iOS / HarmonyOS 基于同一套原生 `list-view` / `list-item`，尚未实测；Web 端已适配验证；小程序端暂未适配验证。组件基于内置 `list-view` / `list-item` 实现，二者必须写在同一个 `.uvue` 文件内，否则 `list-item` 不会复用。
 
 > **基座依赖**：`searchable` 搜索框使用内置 `input` 组件，App 端属 `uni-form` 模块。App 端若提示「uni-form 模块不存在，请重新打自定义基座」，说明当前基座是在引入本组件之前制作的、不含该模块，需要重新制作包含 `uni-form` 的自定义调试基座；不开启 `searchable` 时组件不渲染 `input`，不依赖该模块。
-
-## 平台支持
-
-| Web | 微信小程序 | Android | iOS | HarmonyOS |
-| :- | :- | :- | :- | :- |
-| √ | - | √ | √ | √ |

@@ -6,6 +6,12 @@ pageClass: has-phone-preview
 
 标签，5 档语义色，朴素（浅底彩字）与实心两种风格，支持胶囊圆角与 4 档尺寸。
 
+## 平台支持
+
+| Web | 微信小程序 | Android | iOS | HarmonyOS |
+| :- | :- | :- | :- | :- |
+| 5.38 | 5.38 | 5.38 | 5.38 | 5.38 |
+
 <PhonePreview name="tag" title="Tag 标签" />
 
 ## 基础用法
@@ -40,9 +46,3 @@ pageClass: has-phone-preview
 ## 插槽
 
 `default`（标签内容），作用域 props：`text` / `type` / `plain` / `round` / `size`。
-
-## 平台支持
-
-| Web | 微信小程序 | Android | iOS | HarmonyOS |
-| :- | :- | :- | :- | :- |
-| √ | √ | √ | √ | √ |

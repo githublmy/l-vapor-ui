@@ -6,6 +6,12 @@ pageClass: has-phone-preview
 
 多行输入框：支持字数统计、长度限制、自动增高、禁用 / 只读、三种外观与四档尺寸。
 
+## 平台支持
+
+| Web | 微信小程序 | Android | iOS | HarmonyOS |
+| :- | :- | :- | :- | :- |
+| 5.38 | 5.38 | 5.38 | 5.38 | 5.38 |
+
 <PhonePreview name="textarea" title="Textarea 文本域" />
 
 ## 基础用法
@@ -83,9 +89,3 @@ pageClass: has-phone-preview
 - **字数统计**：由 `modelValue` 长度驱动，粘贴、清空、程序化赋值都会计入，不依赖键盘事件；`maxlength` 由原生 `textarea` 拦截，超出上限仅出现在程序化赋值的场景。
 - **只读实现**：内置 `textarea` 没有 `readonly` 属性，组件以 `disabled` 实现只读，因此只读态下部分平台仍可能把文字显示为系统禁用色。
 - **基座依赖**：多行输入框基于内置 `textarea` 组件，App 端属 `uni-form` 模块。若提示「uni-form 模块不存在」，需重新制作包含 `uni-form` 的自定义调试基座。
-
-## 平台支持
-
-| Web | 微信小程序 | Android | iOS | HarmonyOS |
-| :- | :- | :- | :- | :- |
-| √ | √ | √ | √ | √ |

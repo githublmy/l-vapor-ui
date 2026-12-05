@@ -51,12 +51,6 @@
 
 > `vapor-tree` 的搜索示例、`vapor-input` 与 `vapor-textarea` 用到内置 `input` / `textarea`（App 端属 `uni-form` 模块）。App 端若报「uni-form 模块不存在，请重新打自定义基座」，需重新制作包含该模块的自定义调试基座；不开启相关功能时组件不渲染 `input` / `textarea`，不依赖该模块。
 
-## 平台支持
-
-| Web | 微信小程序 | Android | iOS | HarmonyOS |
-| :- | :- | :- | :- | :- |
-| 5.38 | 5.38 | 5.38 | 5.38 | 5.38 |
-
 ## 许可
 
 [MIT](https://github.com/githublmy/vapor-ui/blob/main/LICENSE)

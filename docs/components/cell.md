@@ -6,6 +6,12 @@ pageClass: has-phone-preview
 
 单元格，标题、内容值、说明文字、跳转箭头与点击态，提供标题 / 说明 / 内容值三个具名插槽。
 
+## 平台支持
+
+| Web | 微信小程序 | Android | iOS | HarmonyOS |
+| :- | :- | :- | :- | :- |
+| 5.38 | 5.38 | 5.38 | 5.38 | 5.38 |
+
 <PhonePreview name="cell" title="Cell 单元格" />
 
 ## 基础用法
@@ -57,9 +63,3 @@ pageClass: has-phone-preview
 - `value`（内容值，作用域 props：`value`）
 
 右侧箭头默认色取 `$vapor-text-secondary`（对白 4.96:1），可用 `--vapor-cell-arrow-color` 覆盖。
-
-## 平台支持
-
-| Web | 微信小程序 | Android | iOS | HarmonyOS |
-| :- | :- | :- | :- | :- |
-| √ | √ | √ | √ | √ |

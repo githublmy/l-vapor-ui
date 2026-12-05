@@ -6,6 +6,12 @@ pageClass: has-phone-preview
 
 卡片，标题、副标题、边框、阴影与点击态，提供页头 / 内容区 / 页尾三个插槽。
 
+## 平台支持
+
+| Web | 微信小程序 | Android | iOS | HarmonyOS |
+| :- | :- | :- | :- | :- |
+| 5.38 | 5.38 | 5.38 | 5.38 | 5.38 |
+
 <PhonePreview name="card" title="Card 卡片" />
 
 ## 基础用法
@@ -55,9 +61,3 @@ pageClass: has-phone-preview
 - `default`（内容区，作用域 props：`title` / `subtitle`）
 - `header`（页头，作用域 props：`title` / `subtitle`）
 - `footer`（页尾，作用域 props：`title`）
-
-## 平台支持
-
-| Web | 微信小程序 | Android | iOS | HarmonyOS |
-| :- | :- | :- | :- | :- |
-| √ | √ | √ | √ | √ |

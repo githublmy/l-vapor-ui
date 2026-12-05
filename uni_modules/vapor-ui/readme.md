@@ -62,14 +62,6 @@
 
 单位支持取决于平台 CSS 实现。App 端实测：`px` / `%` / `rpx` 均生效（`300rpx` 在 360px 逻辑宽度的设备上等于 144px，符合「750rpx = 屏幕宽度」）；`em` / `rem` 等相对单位在 App 端未验证。百分比宽度相对输入框容器的可用宽度计算。
 
-## 平台支持
-
-| Web | 微信小程序 | Android | iOS | HarmonyOS |
-| :- | :- | :- | :- | :- |
-| 5.38 | 5.38 | 5.38 | 5.38 | 5.38 |
-
-`vapor-text` 的 `lines`（最大行数，对应 `max-lines`）与 `userSelect`（文本可选，对应 `user-select`）直接透传给内置 `text` 组件，各平台表现以 `text` 组件官方文档为准：Web 平台开启 `userSelect` 会使文本节点显示为 inline-block，App 平台则弹出"复制"菜单。
-
 ## 许可
 
 MIT
