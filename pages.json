@@ -55,6 +55,24 @@
 			}
 		},
 		{
+			"path": "pages/component/checkbox/checkbox",
+			"style": {
+				"navigationBarTitleText": "vapor-checkbox"
+			}
+		},
+		{
+			"path": "pages/component/radio/radio",
+			"style": {
+				"navigationBarTitleText": "vapor-radio"
+			}
+		},
+		{
+			"path": "pages/component/switch/switch",
+			"style": {
+				"navigationBarTitleText": "vapor-switch"
+			}
+		},
+		{
 			"path": "pages/component/icon/icon",
 			"style": {
 				"navigationBarTitleText": "vapor-icon"

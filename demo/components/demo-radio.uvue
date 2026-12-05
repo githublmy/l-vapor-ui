@@ -1,0 +1,142 @@
+<template>
+	<view class="demo-radio">
+		<text class="db-radio-title">基础用法（radio-group + v-model）</text>
+
+		<view class="db-radio-block">
+			<vapor-radio-group v-model="groupValue">
+				<vapor-radio value="daily" label="日报" />
+				<vapor-radio value="weekly" label="周报" />
+				<vapor-radio value="monthly" label="月报" />
+			</vapor-radio-group>
+		</view>
+
+		<text class="db-radio-info">当前值：{{ groupValue || '（空）' }}</text>
+
+		<text class="db-radio-title">横向排列（direction="row"）</text>
+
+		<view class="db-radio-block">
+			<vapor-radio-group v-model="rowValue" direction="row">
+				<vapor-radio custom-class="db-radio-item" value="0" label="女" />
+				<vapor-radio custom-class="db-radio-item" value="1" label="男" />
+				<vapor-radio value="2" label="保密" />
+			</vapor-radio-group>
+		</view>
+
+		<text class="db-radio-title">独立使用（不在组内，v-model 为 boolean）</text>
+
+		<view class="db-radio-block">
+			<vapor-radio v-model="standaloneChecked" label="独立单选" />
+		</view>
+
+		<text class="db-radio-info">当前状态：{{ standaloneChecked ? '已选中' : '未选中' }}</text>
+
+		<text class="db-radio-title">禁用</text>
+
+		<view class="db-radio-block">
+			<vapor-radio-group v-model="disabledValue">
+				<vapor-radio value="a" label="禁用未选" disabled />
+				<vapor-radio value="b" label="禁用已选" disabled />
+			</vapor-radio-group>
+		</view>
+
+		<view class="db-radio-block">
+			<vapor-radio-group v-model="groupDisabledValue" disabled>
+				<vapor-radio value="x" label="整组禁用（组级 disabled）" />
+				<vapor-radio value="y" label="整组禁用第二项" />
+			</vapor-radio-group>
+		</view>
+
+		<text class="db-radio-title">尺寸（size）</text>
+
+		<view class="db-radio-block">
+			<vapor-radio v-model="sizeChecked" label="mini" size="mini" />
+		</view>
+
+		<view class="db-radio-block">
+			<vapor-radio v-model="sizeChecked" label="small" size="small" />
+		</view>
+
+		<view class="db-radio-block">
+			<vapor-radio v-model="sizeChecked" label="medium（默认）" size="medium" />
+		</view>
+
+		<view class="db-radio-block">
+			<vapor-radio v-model="sizeChecked" label="large" size="large" />
+		</view>
+
+		<text class="db-radio-title">自定义颜色与样式类</text>
+
+		<view class="db-radio-block">
+			<vapor-radio v-model="themeChecked" label="自定义选中色" theme-color="#19be6b" />
+		</view>
+
+		<view class="db-radio-block">
+			<vapor-radio v-model="customChecked" label="外部样式类定制圆环"
+				custom-box-class="db-radio-custom-box" />
+		</view>
+
+		<text class="db-radio-title">默认插槽（自定义内容）</text>
+
+		<view class="db-radio-block">
+			<vapor-radio v-model="slotChecked">
+				<text class="db-radio-slot-text">插槽内容可放任意节点</text>
+			</vapor-radio>
+		</view>
+	</view>
+</template>
+
+<script setup lang="ts">
+	// easycom 规则：uni_modules/<插件ID>/components/<组件名>/<组件名>.uvue
+	// 无需 import、无需 components 注册即可直接使用
+
+	const groupValue = ref<string>('daily')
+	const rowValue = ref<string>('0')
+	const standaloneChecked = ref<boolean>(false)
+	const disabledValue = ref<string>('b')
+	const groupDisabledValue = ref<string>('x')
+	const sizeChecked = ref<boolean>(true)
+	const themeChecked = ref<boolean>(true)
+	const customChecked = ref<boolean>(true)
+	const slotChecked = ref<boolean>(false)
+</script>
+
+<style lang="scss">
+	.demo-radio {
+		flex-direction: column;
+		padding: 16px;
+	}
+
+	.db-radio-title {
+		margin-top: 16px;
+		margin-bottom: 12px;
+		font-size: 15px;
+		font-weight: 600;
+		color: #303133;
+	}
+
+	.db-radio-block {
+		margin-bottom: 12px;
+	}
+
+	.db-radio-info {
+		font-size: 14px;
+		line-height: 22px;
+		color: #606266;
+	}
+
+	.db-radio-slot-text {
+		font-size: 14px;
+		color: #303133;
+	}
+
+	/* 外部样式类：作用于组件根节点，横向排列时补间距（蒸汽模式不支持 gap） */
+	.db-radio-item {
+		margin-right: 16px;
+	}
+
+	/* 外部样式类：作用于组件内部的圆环节点 */
+	.db-radio-custom-box {
+		border-color: #ff9900;
+		border-width: 3px;
+	}
+</style>

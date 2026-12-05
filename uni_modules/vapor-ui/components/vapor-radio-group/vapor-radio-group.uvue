@@ -1,0 +1,108 @@
+<template>
+	<view class="vapor-radio-group" :class="rootClass" :style="rootStyle">
+		<slot></slot>
+	</view>
+</template>
+
+<script setup lang="ts">
+	/**
+	 * vapor-radio-group 单选框组
+	 * @description 收集组内多个 vapor-radio 的选中值，配合 v-model 输出被选项的值；
+	 * 与 checkbox-group 共用一套组通信机制，区别只在取值是单值而非数组
+	 * @uniPlatform {
+	 *   "app": {
+	 *     "android": { "unixVaporVer": "5.38" },
+	 *     "ios": { "unixVaporVer": "5.38" },
+	 *     "harmony": { "unixVaporVer": "5.38" }
+	 *   },
+	 *   "mp": { "weixin": { "unixVer": "5.38" } },
+	 *   "web": { "unixVer": "5.38" }
+	 * }
+	 */
+
+	import { FieldValue, VAPOR_RADIO_GROUP_KEY, useFormGroup } from '../../utils/form-field'
+	import { joinClasses } from '../../utils/style'
+
+	type Props = {
+		/**
+		 * @description 被选项的值，配合 v-model 使用
+		 * @default ""
+		 */
+		modelValue? : FieldValue
+		/**
+		 * @description 是否禁用组内全部单选框
+		 * @default false
+		 */
+		disabled? : boolean
+		/**
+		 * @description 排列方向，可选 row（横向）/ column（纵向）
+		 * @default "column"
+		 */
+		direction? : string
+		/**
+		 * @description 横向排列时是否允许换行
+		 * @default true
+		 */
+		wrap? : boolean
+		/**
+		 * @description 组容器样式类
+		 * @default ""
+		 */
+		customClass? : string.ClassString
+	}
+
+	const props = withDefaults(defineProps<Props>(), {
+		modelValue: '' as FieldValue,
+		disabled: false,
+		direction: 'column',
+		wrap: true,
+		customClass: ''
+	})
+
+	const emit = defineEmits<{
+		/** v-model 双向绑定值变化 */
+		'update:modelValue': [value: FieldValue]
+		/** 组内单选框选中项变化时触发，参数为最新被选项的值 */
+		change: [value: FieldValue]
+	}>()
+
+	defineOptions({
+		name: 'VaporRadioGroup',
+		externalClasses: ['custom-class']
+	})
+
+	defineSlots<{
+		/**
+		 * @description 默认插槽，放置组内的 vapor-radio
+		 */
+		default(): void
+	}>()
+
+	const rootClass = computed<string>(() => {
+		return joinClasses(['vapor-radio-group--' + props.direction], props.customClass)
+	})
+
+	/**
+	 * 换行走内联样式：蒸汽模式仅支持 class 选择器，无法用后代选择器给子项补 margin，
+	 * 只能由容器自己声明换行。蒸汽模式不支持 gap，子项间距由使用方给单项补 margin。
+	 */
+	const rootStyle = computed<string>(() => {
+		if (props.direction != 'row') {
+			return ''
+		}
+		return `flex-wrap: ${props.wrap ? 'wrap' : 'nowrap'};`
+	})
+
+	/** 单项点击后的取值：单选直接换成被点击的值 */
+	function onToggle(value : FieldValue) : void {
+		emit('update:modelValue', value)
+		emit('change', value)
+	}
+
+	// 组不另存状态：选中值即 modelValue，避免受控 / 非受控两套来源
+	useFormGroup(VAPOR_RADIO_GROUP_KEY, () => props.modelValue, onToggle, () => props.disabled)
+</script>
+
+<style lang="scss">
+	@import './index.scss';
+</style>

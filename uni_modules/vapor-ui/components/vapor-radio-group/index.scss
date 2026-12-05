@@ -1,0 +1,14 @@
+/**
+ * vapor-radio-group 样式
+ * 与 vapor-checkbox-group 一致：组容器只负责排列方向，
+ * 不裁切、不设背景，间距与对齐由外部或单项自身的 margin 控制。
+ */
+@import '../../theme.scss';
+
+.vapor-radio-group {
+	flex-direction: column;
+}
+
+.vapor-radio-group--row {
+	flex-direction: row;
+}

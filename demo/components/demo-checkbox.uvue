@@ -1,0 +1,171 @@
+<template>
+	<view class="demo-checkbox">
+		<text class="db-checkbox-title">基础用法（checkbox-group + v-model）</text>
+
+		<view class="db-checkbox-block">
+			<vapor-checkbox-group v-model="groupValue">
+				<vapor-checkbox value="apple" label="苹果" />
+				<vapor-checkbox value="banana" label="香蕉" />
+				<vapor-checkbox value="orange" label="橙子" />
+			</vapor-checkbox-group>
+		</view>
+
+		<text class="db-checkbox-info">已选：{{ formatValues(groupValue) }}</text>
+		<text class="db-checkbox-hint">v-model 绑定值数组，勾选 / 取消都会同步回数组</text>
+
+		<text class="db-checkbox-title">横向排列（direction="row"）</text>
+
+		<view class="db-checkbox-block">
+			<vapor-checkbox-group v-model="rowValue" direction="row">
+				<vapor-checkbox custom-class="db-checkbox-item" value="wifi" label="Wi-Fi" />
+				<vapor-checkbox custom-class="db-checkbox-item" value="bluetooth" label="蓝牙" />
+				<vapor-checkbox custom-class="db-checkbox-item" value="nfc" label="NFC" />
+				<vapor-checkbox value="4g" label="移动数据" />
+			</vapor-checkbox-group>
+		</view>
+
+		<text class="db-checkbox-hint">蒸汽模式不支持 gap，横向排列时给单项补 margin（这里用 customClass 补 margin-right）</text>
+
+		<text class="db-checkbox-title">独立使用（不在组内，v-model 为 boolean）</text>
+
+		<view class="db-checkbox-block">
+			<vapor-checkbox v-model="standaloneChecked" label="同意《用户协议》与《隐私政策》" />
+		</view>
+
+		<text class="db-checkbox-info">当前状态：{{ standaloneChecked ? '已勾选' : '未勾选' }}</text>
+
+		<text class="db-checkbox-title">圆形形状（shape="circle"）</text>
+
+		<view class="db-checkbox-block">
+			<vapor-checkbox-group v-model="circleValue" direction="row">
+				<vapor-checkbox value="a" label="圆形已选" shape="circle" />
+				<vapor-checkbox value="b" label="圆形未选" shape="circle" />
+			</vapor-checkbox-group>
+		</view>
+
+		<text class="db-checkbox-title">禁用</text>
+
+		<view class="db-checkbox-block">
+			<vapor-checkbox-group v-model="disabledValue">
+				<vapor-checkbox value="one" label="禁用未选" disabled />
+				<vapor-checkbox value="two" label="禁用已选" disabled />
+			</vapor-checkbox-group>
+		</view>
+
+		<view class="db-checkbox-block">
+			<vapor-checkbox-group v-model="groupDisabledValue" disabled>
+				<vapor-checkbox value="x" label="整组禁用（组级 disabled）" />
+				<vapor-checkbox value="y" label="整组禁用第二项" />
+			</vapor-checkbox-group>
+		</view>
+
+		<text class="db-checkbox-title">尺寸（size）</text>
+
+		<view class="db-checkbox-block">
+			<vapor-checkbox v-model="sizeChecked" label="mini" size="mini" />
+		</view>
+
+		<view class="db-checkbox-block">
+			<vapor-checkbox v-model="sizeChecked" label="small" size="small" />
+		</view>
+
+		<view class="db-checkbox-block">
+			<vapor-checkbox v-model="sizeChecked" label="medium（默认）" size="medium" />
+		</view>
+
+		<view class="db-checkbox-block">
+			<vapor-checkbox v-model="sizeChecked" label="large" size="large" />
+		</view>
+
+		<text class="db-checkbox-title">自定义颜色与样式类</text>
+
+		<view class="db-checkbox-block">
+			<vapor-checkbox v-model="themeChecked" label="自定义选中色" theme-color="#19be6b" />
+		</view>
+
+		<view class="db-checkbox-block">
+			<vapor-checkbox v-model="customChecked" label="外部样式类定制方框"
+				custom-box-class="db-checkbox-custom-box" />
+		</view>
+
+		<text class="db-checkbox-title">默认插槽（自定义内容）</text>
+
+		<view class="db-checkbox-block">
+			<vapor-checkbox v-model="slotChecked">
+				<text class="db-checkbox-slot-text">插槽内容可放任意节点</text>
+			</vapor-checkbox>
+		</view>
+	</view>
+</template>
+
+<script setup lang="ts">
+	// easycom 规则：uni_modules/<插件ID>/components/<组件名>/<组件名>.uvue
+	// 无需 import、无需 components 注册即可直接使用
+
+	const groupValue = ref<string[]>(['apple'])
+	const rowValue = ref<string[]>(['wifi', 'bluetooth'])
+	const standaloneChecked = ref<boolean>(true)
+	const circleValue = ref<string[]>(['a'])
+	const disabledValue = ref<string[]>(['two'])
+	const groupDisabledValue = ref<string[]>(['x'])
+	const sizeChecked = ref<boolean>(true)
+	const themeChecked = ref<boolean>(true)
+	const customChecked = ref<boolean>(true)
+	const slotChecked = ref<boolean>(false)
+
+	function formatValues(values : string[]) : string {
+		if (values.length == 0) {
+			return '（空）'
+		}
+		return values.join('、')
+	}
+</script>
+
+<style lang="scss">
+	.demo-checkbox {
+		flex-direction: column;
+		padding: 16px;
+	}
+
+	.db-checkbox-title {
+		margin-top: 16px;
+		margin-bottom: 12px;
+		font-size: 15px;
+		font-weight: 600;
+		color: #303133;
+	}
+
+	.db-checkbox-block {
+		margin-bottom: 12px;
+	}
+
+	.db-checkbox-info {
+		font-size: 14px;
+		line-height: 22px;
+		color: #606266;
+	}
+
+	.db-checkbox-hint {
+		font-size: 12px;
+		color: #909399;
+		margin-bottom: 8px;
+	}
+
+	.db-checkbox-slot-text {
+		font-size: 14px;
+		color: #303133;
+	}
+
+	/* 横向排列时单项之间的间距：蒸汽模式不支持 gap，落在单项自身的 margin 上 */
+	.db-checkbox-item {
+		flex-direction: row;
+		align-items: center;
+		margin-right: 12px;
+	}
+
+	/* 外部样式类：作用于组件内部的方框节点 */
+	.db-checkbox-custom-box {
+		border-radius: 100%;
+		border-color: #ff9900;
+	}
+</style>

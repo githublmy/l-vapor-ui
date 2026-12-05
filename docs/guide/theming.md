@@ -142,6 +142,33 @@
 
 `--vapor-input-bg`、`--vapor-input-bg-filled`、`--vapor-input-border-color`、`--vapor-input-border-underline`、`--vapor-input-color`、`--vapor-input-label-color`、`--vapor-input-prefix-color`、`--vapor-input-suffix-color`、`--vapor-input-placeholder-color`、`--vapor-input-clear-hover-bg`，以及深色模式对应的 `-dark` 版本。
 
+## 多选框 / 单选框变量
+
+| 变量 | 说明 |
+| --- | --- |
+| `--vapor-checkbox-bg` / `-border` | 方框底色与描边色 |
+| `--vapor-checkbox-primary` | 选中时的填充色 |
+| `--vapor-checkbox-disabled-bg` / `-disabled-border` | 禁用时方框底色与描边色 |
+| `--vapor-checkbox-text` / `-text-disabled` | 文案颜色与禁用时文案颜色 |
+| `--vapor-checkbox-*-dark` | 上述变量的深色模式取值 |
+| `--vapor-radio-bg` / `-border` | 圆环底色与描边色 |
+| `--vapor-radio-primary` | 选中时圆环与圆点的颜色 |
+| `--vapor-radio-disabled-bg` / `-disabled-border` | 禁用时圆环底色与描边色 |
+| `--vapor-radio-text` / `-text-disabled` | 文案颜色与禁用时文案颜色 |
+| `--vapor-radio-*-dark` | 上述变量的深色模式取值 |
+
+组容器（`vapor-checkbox-group` / `vapor-radio-group`）只有排列方向与换行，没有可定制的配色。
+
+## 开关变量
+
+| 变量 | 说明 |
+| --- | --- |
+| `--vapor-switch-off-bg` / `-on-bg` | 关闭 / 开启时轨道底色 |
+| `--vapor-switch-disabled-bg` | 禁用时轨道底色 |
+| `--vapor-switch-thumb-bg` / `-thumb-disabled-bg` | 滑块底色与禁用时滑块底色 |
+| `--vapor-switch-text-on` / `-text-off` | 开启 / 关闭时轨道内文案颜色 |
+| `--vapor-switch-*-dark` | 上述变量的深色模式取值 |
+
 ## 宿主工程的深色模式
 
 组件已内置 `@media (prefers-color-scheme: dark)` 样式，但**宿主工程需要完成配置，媒体查询才会生效**。以下配置属于宿主工程职责，组件库不附带这些文件（它们会污染使用者的工程）。
