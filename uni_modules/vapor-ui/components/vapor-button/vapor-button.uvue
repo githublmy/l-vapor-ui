@@ -38,6 +38,7 @@
 	 */
 
 	import VaporIcon from '../vapor-icon/vapor-icon.uvue'
+	import { joinClasses, normalizeSize } from '../../utils/style'
 
 	type ButtonType = 'primary' | 'success' | 'info' | 'warning' | 'danger'
 	type ButtonVariant = 'solid' | 'plain' | 'dashed' | 'soft' | 'text'
@@ -208,21 +209,8 @@
 	 * 传数字按 px 处理，纯数字字符串同样按 px，带单位的字符串原样透传。
 	 */
 	const iconSize = computed<string>(() => {
-		const raw = props.iconSize
-		if (typeof raw == 'number') {
-			return raw > 0 ? raw + 'px' : defaultIconSize.value + 'px'
-		}
-		const text = raw.trim()
-		if (text == '') {
-			return defaultIconSize.value + 'px'
-		}
-		// 纯数字按像素处理，兼容 icon-size="18" 的写法
-		if (/^[0-9]+(\.[0-9]+)?$/.test(text)) {
-			const num = parseFloat(text)
-			return num > 0 ? num + 'px' : defaultIconSize.value + 'px'
-		}
-		// 带单位的写法原样透传
-		return text
+		const size = normalizeSize(props.iconSize)
+		return size != '' ? size : defaultIconSize.value + 'px'
 	})
 
 	/**
@@ -254,12 +242,7 @@
 		if (props.disabled || props.loading) {
 			classes.push('vapor-button--disabled')
 		}
-		if (props.customClass != '') {
-			// customClass 支持空格分隔的多个类名；
-			// 用 concat 而非 push，是为了兼容个别平台以数组形态传入的情况（展开一层，避免 join 时被逗号拼接）
-			return classes.concat([props.customClass]).join(' ')
-		}
-		return classes.join(' ')
+		return joinClasses(classes, props.customClass)
 	})
 
 	const textClass = computed<string>(() => {

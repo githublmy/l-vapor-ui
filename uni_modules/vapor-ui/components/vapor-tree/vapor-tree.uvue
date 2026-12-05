@@ -3,7 +3,7 @@
 		<!-- 搜索栏 -->
 		<view class="vapor-tree__search-bar" :class="props.customSearchClass" v-if="searchable && !isLoading">
 			<input class="vapor-tree__search-input" type="text" v-model="searchKeyword" placeholder="输入关键字搜索" />
-			<text class="vapor-tree__search-clear" :style="{ color: theme.text }" @click="clearSearch">清除</text>
+			<text class="vapor-tree__search-clear" :style="themeTextStyle" @click="clearSearch">清除</text>
 		</view>
 
 		<!-- 树列表：list-view + list-item 必须在同一个文件内，否则 list-item 不复用 -->
@@ -41,7 +41,7 @@
 					<!-- 标签（命中关键字高亮；禁用 / 不可选节点置灰） -->
 					<view class="vapor-tree__label-wrap">
 						<text class="vapor-tree__label" :class="[row.disabled ? 'vapor-tree__label--disabled' : '', props.customLabelClass ?? '']">{{ row.before }}</text>
-						<text class="vapor-tree__label-match" v-if="row.match" :style="{ color: theme.text }">{{ row.match }}</text>
+						<text class="vapor-tree__label-match" v-if="row.match" :style="themeTextStyle">{{ row.match }}</text>
 						<text class="vapor-tree__label" :class="[row.disabled ? 'vapor-tree__label--disabled' : '', props.customLabelClass ?? '']">{{ row.after }}</text>
 					</view>
 				</view>
@@ -50,7 +50,7 @@
 
 		<!-- 加载中 -->
 		<view class="vapor-tree__loading" v-if="isLoading">
-			<view class="vapor-tree__spinner-ring" :style="{ borderTopColor: theme.fill }"></view>
+			<view class="vapor-tree__spinner-ring" :style="themeFillStyle"></view>
 			<text class="vapor-tree__loading-text">{{ loadingText }}</text>
 		</view>
 
@@ -115,6 +115,19 @@
 	 */
 
 	import VaporIcon from '../vapor-icon/vapor-icon.uvue'
+	import {
+		TreeItem,
+		TreeParentCtx,
+		buildCheckStateMap,
+		buildPathInfo,
+		collectParentKeys,
+		collectSelfAndDescendantKeys,
+		computeDefaultExpandKeys,
+		filterItems,
+		splitLabelByKeyword,
+		toItems,
+		withAlpha
+	} from './tree-utils'
 
 	defineOptions({
 		name: 'VaporTree',
@@ -198,25 +211,6 @@
 
 	/** v-model 绑定值：单选为节点 key，多选为 key 数组 */
 	type TreeModelValue = string | number | (string | number)[] | null
-
-	/** { node, children } 结构的中间形态 */
-	type TreeItem = {
-		node: TreeNode
-		children: TreeItem[]
-	}
-
-	/** 递归拍平时的父级上下文 */
-	type TreeParentCtx = {
-		labels: string[]
-		keys: string[]
-		node: TreeNode
-	}
-
-	/** 单个节点的勾选状态 */
-	type TreeCheckState = {
-		checked: boolean
-		indeterminate: boolean
-	}
 
 	/** 拍平后的可见行 */
 	type TreeRow = {
@@ -660,80 +654,18 @@
 	}
 
 	/* ------------------------------------------------------------------ */
-	/* 工具函数                                                             */
+	/* 树结构：整棵树的中间形态                                            */
 	/* ------------------------------------------------------------------ */
 
-	/** 把原始节点数组转成 { node, children } 结构的统一中间形态 */
-	function toItems(nodes: TreeNode[]): TreeItem[] {
-		const items: TreeItem[] = []
-		for (const node of nodes) {
-			items.push({
-				node: node,
-				children: toItems(getChildren(node))
-			})
-		}
-		return items
-	}
-
-	/** 收集所有父节点（含有子节点的节点）的 key */
-	function collectParentKeys(nodes: TreeNode[]): string[] {
-		const keys: string[] = []
-		for (const node of nodes) {
-			const children = getChildren(node)
-			if (children.length > 0) {
-				keys.push(getNodeKey(node))
-				collectParentKeys(children, keys)
-			}
-		}
-		return keys
-	}
-
 	/**
-	 * 按层级上限收集需要展开的节点 key
+	 * 整棵树的 { node, children } 中间形态
 	 *
-	 * @param maxLevel 层级上限，0 表示不限制（展开全部）
-	 * @param currentLevel 当前层级，根节点为 1
+	 * 索引、拍平、勾选推导都基于同一份结果，避免在多个 computed 里重复递归。
+	 * 纯逻辑（拍平、收集、勾选推导、搜索裁剪）见 tree-utils.ts。
 	 */
-	function collectExpandKeysByLevel(nodes: TreeNode[], maxLevel: number, currentLevel: number, keys: string[]): void {
-		for (const node of nodes) {
-			const children = getChildren(node)
-			if (children.length === 0) {
-				continue
-			}
-			// maxLevel <= 0 时不限制层级，展开全部
-			if (maxLevel <= 0 || currentLevel <= maxLevel) {
-				keys.push(getNodeKey(node))
-				collectExpandKeysByLevel(children, maxLevel, currentLevel + 1, keys)
-			}
-		}
-	}
-
-	/**
-	 * 计算默认展开的节点 key 列表
-	 *
-	 * defaultExpandAll 为 true 时生效；defaultExpandLevel > 0 时限制层级。
-	 */
-	function computeDefaultExpandKeys(nodes: TreeNode[]): string[] {
-		const keys: string[] = []
-		collectExpandKeysByLevel(nodes, props.defaultExpandLevel, 1, keys)
-		return keys
-	}
-
-	/**
-	 * 收集节点自身及全部后代的 key
-	 *
-	 * 禁用的节点会被跳过：禁用节点不参与勾选，勾选父节点时不应把它一起勾上。
-	 */
-	function collectSelfAndDescendantKeys(node: TreeNode, keys: string[]): void {
-		if (isDisabled(node)) {
-			return
-		}
-		keys.push(getNodeKey(node))
-		const children = getChildren(node)
-		for (const child of children) {
-			collectSelfAndDescendantKeys(child, keys)
-		}
-	}
+	const treeItems = computed<TreeItem[]>(() => {
+		return toItems(props.data, getChildren)
+	})
 
 	/* ------------------------------------------------------------------ */
 	/* 主题色                                                              */
@@ -754,59 +686,38 @@
 		}
 		// 仅单选模式（未开启复选框）高亮选中行；多选模式下不做行高亮
 		if (props.themeColor != '' && !props.checkable && selected) {
-			style.backgroundColor = withAlpha(theme.value.fill, 0.12) || DEFAULT_SELECTED_BG
+			const background = withAlpha(props.themeColor, 0.12)
+			if (background != '') {
+				style.backgroundColor = background
+			}
 		}
 		return style
 	}
 
-	/** 十六进制颜色转 rgba，用于生成主题色的浅色背景 */
-	function withAlpha(color: string, alpha: number): string | null {
-		let hex = String(color).trim()
-		if (hex.charAt(0) != '#') {
-			return null
-		}
-		hex = hex.substring(1)
-		if (hex.length == 3) {
-			hex = hex.charAt(0) + hex.charAt(0) + hex.charAt(1) + hex.charAt(1)
-				+ hex.charAt(2) + hex.charAt(2)
-		}
-		if (hex.length != 6) {
-			return null
-		}
-		const r = parseInt(hex.substring(0, 2), 16)
-		const g = parseInt(hex.substring(2, 4), 16)
-		const b = parseInt(hex.substring(4, 6), 16)
-		if (isNaN(r) || isNaN(g) || isNaN(b)) {
-			return null
-		}
-		return 'rgba(' + r + ', ' + g + ', ' + b + ', ' + alpha + ')'
-	}
-
-	/** 组件库品牌主色（对应 theme.scss 的 $vapor-color-primary），用于复选框等填充 */
-	const DEFAULT_PRIMARY = '#2979ff'
-	/** 主色的文字档（对应 theme.scss 的 $vapor-color-primary-text），保证文字对比度 ≥ 4.5:1 */
-	const DEFAULT_PRIMARY_TEXT = '#2563eb'
-	/** 选中行的兜底浅色底（对应 theme.scss 的 $vapor-color-primary-light） */
-	const DEFAULT_SELECTED_BG = '#ecf5ff'
-
-	const theme = computed(() => {
-		// 未指定主题色时使用组件库色板：填充用品牌色，文字用同色相加深档
-		const custom = props.themeColor != ''
-		return {
-			fill: custom ? props.themeColor : DEFAULT_PRIMARY,
-			text: custom ? props.themeColor : DEFAULT_PRIMARY_TEXT
-		}
+	/**
+	 * 自定义主题色的文字样式
+	 *
+	 * 未指定 themeColor 时返回空对象，颜色完全交给样式类与 CSS 变量，
+	 * 这样深色模式才能按 --vapor-tree-primary-text-dark 正常切换。
+	 */
+	const themeTextStyle = computed<any>(() => {
+		return props.themeColor != '' ? { color: props.themeColor } : {}
 	})
 
-	/** 复选框选中态的动态样式（覆盖 class 中的默认色） */
+	/** 自定义主题色的填充样式（加载指示器顶边） */
+	const themeFillStyle = computed<any>(() => {
+		return props.themeColor != '' ? { borderTopColor: props.themeColor } : {}
+	})
+
+	/** 复选框选中态的动态样式（仅 themeColor 显式指定时覆盖 class 默认色） */
 	function checkBoxStyle(row: TreeRow) {
-		if (row.disabled || !row.selectable) {
+		if (props.themeColor == '' || row.disabled || !row.selectable) {
 			return {}
 		}
 		if (row.checked || row.indeterminate) {
 			return {
-				backgroundColor: theme.value.fill,
-				borderColor: theme.value.fill
+				backgroundColor: props.themeColor,
+				borderColor: props.themeColor
 			}
 		}
 		return {}
@@ -826,7 +737,7 @@
 	const treeIndex = computed(() => {
 		const infoMap = new Map<string, TreeNodeInfo>()
 		const indeterminateKeys: string[] = []
-		buildIndex(toItems(props.data), { labels: [], keys: [], node: null }, infoMap, indeterminateKeys, 1)
+		buildIndex(treeItems.value, { labels: [], keys: [], node: null }, infoMap, indeterminateKeys, 1)
 		return {
 			infoMap: infoMap,
 			indeterminateKeys: indeterminateKeys
@@ -838,13 +749,7 @@
 			const node = item.node
 			const key = getNodeKey(node)
 			const label = getLabel(node)
-
-			const pathLabels = parentCtx.labels.concat([label])
-			const pathKeys = parentCtx.keys.concat([key])
-			const parentKey = parentCtx.keys.length > 0 ? parentCtx.keys[parentCtx.keys.length - 1] : ''
-			const parentKeys = parentCtx.keys.slice()
-			const parentLabel = parentCtx.labels.length > 0 ? parentCtx.labels[parentCtx.labels.length - 1] : ''
-			const parentPath = parentCtx.labels.length > 0 ? parentCtx.labels.join(' / ') : ''
+			const pathInfo = buildPathInfo(parentCtx, key, label)
 
 			infoMap.set(key, {
 				key: key,
@@ -854,13 +759,13 @@
 				node: node,
 				// 节点所在层级，根节点为 1
 				level: level,
-				path: pathLabels.join(' / '),
-				pathLabels: pathLabels,
-				pathKeys: pathKeys,
-				parentKey: parentKey,
-				parentKeys: parentKeys,
-				parentLabel: parentLabel,
-				parentPath: parentPath,
+				path: pathInfo.path,
+				pathLabels: pathInfo.pathLabels,
+				pathKeys: pathInfo.pathKeys,
+				parentKey: pathInfo.parentKey,
+				parentKeys: pathInfo.parentKeys,
+				parentLabel: pathInfo.parentLabel,
+				parentPath: pathInfo.parentPath,
 				parentNode: parentCtx.node
 			})
 
@@ -870,8 +775,8 @@
 			}
 
 			buildIndex(item.children, {
-				labels: pathLabels,
-				keys: pathKeys,
+				labels: pathInfo.pathLabels,
+				keys: pathInfo.pathKeys,
 				node: node
 			}, infoMap, indeterminateKeys, level + 1)
 		}
@@ -888,7 +793,7 @@
 	function initFromProps(): void {
 		// 展开：defaultExpandAll > 受控 expandedKeys > 默认 expandedKeys
 		if (props.defaultExpandAll) {
-			innerExpandedKeys.value = computeDefaultExpandKeys(props.data)
+			innerExpandedKeys.value = computeDefaultExpandKeys(props.data, getNodeKey, getChildren, props.defaultExpandLevel)
 		} else if (props.expandedKeys.length > 0) {
 			innerExpandedKeys.value = props.expandedKeys.map((key) => String(key))
 		}
@@ -931,7 +836,7 @@
 	// 树数据变化（含异步加载完成）时，若开启了默认展开则重新计算展开状态
 	watch(() => props.data, (value: TreeNode[]) => {
 		if (props.defaultExpandAll) {
-			innerExpandedKeys.value = computeDefaultExpandKeys(value)
+			innerExpandedKeys.value = computeDefaultExpandKeys(value, getNodeKey, getChildren, props.defaultExpandLevel)
 		}
 	}, { deep: true })
 
@@ -965,72 +870,12 @@
 	}
 
 	/* ------------------------------------------------------------------ */
-	/* 勾选状态：自底向上计算                                              */
+	/* 勾选状态：纯逻辑见 tree-utils.buildCheckStateMap                     */
 	/* ------------------------------------------------------------------ */
 
 	const checkStateMap = computed(() => {
-		const map = new Map<string, TreeCheckState>()
-		// 用 Set 做存在性查找，避免逐节点 indexOf 造成的 O(n²)
-		const checked = new Set<string>(currentCheckedKeys())
-
-		function build(items: TreeItem[]): void {
-			for (const item of items) {
-				const key = getNodeKey(item.node)
-				const disabled = isDisabled(item.node)
-				if (item.children.length === 0) {
-					map.set(key, {
-						checked: !disabled && checked.has(key),
-						indeterminate: false
-					})
-					continue
-				}
-				build(item.children)
-				let allChecked = true
-				let anyChecked = false
-				for (const child of item.children) {
-					// 禁用的子节点不参与父节点勾选状态的推导：
-					// 否则父节点会因为存在永远勾不上的禁用子节点而一直停在半选态
-					if (isDisabled(child.node)) {
-						continue
-					}
-					const state = map.get(getNodeKey(child.node))
-					if (state == null || !state.checked) {
-						allChecked = false
-					}
-					if (state != null && (state.checked || state.indeterminate)) {
-						anyChecked = true
-					}
-				}
-				map.set(key, {
-					checked: allChecked,
-					indeterminate: anyChecked && !allChecked
-				})
-			}
-		}
-
-		build(toItems(props.data))
-		return map
+		return buildCheckStateMap(treeItems.value, getNodeKey, isDisabled, currentCheckedKeys())
 	})
-
-	/* ------------------------------------------------------------------ */
-	/* 搜索裁剪：只保留命中节点及其祖先链                                  */
-	/* ------------------------------------------------------------------ */
-
-	function filterItems(items: TreeItem[], keyword: string): TreeItem[] {
-		const result: TreeItem[] = []
-		for (const item of items) {
-			const children = filterItems(item.children, keyword)
-			const label = getLabel(item.node).toLowerCase()
-			const hit = label.indexOf(keyword) >= 0
-			if (hit || children.length > 0) {
-				result.push({
-					node: item.node,
-					children: children
-				})
-			}
-		}
-		return result
-	}
 
 	/* ------------------------------------------------------------------ */
 	/* 拍平为可见行                                                        */
@@ -1039,8 +884,8 @@
 	const visibleRows = computed(() => {
 		const keyword = searchKeyword.value.trim().toLowerCase()
 		const items = keyword === '' ?
-			toItems(props.data) :
-			filterItems(toItems(props.data), keyword)
+			treeItems.value :
+			filterItems(treeItems.value, getLabel, keyword)
 
 		// 用 Set 做存在性查找，避免逐节点 indexOf 造成的 O(n²)
 		const expanded = new Set<string>(currentExpandedKeys())
@@ -1063,29 +908,18 @@
 			const label = getLabel(node)
 			const disabled = isDisabled(node)
 
-			// 层级路径：由根节点到当前节点的 label / id 依次拼接
-			const pathLabels = parentCtx.labels.concat([label])
-			const pathKeys = parentCtx.keys.concat([key])
-			const path = pathLabels.join(' / ')
-			const parentPath = parentCtx.labels.length > 0 ? parentCtx.labels.join(' / ') : ''
-			// 直接父级：id / 路径 / 原始节点
-			const parentKey = parentCtx.keys.length > 0 ? parentCtx.keys[parentCtx.keys.length - 1] : ''
-			const parentKeys = parentCtx.keys.slice()
-			const parentLabel = parentCtx.labels.length > 0 ? parentCtx.labels[parentCtx.labels.length - 1] : ''
+			// 层级路径与直接父级信息由 tree-utils.buildPathInfo 统一推导
+			const pathInfo = buildPathInfo(parentCtx, key, label)
+			const pathLabels = pathInfo.pathLabels
+			const pathKeys = pathInfo.pathKeys
 
-			let before = label
-			let match = ''
-			let after = ''
-			if (keyword !== '') {
-				const index = label.toLowerCase().indexOf(keyword)
-				if (index >= 0) {
-					before = label.substring(0, index)
-					match = label.substring(index, index + keyword.length)
-					after = label.substring(index + keyword.length)
-				}
-			}
+			// 关键字命中：拆成「命中前 / 命中 / 命中后」三段，供高亮渲染
+			const labelMatch = splitLabelByKeyword(label, keyword)
+			const before = labelMatch.before
+			const match = labelMatch.match
+			const after = labelMatch.after
 
-			// 搜索态下自动展开全部路径，手动态按 expandedKeys 展开
+			// 搜索态下自动展开全部路径，手动状态按 expandedKeys 展开
 			const isExpanded = keyword !== '' ? true : expanded.has(key)
 			const state = checkStateMap.value.get(key)
 			const checked = state != null ? state.checked : false
@@ -1107,14 +941,14 @@
 				disabled: disabled,
 				selectable: selectable,
 				// 层级路径
-				path: path,
+				path: pathInfo.path,
 				pathLabels: pathLabels,
 				pathKeys: pathKeys,
 				// 直接父级信息
-				parentKey: parentKey,
-				parentKeys: parentKeys,
-				parentLabel: parentLabel,
-				parentPath: parentPath,
+				parentKey: pathInfo.parentKey,
+				parentKeys: pathInfo.parentKeys,
+				parentLabel: pathInfo.parentLabel,
+				parentPath: pathInfo.parentPath,
 				parentNode: parentCtx.node,
 				before: before,
 				match: match,
@@ -1192,7 +1026,7 @@
 		// 半选态与未勾选都视为「勾选」，已勾选则取消
 		const next = !row.checked
 		const keys: string[] = []
-		collectSelfAndDescendantKeys(row.node, keys)
+		collectSelfAndDescendantKeys(row.node, getNodeKey, getChildren, isDisabled, keys)
 		const set = new Set<string>(currentCheckedKeys())
 		for (const key of keys) {
 			if (next) {
@@ -1355,7 +1189,7 @@
 
 	/** 展开全部节点 */
 	function expandAll(): void {
-		const keys = collectParentKeys(props.data)
+		const keys = collectParentKeys(props.data, getNodeKey, getChildren)
 		innerExpandedKeys.value = keys
 		emit('expand', {
 			key: '',

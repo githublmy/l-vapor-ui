@@ -59,6 +59,7 @@
 	border-width: 2px;
 	border-style: solid;
 	border-color: var(--vapor-tree-loading-track, #{$vapor-border});
+	border-top-color: var(--vapor-tree-primary, #{$vapor-color-primary});
 	animation-name: vapor-tree-loading-spin;
 	animation-duration: 0.8s;
 	animation-timing-function: linear;
@@ -271,6 +272,7 @@
 
 	.vapor-tree__spinner-ring {
 		border-color: var(--vapor-tree-loading-track-dark, #{$vapor-border-dark});
+		border-top-color: var(--vapor-tree-primary-dark, #{$vapor-color-primary-dark});
 	}
 
 	.vapor-tree__empty-text {

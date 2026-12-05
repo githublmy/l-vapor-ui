@@ -24,6 +24,8 @@
 	 * }
 	 */
 
+	import { joinClasses } from '../../utils/style'
+
 	type TextType = 'default' | 'primary' | 'success' | 'warning' | 'error'
 	type TextSize = 'mini' | 'small' | 'medium' | 'large'
 	type TextDecoration = 'none' | 'underline' | 'line-through'
@@ -145,11 +147,7 @@
 			classes.push(`vapor-text__inner--${props.decoration}`)
 		}
 		// 蒸汽模式样式不继承：customClass 需合并进内部文字节点，自定义配色才会作用于实际文字
-		if (props.customClass != '') {
-			// concat 而非 push：兼容个别平台以数组形态传入的情况（展开一层，避免 join 时被逗号拼接）
-			return classes.concat([props.customClass]).join(' ')
-		}
-		return classes.join(' ')
+		return joinClasses(classes, props.customClass)
 	})
 
 	const rootClass = computed<string>(() => {
@@ -163,10 +161,7 @@
 		if (props.decoration != 'none') {
 			classes.push(`vapor-text--${props.decoration}`)
 		}
-		if (props.customClass != '') {
-			return classes.concat([props.customClass]).join(' ')
-		}
-		return classes.join(' ')
+		return joinClasses(classes, props.customClass)
 	})
 
 	// 自定义颜色优先级高于 type 配色，使用内联 style 保证生效

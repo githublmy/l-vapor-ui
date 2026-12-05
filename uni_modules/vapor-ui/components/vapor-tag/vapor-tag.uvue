@@ -22,6 +22,8 @@
 	 * }
 	 */
 
+	import { joinClasses } from '../../utils/style'
+
 	type TagType = 'primary' | 'success' | 'warning' | 'danger' | 'info'
 	type TagSize = 'mini' | 'small' | 'medium' | 'large'
 
@@ -118,12 +120,7 @@
 		if (props.round) {
 			classes.push('vapor-tag--round')
 		}
-		if (props.customClass != '') {
-			// customClass 支持空格分隔的多个类名；
-			// 用 concat 而非 push，是为了兼容个别平台以数组形态传入的情况（展开一层，避免 join 时被逗号拼接）
-			return classes.concat([props.customClass]).join(' ')
-		}
-		return classes.join(' ')
+		return joinClasses(classes, props.customClass)
 	})
 
 	// 内部 text 不继承父级样式，需独立携带尺寸与配色类

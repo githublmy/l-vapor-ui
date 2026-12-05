@@ -18,6 +18,7 @@
 	 */
 
 	import { iconGlyphs } from './icons'
+	import { joinClasses, normalizeSize } from '../../utils/style'
 
 	type IconType = 'default' | 'primary' | 'success' | 'warning' | 'danger' | 'info'
 
@@ -90,34 +91,11 @@
 			// 不依赖外部样式类通道（蒸汽模式样式隔离 2.0 下外部 class 传不进来）
 			classes.push('vapor-icon--on-bg')
 		}
-		if (props.customClass != '') {
-			// customClass 支持空格分隔的多个类名；
-			// 用 concat 而非 push，是为了兼容个别平台以数组形态传入的情况（展开一层，避免 join 时被逗号拼接）
-			return classes.concat([props.customClass]).join(' ')
-		}
-		return classes.join(' ')
+		return joinClasses(classes, props.customClass)
 	})
 
-	/**
-	 * 尺寸归一化：数字按 px 处理，纯数字字符串同样按 px 处理，
-	 * 带单位的字符串（"20px" / "2rem" / "30rpx"）原样透传给 CSS。
-	 */
-	function normalizeSize(raw : number | string) : string {
-		if (typeof raw == 'number') {
-			return raw > 0 ? raw + 'px' : ''
-		}
-		const text = raw.trim()
-		if (text == '') {
-			return ''
-		}
-		// 纯数字按像素处理，兼容 size="24" 的写法
-		if (/^[0-9]+(\.[0-9]+)?$/.test(text)) {
-			const num = parseFloat(text)
-			return num > 0 ? num + 'px' : ''
-		}
-		// 带单位的写法原样透传
-		return text
-	}
+	// 尺寸归一化见 utils/style.ts 的 normalizeSize：
+	// 数字与纯数字字符串按 px 处理，带单位的字符串原样透传。
 
 	// 尺寸与自定义颜色走内联样式：
 	// 蒸汽模式下 text 的 font-size 与 color 不继承父级，必须落在 text 节点自身；

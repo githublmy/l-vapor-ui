@@ -46,6 +46,7 @@
 	 */
 
 	import VaporIcon from '../vapor-icon/vapor-icon.uvue'
+	import { joinClasses } from '../../utils/style'
 
 	type Props = {
 		/**
@@ -167,13 +168,7 @@
 	const slots = useSlots()
 
 	const rootClass = computed<string>(() => {
-		const classes: string[] = []
-		if (props.customClass != '') {
-			// customClass 支持空格分隔的多个类名；
-			// 用 concat 而非 push，是为了兼容个别平台以数组形态传入的情况（展开一层，避免 join 时被逗号拼接）
-			return classes.concat([props.customClass]).join(' ')
-		}
-		return classes.join(' ')
+		return joinClasses([], props.customClass)
 	})
 
 	function onClick(event : UniPointerEvent) {

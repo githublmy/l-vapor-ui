@@ -79,6 +79,7 @@
 	 */
 
 	import VaporIcon from '../vapor-icon/vapor-icon.uvue'
+	import { joinClasses, normalizeSize } from '../../utils/style'
 
 	type Props = {
 		/**
@@ -354,11 +355,7 @@
 		} else if (props.readonly) {
 			classes.push('vapor-input--readonly')
 		}
-		if (props.customClass != '') {
-			// customClass 支持空格分隔的多个类名，用 concat 兼容个别平台以数组形态传入的情况
-			return classes.concat([props.customClass]).join(' ')
-		}
-		return classes.join(' ')
+		return joinClasses(classes, props.customClass)
 	})
 
 	const fieldClass = computed<string>(() => {
@@ -368,10 +365,7 @@
 		} else if (props.readonly) {
 			classes.push('vapor-input__field--readonly')
 		}
-		if (props.customInputClass != '') {
-			return classes.concat([props.customInputClass]).join(' ')
-		}
-		return classes.join(' ')
+		return joinClasses(classes, props.customInputClass)
 	})
 
 	/**
@@ -379,21 +373,8 @@
 	 * 带单位的字符串（"64px" / "50%" / "2rem"）原样透传给 CSS。
 	 */
 	const labelStyle = computed(() => {
-		const raw = props.labelWidth
-		if (typeof raw == 'number') {
-			return raw > 0 ? { width: raw + 'px' } : {}
-		}
-		const text = raw.trim()
-		if (text == '') {
-			return {}
-		}
-		// 纯数字按像素处理，兼容 label-width="64" 的写法
-		if (/^[0-9]+(\.[0-9]+)?$/.test(text)) {
-			const num = parseFloat(text)
-			return num > 0 ? { width: num + 'px' } : {}
-		}
-		// 带单位的写法原样透传
-		return { width: text }
+		const width = normalizeSize(props.labelWidth)
+		return width != '' ? { width: width } : {}
 	})
 
 	/** 常态边框色：内联覆盖，避免依赖 CSS 变量注入 */
