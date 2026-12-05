@@ -1,12 +1,12 @@
 import { defineConfig } from 'vitepress'
 
-// GitHub Pages 项目站点挂在仓库子路径下（https://<user>.github.io/l-vapor-ui/）
+// GitHub Pages 项目站点挂在仓库子路径下（https://<user>.github.io/vapor-ui/）
 export default defineConfig({
   title: 'vapor-ui',
   description: '面向 uni-app x 蒸汽（Vapor）模式的组件库',
-  base: '/l-vapor-ui/',
+  base: '/vapor-ui/',
   lang: 'zh-CN',
-  head: [['link', { rel: 'icon', href: '/l-vapor-ui/favicon.svg', type: 'image/svg+xml' }]],
+  head: [['link', { rel: 'icon', href: '/vapor-ui/favicon.svg', type: 'image/svg+xml' }]],
   themeConfig: {
     nav: [
       { text: '指南', link: '/guide/getting-started', activeMatch: '/guide/' },
@@ -47,7 +47,7 @@ export default defineConfig({
         }
       ]
     },
-    socialLinks: [{ icon: 'github', link: 'https://github.com/githublmy/l-vapor-ui' }],
+    socialLinks: [{ icon: 'github', link: 'https://github.com/githublmy/vapor-ui' }],
     outline: { level: [2, 3], label: '本页目录' },
     docFooter: { prev: '上一篇', next: '下一篇' },
     lastUpdated: { text: '最后更新于' },

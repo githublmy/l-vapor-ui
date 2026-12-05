@@ -58,4 +58,4 @@
 
 ## 许可
 
-[MIT](https://github.com/githublmy/l-vapor-ui/blob/main/LICENSE)
+[MIT](https://github.com/githublmy/vapor-ui/blob/main/LICENSE)

@@ -10,7 +10,7 @@
     "组件库",
     "iconfont"
 ],
-  "repository": "https://github.com/githublmy/l-vapor-ui",
+  "repository": "https://github.com/githublmy/vapor-ui",
   "engines": {
     "HBuilderX": "^5.38",
     "uni-app-x": "^5.31",

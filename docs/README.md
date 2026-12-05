@@ -46,4 +46,4 @@ docs/
 
 ## base 路径
 
-`config.mts` 的 `base` 设为 `/l-vapor-ui/`，与 GitHub Pages 项目站点地址 `https://<user>.github.io/l-vapor-ui/` 对应。若仓库名变更，需同步修改 `base` 与 `head` 中的 favicon 路径。
+`config.mts` 的 `base` 设为 `/vapor-ui/`，与 GitHub Pages 项目站点地址 `https://<user>.github.io/vapor-ui/` 对应。若仓库名变更，需同步修改 `base` 与 `head` 中的 favicon 路径。
