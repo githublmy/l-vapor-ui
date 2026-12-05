@@ -1,79 +1,79 @@
 {
-  "id": "vapor-ui",
-  "displayName": "vapor-ui 蒸汽模式组件库",
-  "version": "1.0.0",
-  "description": "面向 uni-app x 蒸汽模式的组件库示例，包含按钮、文本、标签、卡片、单元格、树形视图、输入框、图标等组件。",
-  "keywords": [
-    "uni-app-x",
-    "vapor",
-    "蒸汽模式",
-    "组件库",
-    "iconfont"
-],
-  "repository": "https://github.com/githublmy/vapor-ui",
-  "engines": {
-    "HBuilderX": "^5.38",
-    "uni-app-x": "^5.31",
-    "uni-app": ""
-  },
-  "dcloudext": {
-    "type": "component-vue",
-    "darkmode": "√",
-    "i18n": "x",
-    "widescreen": "x",
-    "sale": {
-      "regular": {
-        "price": "0.00"
-      },
-      "sourcecode": {
-        "price": "0.00"
-      }
-    },
-    "contact": {
-      "qq": ""
-    },
-    "declaration": {
-      "ads": "无",
-      "data": "无",
-      "permissions": "无"
-    },
-    "npmurl": "",
-    "vapor": "√"
-  },
-  "uni_modules": {
-    "dependencies": [],
-    "encrypt": [],
-    "platforms": {
-      "cloud": {
-        "tcb": "x",
-        "aliyun": "x",
-        "alipay": "x"
-      },
-      "client": {
-        "uni-app-x": {
-          "web": {
-            "safari": "√",
-            "chrome": "√"
-          },
-          "app": {
-            "android": "√",
-            "ios": "√",
-            "harmony": "√"
-          },
-          "mp": {
-            "weixin": "√",
-            "alipay": "-"
-          }
-        }
-      }
-    },
-    "treeShaking": {
-      "app": {
-        "android": true,
-        "ios": true,
-        "harmony": true
-      },
-      "web": true
-    }
-  }
+	"id": "vapor-ui",
+	"displayName": "vapor-ui 蒸汽模式组件库",
+	"version": "1.0.1",
+	"description": "面向 uni-app x 蒸汽模式的组件库示例，包含按钮、文本、标签、卡片、单元格、树形视图、输入框、图标等组件。",
+	"keywords": [
+        "uni-app-x",
+        "vapor",
+        "蒸汽模式",
+        "组件库",
+        "iconfont"
+    ],
+	"repository": "https://github.com/githublmy/vapor-ui",
+	"engines": {
+		"HBuilderX": "^5.38",
+		"uni-app-x": "^5.31",
+		"uni-app": ""
+	},
+	"dcloudext": {
+		"type": "component-vue",
+		"darkmode": "√",
+		"i18n": "x",
+		"widescreen": "x",
+		"sale": {
+			"regular": {
+				"price": "0.00"
+			},
+			"sourcecode": {
+				"price": "0.00"
+			}
+		},
+		"contact": {
+			"qq": ""
+		},
+		"declaration": {
+			"ads": "无",
+			"data": "无",
+			"permissions": "无"
+		},
+		"npmurl": "",
+		"vapor": "√"
+	},
+	"uni_modules": {
+		"dependencies": [],
+		"encrypt": [],
+		"platforms": {
+			"cloud": {
+				"tcb": "x",
+				"aliyun": "x",
+				"alipay": "x"
+			},
+			"client": {
+				"uni-app-x": {
+					"web": {
+						"safari": "√",
+						"chrome": "√"
+					},
+					"app": {
+						"android": "√",
+						"ios": "√",
+						"harmony": "√"
+					},
+					"mp": {
+						"weixin": "√",
+						"alipay": "-"
+					}
+				}
+			}
+		},
+		"treeShaking": {
+			"app": {
+				"android": true,
+				"ios": true,
+				"harmony": true
+			},
+			"web": true
+		}
+	}
 }
