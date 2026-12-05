@@ -1,311 +1,251 @@
 <template>
-	<view class="pg">
-		<!-- 左侧固定组件列表 -->
-		<view class="pg-side">
-			<view class="pg-brand">
-				<view class="pg-brand-logo">
-					<vapor-icon name="thunderbolt" :size="20" type="primary"></vapor-icon>
-				</view>
-				<view class="pg-brand-text">
-					<text class="pg-brand-title">vapor-ui</text>
-					<text class="pg-brand-sub">组件演示</text>
-				</view>
+	<view class="home">
+		<!-- 品牌头部 -->
+		<view class="hero">
+			<view class="hero-logo">
+				<vapor-icon name="thunderbolt" :size="24" type="primary"></vapor-icon>
 			</view>
-
-			<view class="pg-nav">
-				<view
-					class="pg-nav-item"
-					:class="{ 'pg-nav-item--active': current === idx }"
-					hover-class="pg-nav-item--hover"
-					:hover-stay-time="100"
-					v-for="(item, idx) in navList"
-					:key="item.name"
-					@click="select(idx)"
-				>
-					<view class="pg-nav-icon">
-						<vapor-icon :name="item.icon" :size="18" :type="current === idx ? 'primary' : 'info'"></vapor-icon>
-					</view>
-					<text class="pg-nav-name">{{ item.name }}</text>
-				</view>
-			</view>
-
-			<view class="pg-side-foot">
-				<text class="pg-side-foot-text">uni-app x 蒸汽模式</text>
+			<text class="hero-title">vapor-ui</text>
+			<text class="hero-sub">uni-app x 蒸汽模式组件库</text>
+			<view class="hero-meta">
+				<text class="hero-meta-text">8 个组件</text>
+				<text class="hero-meta-dot">·</text>
+				<text class="hero-meta-text">599 个图标字形</text>
 			</view>
 		</view>
 
-		<!-- 右侧固定预览区：点左侧就地切换，不跳页 -->
-		<view class="pg-main">
-			<view class="pg-main-head">
-				<text class="pg-main-title">{{ navList[current].title }}</text>
-				<text class="pg-main-desc">{{ navList[current].desc }}</text>
+		<!-- 分组标题 -->
+		<view class="section">
+			<text class="section-title">组件</text>
+			<text class="section-desc">点击进入各组件的用法演示</text>
+		</view>
+
+		<!-- 组件入口 -->
+		<view class="entry-list">
+			<view class="entry" hover-class="entry--hover" :hover-stay-time="100" v-for="item in componentList"
+				:key="item.url" @click="goPage(item.url)">
+				<view class="entry-icon">
+					<vapor-icon :name="item.icon" :size="20" type="primary"></vapor-icon>
+				</view>
+				<view class="entry-main">
+					<text class="entry-title">{{ item.name }}</text>
+					<text class="entry-desc">{{ item.desc }}</text>
+				</view>
+				<view class="entry-arrow">
+					<vapor-icon name="right" :size="16" type="info"></vapor-icon>
+				</view>
 			</view>
-			<scroll-view class="pg-stage" scroll-y>
-				<component :is="demoMap[current]"></component>
-			</scroll-view>
 		</view>
 	</view>
 </template>
 
 <script setup lang="ts">
-	// 演示块组件：每个组件的用法演示抽成独立块，供首页 playground 就地切换
-	import DemoButton from '../../demo/components/demo-button.uvue'
-	import DemoText from '../../demo/components/demo-text.uvue'
-	import DemoTag from '../../demo/components/demo-tag.uvue'
-	import DemoCard from '../../demo/components/demo-card.uvue'
-	import DemoCell from '../../demo/components/demo-cell.uvue'
-	import DemoTree from '../../demo/components/demo-tree.uvue'
-	import DemoInput from '../../demo/components/demo-input.uvue'
-	import DemoIcon from '../../demo/components/demo-icon.uvue'
-
-	type NavItem = {
-		name: string
-		title: string
-		desc: string
-		icon: string
-		demo: Component
+	type ComponentItem = {
+		name : string
+		desc : string
+		icon : string
+		url : string
 	}
 
-	const navList: NavItem[] = [
-		{ name: 'Button', title: 'vapor-button 按钮', desc: '实心 / 朴素 / 虚线 / 柔和 / 文字五种变体，四档尺寸，支持图标与禁用加载态', icon: 'thunderbolt', demo: DemoButton },
-		{ name: 'Text', title: 'vapor-text 文本', desc: '语义色与字号档位，加粗、装饰线、前后缀、超行省略', icon: 'read', demo: DemoText },
-		{ name: 'Tag', title: 'vapor-tag 标签', desc: '五档语义色，朴素与实心两种风格，胶囊圆角', icon: 'tag', demo: DemoTag },
-		{ name: 'Card', title: 'vapor-card 卡片', desc: '标题、副标题、边框阴影与点击态，页头 / 内容 / 页尾插槽', icon: 'idcard', demo: DemoCard },
-		{ name: 'Cell', title: 'vapor-cell 单元格', desc: '标题、内容值、说明文字与跳转箭头，标题 / 说明 / 内容值插槽', icon: 'menu', demo: DemoCell },
-		{ name: 'Tree', title: 'vapor-tree 树形视图', desc: '展开收起、单选高亮、复选多选与半选、搜索定位、节点禁用', icon: 'deploymentunit', demo: DemoTree },
-		{ name: 'Input', title: 'vapor-input 输入框', desc: '标签、前后缀与图标、清除按钮、密码切换、禁用只读、三种外观', icon: 'edit', demo: DemoInput },
-		{ name: 'Icon', title: 'vapor-icon 图标', desc: '内置 599 个 iconfont 字形，尺寸、语义色与自定义颜色', icon: 'appstore', demo: DemoIcon }
+	const componentList : ComponentItem[] = [
+		{ name: 'vapor-button 按钮', desc: '实心 / 朴素 / 虚线等变体与图标', icon: 'thunderbolt', url: '/pages/component/button/button' },
+		{ name: 'vapor-text 文本', desc: '字号、颜色、加粗与超长省略', icon: 'read', url: '/pages/component/text/text' },
+		{ name: 'vapor-tag 标签', desc: '多色状态标记与朴素样式', icon: 'tag', url: '/pages/component/tag/tag' },
+		{ name: 'vapor-card 卡片', desc: '带标题、副标题与自定义内容', icon: 'idcard', url: '/pages/component/card/card' },
+		{ name: 'vapor-cell 单元格', desc: '列表项、说明文字与跳转箭头', icon: 'menu', url: '/pages/component/cell/cell' },
+		{ name: 'vapor-tree 树形视图', desc: '树形数据、展开收起与勾选', icon: 'deploymentunit', url: '/pages/component/tree/tree' },
+		{ name: 'vapor-input 输入框', desc: '标签、前后缀、密码与清除', icon: 'edit', url: '/pages/component/input/input' },
+		{ name: 'vapor-icon 图标', desc: '字体图标字形、尺寸与配色', icon: 'appstore', url: '/pages/component/icon/icon' }
 	]
 
-	// demoMap 与 navList 同序，供 <component :is> 就地渲染
-	const demoMap: Component[] = navList.map((it) => it.demo)
-
-	const current = ref<number>(0)
-
-	function select(idx: number) {
-		current.value = idx
+	function goPage(url : string) {
+		uni.navigateTo({
+			url: url
+		})
 	}
 </script>
 
 <style lang="scss">
 	/*
-	 * Playground 布局：左侧固定组件列表（不随内容滚动），右侧固定预览区。
-	 * 根节点撑满视口高，内部各自滚动；蒸汽模式禁用后代选择器，
-	 * 所有样式一律单类名，靠 BEM 前缀区分。
+	 * 首页配色沿用组件库 theme.scss 的色值，保证演示站与组件观感一致：
+	 * 品牌蓝 #2563eb（primary-text）、浅蓝底 #ecf5ff（primary-light）、
+	 * 文字 #303133 / #6d7077、描边 #e4e7ed。
+	 * 深色模式取 theme.scss 的深色档（#f1f5f9 / #94a3b8 / #1a1e24）。
 	 */
-	.pg {
-		flex-direction: row;
-		width: 100%;
-		height: 100vh;
+
+	/* 页面底色：卡片为白底，浅灰底衬托出层次；深色模式用同一套变量切换 */
+	.home {
+		flex-direction: column;
 		background-color: #f5f6f8;
-	}
-
-	/* ============ 左侧列表 ============ */
-	.pg-side {
-		flex-direction: column;
-		width: 240px;
-		flex-shrink: 0;
-		height: 100vh;
-		background-color: #ffffff;
-		border-right-width: 1px;
-		border-right-style: solid;
-		border-right-color: #e4e7ed;
-	}
-
-	.pg-brand {
-		flex-direction: row;
-		align-items: center;
 		padding: 16px;
-		border-bottom-width: 1px;
-		border-bottom-style: solid;
-		border-bottom-color: #e4e7ed;
+		padding-bottom: 32px;
 	}
 
-	.pg-brand-logo {
+	/* ============ 品牌头部 ============ */
+	/* uni-app x 的 linear-gradient 不支持角度值（135deg 会编译告警），只认方向关键字 */
+	.hero {
+		flex-direction: column;
+		align-items: flex-start;
+		border-radius: 18px;
+		padding: 20px;
+		background-image: linear-gradient(to right, #2563eb 0%, #1d4ed8 100%);
+	}
+
+	.hero-logo {
 		flex-direction: row;
 		align-items: center;
 		justify-content: center;
-		width: 36px;
-		height: 36px;
-		border-radius: 10px;
-		background-color: #ecf5ff;
-	}
-
-	.pg-brand-text {
-		flex-direction: column;
-		margin-left: 10px;
-	}
-
-	.pg-brand-title {
-		font-size: 16px;
-		line-height: 22px;
-		font-weight: 700;
-		color: #303133;
-	}
-
-	.pg-brand-sub {
-		margin-top: 2px;
-		font-size: 11px;
-		line-height: 16px;
-		color: #6d7077;
-	}
-
-	.pg-nav {
-		flex: 1;
-		flex-direction: column;
-		padding: 8px;
-	}
-
-	.pg-nav-item {
-		flex-direction: row;
-		align-items: center;
-		margin-bottom: 4px;
-		border-radius: 10px;
-		padding: 10px 12px;
-	}
-
-	/* 选中态：浅蓝底 + 左侧强调，与组件库 primary-light 呼应 */
-	.pg-nav-item--active {
-		background-color: #ecf5ff;
-	}
-
-	.pg-nav-item--hover {
-		background-color: #f2f8ff;
-	}
-
-	.pg-nav-icon {
-		flex-direction: row;
-		align-items: center;
-		justify-content: center;
-		width: 24px;
-		height: 24px;
-	}
-
-	.pg-nav-name {
-		margin-left: 10px;
-		font-size: 14px;
-		line-height: 20px;
-		color: #303133;
-	}
-
-	/* 选中项文字用主题色：类名叠加在根节点，权重高于基础 .pg-nav-name */
-	.pg-nav-item--active .pg-nav-name {
-		color: #2563eb;
-		font-weight: 600;
-	}
-
-	.pg-side-foot {
-		padding: 12px 16px;
-		border-top-width: 1px;
-		border-top-style: solid;
-		border-top-color: #e4e7ed;
-	}
-
-	.pg-side-foot-text {
-		font-size: 11px;
-		line-height: 16px;
-		color: #909399;
-	}
-
-	/* ============ 右侧预览区 ============ */
-	.pg-main {
-		flex: 1;
-		flex-direction: column;
-		height: 100vh;
-		min-width: 0;
-	}
-
-	.pg-main-head {
-		flex-direction: column;
-		padding: 16px 20px;
+		width: 44px;
+		height: 44px;
+		border-radius: 12px;
 		background-color: #ffffff;
-		border-bottom-width: 1px;
-		border-bottom-style: solid;
-		border-bottom-color: #e4e7ed;
 	}
 
-	.pg-main-title {
-		font-size: 18px;
-		line-height: 26px;
+	.hero-title {
+		margin-top: 14px;
+		font-size: 26px;
+		line-height: 34px;
+		font-weight: 700;
+		color: #ffffff;
+	}
+
+	.hero-sub {
+		margin-top: 4px;
+		font-size: 14px;
+		line-height: 22px;
+		color: #dbe7ff;
+	}
+
+	.hero-meta {
+		flex-direction: row;
+		align-items: center;
+		margin-top: 12px;
+	}
+
+	.hero-meta-text {
+		font-size: 12px;
+		line-height: 18px;
+		color: #c7d9ff;
+	}
+
+	.hero-meta-dot {
+		margin-left: 6px;
+		margin-right: 6px;
+		font-size: 12px;
+		line-height: 18px;
+		color: #c7d9ff;
+	}
+
+	/* ============ 分组标题 ============ */
+	.section {
+		flex-direction: row;
+		align-items: center;
+		margin-top: 24px;
+		margin-bottom: 10px;
+	}
+
+	.section-title {
+		font-size: 16px;
+		line-height: 24px;
 		font-weight: 600;
 		color: #303133;
 	}
 
-	.pg-main-desc {
-		margin-top: 4px;
+	.section-desc {
+		margin-left: 8px;
 		font-size: 12px;
 		line-height: 18px;
 		color: #6d7077;
 	}
 
-	/* 预览舞台：内容超出时在右侧区域内滚动，左侧列表保持不动 */
-	.pg-stage {
+	/* ============ 组件入口 ============ */
+	.entry-list {
+		flex-direction: column;
+	}
+
+	.entry {
+		flex-direction: row;
+		align-items: center;
+		margin-bottom: 10px;
+		border-radius: 14px;
+		border-width: 1px;
+		border-style: solid;
+		border-color: #e4e7ed;
+		background-color: #ffffff;
+		padding: 14px;
+	}
+
+	/* 按下态：卡片底色比图标块更浅，避免两者同色导致图标块失去层次 */
+	.entry--hover {
+		background-color: #f2f8ff;
+	}
+
+	.entry-icon {
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+		width: 38px;
+		height: 38px;
+		border-radius: 10px;
+		background-color: #ecf5ff;
+	}
+
+	.entry-main {
 		flex: 1;
-		height: 0;
+		flex-direction: column;
+		margin-left: 12px;
+	}
+
+	.entry-title {
+		font-size: 15px;
+		line-height: 22px;
+		font-weight: 600;
+		color: #303133;
+	}
+
+	.entry-desc {
+		margin-top: 2px;
+		font-size: 12px;
+		line-height: 18px;
+		color: #6d7077;
+	}
+
+	.entry-arrow {
+		flex-direction: row;
+		align-items: center;
+		margin-left: 8px;
 	}
 
 	/* ============ 深色模式 ============ */
 	@media (prefers-color-scheme: dark) {
-		.pg {
+		.home {
 			background-color: #0f1216;
 		}
 
-		.pg-side {
+		.entry {
+			border-color: #2a2f36;
 			background-color: #1a1e24;
-			border-right-color: #2a2f36;
 		}
 
-		.pg-brand {
-			border-bottom-color: #2a2f36;
-		}
-
-		.pg-brand-logo {
-			background-color: #1c2a44;
-		}
-
-		.pg-brand-title {
-			color: #f1f5f9;
-		}
-
-		.pg-brand-sub {
-			color: #94a3b8;
-		}
-
-		.pg-nav-item--active {
+		.entry--hover {
 			background-color: #1d2634;
 		}
 
-		.pg-nav-item--hover {
-			background-color: #232a36;
+		.entry-icon {
+			background-color: #1c2a44;
 		}
 
-		.pg-nav-name {
+		.section-title {
 			color: #f1f5f9;
 		}
 
-		.pg-nav-item--active .pg-nav-name {
-			color: #60a5fa;
-		}
-
-		.pg-side-foot {
-			border-top-color: #2a2f36;
-		}
-
-		.pg-side-foot-text {
-			color: #6b7280;
-		}
-
-		.pg-main-head {
-			background-color: #1a1e24;
-			border-bottom-color: #2a2f36;
-		}
-
-		.pg-main-title {
-			color: #f1f5f9;
-		}
-
-		.pg-main-desc {
+		.section-desc,
+		.entry-desc {
 			color: #94a3b8;
+		}
+
+		.entry-title {
+			color: #f1f5f9;
 		}
 	}
 </style>
