@@ -25,6 +25,13 @@
 				placeholder="带标签与清除按钮"></vapor-input>
 		</view>
 
+		<text class="demo-hint">密码框右侧的眼睛图标可点击切换明文 / 密文，用 password-toggle 关闭</text>
+
+		<view class="demo-block">
+			<vapor-input v-model="passwordToggleText" password :password-toggle="false"
+				placeholder="不显示眼睛图标（password-toggle=false）"></vapor-input>
+		</view>
+
 		<text class="demo-section-title">禁用与只读</text>
 
 		<view class="demo-block">
@@ -128,6 +135,7 @@
 	const text = ref<string>('')
 	const clearText = ref<string>('')
 	const passwordText = ref<string>('')
+	const passwordToggleText = ref<string>('')
 	const passwordLabelText = ref<string>('')
 	const disabledText = ref<string>('不可编辑')
 	const readonlyText = ref<string>('只读内容')

@@ -22,7 +22,7 @@
 			:class="fieldClass"
 			:value="props.modelValue"
 			:type="props.type"
-			:password="props.password"
+			:password="isMasked"
 			:placeholder="props.placeholder"
 			placeholder-class="vapor-input--placeholder"
 			:disabled="isDisabled"
@@ -43,6 +43,14 @@
 			@touchstart.stop
 			v-if="showClear" @click="onClear">
 			<vapor-icon name="close" :size="clearIconSize" type="info" />
+		</view>
+
+		<!-- 密码明文切换：右侧眼睛图标，点击在密文 / 明文之间切换 -->
+		<view class="vapor-input__password-toggle" v-if="showPasswordToggle"
+			:hover-class="props.disabled || props.readonly ? 'none' : 'vapor-input__password-toggle--hover'"
+			@touchstart.stop @click="onTogglePassword">
+			<!-- 密文时显示睁开的眼睛（点击可见），明文时显示闭眼（点击隐藏） -->
+			<vapor-icon :name="showPassword ? 'eye-close' : 'eye'" :size="passwordIconSize" type="info" />
 		</view>
 
 		<!-- 后缀内容 -->
@@ -88,6 +96,11 @@
 		 * @default false
 		 */
 		password? : boolean
+		/**
+		 * @description 密码输入框是否显示「明文 / 密文」切换图标（仅 password 为 true 时生效）：显示时右侧有眼睛图标，点击在密文与明文之间切换
+		 * @default true
+		 */
+		passwordToggle? : boolean
 		/**
 		 * @description 占位文案
 		 * @default ""
@@ -214,6 +227,7 @@
 		modelValue: '',
 		type: 'text',
 		password: false,
+		passwordToggle: true,
 		placeholder: '',
 		disabled: false,
 		readonly: false,
@@ -305,6 +319,11 @@
 		return iconSizeOf(props.size, 14, 15, 18, 20)
 	})
 
+	/** 密码明文切换的眼睛图标尺寸（eye 字形墨迹宽 0.85em、高 0.64em，与清除叉号取同一档） */
+	const passwordIconSize = computed<number>(() => {
+		return iconSizeOf(props.size, 14, 15, 18, 20)
+	})
+
 	/** 原生输入框是否处于不可编辑状态（内置 input 无 readonly 属性，用 disabled 实现） */
 	const isDisabled = computed<boolean>(() => {
 		return props.disabled || props.readonly
@@ -313,6 +332,19 @@
 	/** 清除按钮是否展示 */
 	const showClear = computed<boolean>(() => {
 		return props.clearable && !props.disabled && !props.readonly && props.modelValue != ''
+	})
+
+	/** 当前是否以明文显示（密码框点击眼睛后为 true） */
+	const showPassword = ref<boolean>(false)
+
+	/** 是否按掩码显示：密码框且未切到明文 */
+	const isMasked = computed<boolean>(() => {
+		return props.password && !showPassword.value
+	})
+
+	/** 明文切换图标是否展示：仅密码框、开启切换、且可编辑 */
+	const showPasswordToggle = computed<boolean>(() => {
+		return props.password && props.passwordToggle && !props.disabled && !props.readonly
 	})
 
 	const rootClass = computed<string>(() => {
@@ -398,6 +430,14 @@
 		}
 		emit('update:modelValue', '')
 		emit('clear')
+	}
+
+	/** 点击眼睛图标：在密文 / 明文之间切换 */
+	function onTogglePassword() {
+		if (!showPasswordToggle.value) {
+			return
+		}
+		showPassword.value = !showPassword.value
 	}
 
 	/** 获取焦点 */

@@ -36,7 +36,7 @@
 | `vapor-card` | 卡片，支持 `title` / `subtitle` / `border` / `shadow` / `hover` |
 | `vapor-cell` | 单元格，支持 `title` / `value` / `label` / `isLink` / `hover` |
 | `vapor-tree-view` | 树形视图，支持展开收起 / 单选 / 复选多选与半选 / 搜索 / 禁用 / 加载态 |
-| `vapor-input` | 输入框，支持 `v-model` / `label` / `prefix` / `suffix` / `prefixIcon` / `suffixIcon` / `password` / `clearable` / `disabled` / `readonly` / `variant` / `size` |
+| `vapor-input` | 输入框，支持 `v-model` / `label` / `prefix` / `suffix` / `prefixIcon` / `suffixIcon` / `password` / `passwordToggle` / `clearable` / `disabled` / `readonly` / `variant` / `size` |
 | `vapor-icon` | 图标，内置 599 个 iconfont 字形，支持 `name` / `size` / `type` / `color` |
 
 ### vapor-button
@@ -233,6 +233,7 @@
 | `modelValue` | `string` | `''` | 绑定值，配合 `v-model` 使用 |
 | `type` | `string` | `'text'` | 输入类型，可选 `text` / `number` / `digit` / `idcard` / `tel` / `email` / `url` / `search` / `nickname` |
 | `password` | `boolean` | `false` | 是否为密码类型：输入内容以掩码显示（内置 `input` 的 `password` 属性，uni-app x 的 `type` 合法值不含 `password`） |
+| `passwordToggle` | `boolean` | `true` | 密码框是否显示「明文 / 密文」切换的眼睛图标：点击图标在密文与明文之间切换（仅 `password` 为 `true` 且非禁用 / 只读时生效） |
 | `placeholder` | `string` | `''` | 占位文案 |
 | `disabled` | `boolean` | `false` | 是否禁用 |
 | `readonly` | `boolean` | `false` | 是否只读：不可编辑，外观保持正常（与 `disabled` 的区别是不置灰） |
