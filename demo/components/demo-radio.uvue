@@ -22,23 +22,37 @@
 			</vapor-radio-group>
 		</view>
 
-		<text class="db-radio-title">按钮形态（type="button"，连体分段）</text>
+		<text class="db-radio-title">按钮形态（组级 type="button"，连体分段）</text>
 
 		<view class="db-radio-block">
-			<vapor-radio-group v-model="buttonValue" direction="row">
-				<vapor-radio value="daily" label="日报" type="button" />
-				<vapor-radio value="weekly" label="周报" type="button" />
-				<vapor-radio value="monthly" label="月报" type="button" />
+			<vapor-radio-group v-model="buttonValue" direction="row" type="button">
+				<vapor-radio value="daily" label="日报" />
+				<vapor-radio value="weekly" label="周报" />
+				<vapor-radio value="monthly" label="月报" />
 			</vapor-radio-group>
 		</view>
 
 		<text class="db-radio-info">当前值：{{ buttonValue || '（空）' }}</text>
+		<text class="db-radio-hint">组级 type 下发，组内单项自动跟随；首段左圆、末段右圆</text>
 
 		<view class="db-radio-block">
-			<vapor-radio-group v-model="buttonDisabledValue" direction="row">
-				<vapor-radio value="on" label="进行中" type="button" />
-				<vapor-radio value="off" label="已停用" type="button" disabled />
+			<vapor-radio-group v-model="buttonMixedValue" direction="row" type="button">
+				<vapor-radio value="a" label="保持按钮" />
+				<vapor-radio value="b" label="单项改回圆环" type="default" />
 			</vapor-radio-group>
+		</view>
+
+		<text class="db-radio-hint">单项 type 优先：第二项自身设了 default，组上的 button 对它不生效</text>
+
+		<view class="db-radio-block">
+			<vapor-radio-group v-model="buttonDisabledValue" direction="row" type="button">
+				<vapor-radio value="on" label="进行中" />
+				<vapor-radio value="off" label="已停用" disabled />
+			</vapor-radio-group>
+		</view>
+
+		<view class="db-radio-block">
+			<vapor-radio v-model="singleButtonChecked" label="独立一段（四个角都圆）" type="button" />
 		</view>
 
 		<text class="db-radio-title">独立使用（不在组内，v-model 为 boolean）</text>
@@ -111,7 +125,9 @@
 	const groupValue = ref<string>('daily')
 	const rowValue = ref<string>('0')
 	const buttonValue = ref<string>('daily')
+	const buttonMixedValue = ref<string>('a')
 	const buttonDisabledValue = ref<string>('on')
+	const singleButtonChecked = ref<boolean>(true)
 	const standaloneChecked = ref<boolean>(false)
 	const disabledValue = ref<string>('b')
 	const groupDisabledValue = ref<string>('x')
@@ -143,6 +159,13 @@
 		font-size: 14px;
 		line-height: 22px;
 		color: #606266;
+	}
+
+	.db-radio-hint {
+		font-size: 12px;
+		line-height: 18px;
+		color: #909399;
+		margin-bottom: 8px;
 	}
 
 	.db-radio-slot-text {

@@ -1,6 +1,6 @@
 ## 1.0.5 (2026-12-06)
 - 新增 vapor-checkbox 多选框与 vapor-checkbox-group 多选框组：`value` 标识单项、组的 `v-model` 绑定已选项的值数组，支持方形 / 圆形两种形状、禁用与组级禁用、`direction` / `wrap` 排列控制、4 档尺寸与 `themeColor` 定制，取值按原始值比对（`1` 与 `'1'` 视为两项）。
-- 新增 vapor-radio 单选框与 vapor-radio-group 单选框组：与多选框共用一套组通信机制（`utils/form-field.ts`），组的 `v-model` 绑定被选项的单值，支持禁用与组级禁用、4 档尺寸、`themeColor` 定制，以及 `type="button"` 的按钮形态（整项为一段连体按钮，选中填主题色、文案反白）。
+- 新增 vapor-radio 单选框与 vapor-radio-group 单选框组：与多选框共用一套组通信机制（`utils/form-field.ts`），组的 `v-model` 绑定被选项的单值，支持禁用与组级禁用、4 档尺寸、`themeColor` 定制，以及 `type="button"` 的按钮形态（整项为一段连体按钮，选中填主题色、文案反白，首末段补外侧圆角）；形态可设在组上由单项跟随，单项自身设置时以单项为准。
 - 新增 vapor-switch 开关：`v-model` 绑定 boolean，支持轨道内文案（`onText` / `offText`）、禁用、4 档尺寸，`onColor` / `offColor` / `thumbColor` 定制轨道与滑块颜色；滑块位置不依赖绝对定位，由组件按状态输出「滑块在前 / 文案在前」两种子树顺序实现。
 - 组与单项的选中态一律由绑定值推导，组件内部不另存状态；组通过 `provide` 暴露选中判断、开关回调与单项登记，通道名用字符串而非 `Symbol`（uni_modules 插件与宿主工程是两个模块实例，`Symbol` 身份不通用）。
 - 与 uni-app x 内置 checkbox / radio 源码对齐的行为：单项点击用 `@click.stop` 不冒泡；多选组输出的值数组按模板书写顺序排列；单选点已选中的项不取消选中。

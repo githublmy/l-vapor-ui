@@ -71,7 +71,8 @@
 		 */
 		size? : RadioSize
 		/**
-		 * @description 形态，可选 default（圆环单选，默认）/ button（按钮形态，整项是一段连体按钮）
+		 * @description 形态，可选 default（圆环单选，默认）/ button（按钮形态，整项是一段连体按钮）；
+		 * 未设置时跟随所属 vapor-radio-group 的 type，两者都未设置才是 default
 		 * @default "default"
 		 */
 		type? : RadioType
@@ -136,10 +137,25 @@
 	/** 找到所属组；不在组内时为 null，组件退化为独立的受控组件 */
 	const group = inject<FormGroupContext | null>(VAPOR_RADIO_GROUP_KEY, null)
 
-	// 登记自身到组，组据此把已选值数组排成模板书写顺序输出
+	// 登记自身到组：登记顺序即模板书写顺序，组据此排序输出、判断首末段。
+	// 组内数量会随着后面的单项登记而增长，因此「是不是末段」由 count 回调驱动重算。
+	const itemIndex = group != null ? group.track(props.value) : 0
+	const groupCount = ref<number>(group != null ? group.count() : 1)
 	if (group != null) {
-		group.track(props.value)
+		group.onCountChanged(() => {
+			groupCount.value = group.count()
+		})
 	}
+
+	/** 是否是组内的首段（独立使用时视为唯一一段） */
+	const isFirstItem = computed<boolean>(() => {
+		return group == null || itemIndex == 0
+	})
+
+	/** 是否是组内的末段（独立使用时视为唯一一段） */
+	const isLastItem = computed<boolean>(() => {
+		return group == null || itemIndex == groupCount.value - 1
+	})
 
 	const hasDefaultSlot = computed<boolean>(() => {
 		return slots['default'] != null
@@ -166,9 +182,23 @@
 		return props.disabled || (group != null && group.disabled())
 	})
 
+	/**
+	 * 生效形态：单项自身设置的 type 优先，未设置（仍为默认值 default）时跟随所属组，
+	 * 组也没设置才回落到 default。这样「组统一成按钮形态」与「个别项仍是圆环」可以共存。
+	 */
+	const effectiveType = computed<string>(() => {
+		if (props.type != 'default') {
+			return props.type
+		}
+		if (group != null && group.groupType() != '') {
+			return group.groupType()
+		}
+		return 'default'
+	})
+
 	/** 是否按钮形态：整项渲染为连体按钮的一段，不画圆环与圆点 */
 	const isButton = computed<boolean>(() => {
-		return props.type == 'button'
+		return effectiveType.value == 'button'
 	})
 
 	const boxSize = computed<number>(() => {
@@ -208,9 +238,16 @@
 		return joinClasses(classes, props.customClass)
 	})
 
-	/** 按钮形态的根节点类：尺寸档定内边距，选中填主题色，禁用整体置灰 */
+	/** 按钮形态的根节点类：尺寸档定内边距，首末段补外侧圆角，选中填主题色，禁用整体置灰 */
 	const buttonRootClass = computed<string>(() => {
 		const classes : string[] = ['vapor-radio--button--' + props.size]
+		// 连体分段：圆角只落在组的外侧，首段左圆、末段右圆；只有一段时两侧都圆
+		if (isFirstItem.value) {
+			classes.push('vapor-radio--button--first')
+		}
+		if (isLastItem.value) {
+			classes.push('vapor-radio--button--last')
+		}
 		if (isChecked.value) {
 			classes.push('vapor-radio--button--checked')
 		}

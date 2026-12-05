@@ -127,6 +127,9 @@ $vapor-radio-button-px: (
 	large: 18px
 );
 
+/* 连体分段的圆角：只圆组的外侧两角，首段左圆、末段右圆；只有一段时两侧都圆 */
+$vapor-radio-button-radius: 4px;
+
 .vapor-radio--button {
 	justify-content: center;
 	border-width: 1px;
@@ -161,6 +164,18 @@ $vapor-radio-button-px: (
 .vapor-radio--button--disabled {
 	border-color: var(--vapor-radio-disabled-border, #{$vapor-border-lighter});
 	background-color: var(--vapor-radio-disabled-bg, #{$vapor-fill});
+}
+
+/* 首段：圆在左侧两角（独立使用时首末同时命中，四个角都圆） */
+.vapor-radio--button--first {
+	border-top-left-radius: $vapor-radio-button-radius;
+	border-bottom-left-radius: $vapor-radio-button-radius;
+}
+
+/* 末段：圆在右侧两角 */
+.vapor-radio--button--last {
+	border-top-right-radius: $vapor-radio-button-radius;
+	border-bottom-right-radius: $vapor-radio-button-radius;
 }
 
 /* 按钮形态的文案：取消常规形态里与圆环之间的间距 */

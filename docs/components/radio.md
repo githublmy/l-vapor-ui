@@ -46,17 +46,36 @@ pageClass: has-phone-preview
 
 ## 按钮形态
 
-`type="button"` 把整项渲染成一段连体按钮：不画圆环与圆点，选中项填主题色、文案反白。放在 `direction="row"` 的组里即成一段连体按钮组，段与段共用一条描边：
+`type="button"` 把整项渲染成一段连体按钮：不画圆环与圆点，选中项填主题色、文案反白。放在 `direction="row"` 的组里即成一段连体按钮组，段与段共用一条描边。
+
+形态可以设在组上，组内单项自动跟随：
 
 ```html
-<vapor-radio-group v-model="value" direction="row">
-  <vapor-radio value="daily" label="日报" type="button" />
-  <vapor-radio value="weekly" label="周报" type="button" />
-  <vapor-radio value="monthly" label="月报" type="button" />
+<vapor-radio-group v-model="value" direction="row" type="button">
+  <vapor-radio value="daily" label="日报" />
+  <vapor-radio value="weekly" label="周报" />
+  <vapor-radio value="monthly" label="月报" />
+</vapor-radio-group>
+```
+
+单项也可以只写在自己身上：
+
+```html
+<vapor-radio value="daily" label="日报" type="button" />
+```
+
+**单项的 `type` 优先于组**：某一项自己写了 `type`，就以它为准，组上的设置只对没写的项生效。因此「整组按钮形态、其中一项保持圆环」直接写就行：
+
+```html
+<vapor-radio-group v-model="value" direction="row" type="button">
+  <vapor-radio value="daily" label="日报" type="default" />
+  <vapor-radio value="weekly" label="周报" />
 </vapor-radio-group>
 ```
 
 连体效果靠每段自带的 `-1px` 外边距实现，因此**段必须直接作为组的插槽子项**；若把某一段用外层 `view` 包起来，那一段就退出连体、恢复 1px 间距。
+
+**圆角只落在组的外侧**：首段左上 + 左下圆角、末段右上 + 右下圆角，中间段直角；组里只有一段（或独立使用不在组内）时，四个角都圆。圆角按段的登记顺序（即模板书写顺序）判定，动态增减单项后会自动重算末段。
 
 ## 禁用
 
@@ -96,7 +115,7 @@ pageClass: has-phone-preview
 | `label` | `string` | `''` | 选项文案（未提供默认插槽时生效） |
 | `disabled` | `boolean` | `false` | 是否禁用 |
 | `size` | `'mini' \| 'small' \| 'medium' \| 'large'` | `'medium'` | 尺寸档 |
-| `type` | `'default' \| 'button'` | `'default'` | 形态：圆环单选 / 按钮形态 |
+| `type` | `'default' \| 'button'` | `'default'` | 形态：圆环单选 / 按钮形态；自身未设置时跟随所属组的 `type` |
 | `themeColor` | `string` | `''` | 选中时的颜色（圆环描边与圆点，按钮形态为选中底色），留空使用组件库主题色 |
 | `customClass` | `string` | `''` | 单选框根节点样式类 |
 | `customBoxClass` | `string` | `''` | 圆环样式类（按钮形态无圆环，不生效） |
@@ -133,6 +152,7 @@ pageClass: has-phone-preview
 | `disabled` | `boolean` | `false` | 是否禁用组内全部单选框 |
 | `direction` | `'row' \| 'column'` | `'column'` | 排列方向 |
 | `wrap` | `boolean` | `true` | 横向排列时是否允许换行 |
+| `type` | `'default' \| 'button'` | `'default'` | 组内单选框的形态；单项自身设置 `type` 时以单项为准 |
 | `customClass` | `string` | `''` | 组容器样式类 |
 
 ### 事件

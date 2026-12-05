@@ -8,7 +8,7 @@
 | --- | --- |
 | `vapor-checkbox` | 多选框：方形 / 圆形两种形状、禁用 / 组级禁用、4 档尺寸、主题色定制与默认插槽 |
 | `vapor-checkbox-group` | 多选框组：收集组内多个复选框的值数组，`direction` / `wrap` 控制排列；值数组按模板书写顺序输出 |
-| `vapor-radio` | 单选框：组内单选单值、独立使用时 `v-model` 绑定 boolean、禁用 / 组级禁用、4 档尺寸，`type="button"` 支持按钮形态（连体分段） |
+| `vapor-radio` | 单选框：组内单选单值、独立使用时 `v-model` 绑定 boolean、禁用 / 组级禁用、4 档尺寸，`type="button"` 支持按钮形态（连体分段、首末段圆角，形态可设在组上由单项跟随） |
 | `vapor-radio-group` | 单选框组：收集组内多个单选框的被选值，`direction` / `wrap` 控制排列 |
 | `vapor-switch` | 开关：两项状态切换、轨道内文案（`onText` / `offText`）、4 档尺寸、轨道与滑块颜色定制 |
 

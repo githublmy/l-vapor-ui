@@ -34,11 +34,22 @@ export type FormGroupContext = {
 	/** 组级禁用，单项据此与自身 disabled 做与运算 */
 	disabled() : boolean
 	/**
-	 * 单项创建时登记自己的值，按登记顺序（即模板书写顺序）记序。
-	 * 多选组据此把值数组排成模板顺序输出，而不是随交互顺序漂移，
-	 * 与 uni-app x 内置 checkbox-group 的取值顺序一致。
+	 * 组级形态（如 radio-group 的 type），单项未自行设置 type 时跟随组。
+	 * 返回空串表示组未设置，由单项自己的 type 兜底。
 	 */
-	track(value: FieldValue) : void
+	groupType() : string
+	/**
+	 * 登记单项并返回它在组内的序号（登记顺序即模板书写顺序）。
+	 * 按钮形态的单选项据此判断自己是不是首段 / 末段，好把圆角补在组的外侧。
+	 */
+	track(value: FieldValue) : number
+	/** 组内已登记的单项数量 */
+	count() : number
+	/**
+	 * 登记数量变化时的回调：有新单项登记时逐个触发，
+	 * 已登记的单项据此重算首末位置（自己是不是末段会变）。
+	 */
+	onCountChanged(callback: () => void) : void
 }
 
 /**
@@ -76,18 +87,27 @@ export function hasFieldValue(selected : FieldValue[] | FieldValue | null, targe
  * @param selected   已选值的 getter：多选为数组，单选为单值
  * @param onToggle   点击单项时回调，参数为被点击字段的值；写回绑定值与派发事件由组组件完成
  * @param isDisabled 组级禁用的 getter
+ * @param groupType  组级形态的 getter（如 radio-group 的 type），空串表示未设置
  */
-export function useFormGroup(key: string, selected: () => FieldValue[] | FieldValue | null, onToggle: (value: FieldValue) => void, isDisabled: () => boolean) : { context: FormGroupContext, orderedValues: () => FieldValue[] } {
+export function useFormGroup(key: string, selected: () => FieldValue[] | FieldValue | null, onToggle: (value: FieldValue) => void, isDisabled: () => boolean, groupType: () => string) : { context: FormGroupContext, orderedValues: () => FieldValue[] } {
 	/**
 	 * 单项登记顺序：值保留原始类型，判等用 ==，与 hasFieldValue 同一套规则。
 	 * 组组件在 setup 阶段 provide，早于任一子组件 setup，
 	 * 因此这里的登记顺序就是模板书写顺序。
 	 */
 	const orderValues : FieldValue[] = []
+	const countListeners : Array<() => void> = []
 
 	/** 登记顺序的副本，组组件据此把输出数组排成模板顺序 */
 	function orderedValues() : FieldValue[] {
 		return orderValues.slice()
+	}
+
+	/** 有新单项登记时逐个通知，已登记的单项据此重算首末位置 */
+	function notifyCount() : void {
+		for (let i = 0; i < countListeners.length; i++) {
+			countListeners[i]()
+		}
 	}
 
 	const context : FormGroupContext = {
@@ -100,17 +120,31 @@ export function useFormGroup(key: string, selected: () => FieldValue[] | FieldVa
 		disabled() : boolean {
 			return isDisabled()
 		},
-		track(value: FieldValue) : void {
+		groupType() : string {
+			return groupType()
+		},
+		track(value: FieldValue) : number {
 			let hit = false
+			let index = -1
 			for (let i = 0; i < orderValues.length; i++) {
 				if (orderValues[i] == value) {
 					hit = true
+					index = i
 					break
 				}
 			}
 			if (!hit) {
 				orderValues.push(value)
+				index = orderValues.length - 1
+				notifyCount()
 			}
+			return index
+		},
+		count() : number {
+			return orderValues.length
+		},
+		onCountChanged(callback: () => void) : void {
+			countListeners.push(callback)
 		}
 	}
 

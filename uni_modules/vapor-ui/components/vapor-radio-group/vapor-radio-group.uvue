@@ -45,6 +45,12 @@
 		 */
 		wrap? : boolean
 		/**
+		 * @description 组内单选框的形态，可选 default（圆环单选）/ button（按钮形态）；
+		 * 单项自身设置了 type 时以单项为准
+		 * @default "default"
+		 */
+		type? : string
+		/**
 		 * @description 组容器样式类
 		 * @default ""
 		 */
@@ -56,6 +62,7 @@
 		disabled: false,
 		direction: 'column',
 		wrap: true,
+		type: 'default',
 		customClass: ''
 	})
 
@@ -100,7 +107,8 @@
 	}
 
 	// 组不另存状态：选中值即 modelValue，避免受控 / 非受控两套来源
-	useFormGroup(VAPOR_RADIO_GROUP_KEY, () => props.modelValue, onToggle, () => props.disabled)
+	// type 经组上下文下发：单项未自行设置 type 时跟随组
+	useFormGroup(VAPOR_RADIO_GROUP_KEY, () => props.modelValue, onToggle, () => props.disabled, () => props.type)
 </script>
 
 <style lang="scss">
