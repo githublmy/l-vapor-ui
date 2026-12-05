@@ -2,6 +2,8 @@
 
 面向 uni-app x **蒸汽（Vapor）模式**的组件库示例。
 
+📖 **在线文档**：<https://githublmy.github.io/vapor-ui/> —— 各组件的属性、事件、插槽与主题变量速查。
+
 ## 环境要求
 
 - HBuilderX 5.38+

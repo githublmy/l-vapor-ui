@@ -2,8 +2,10 @@
 
 面向 uni-app x **蒸汽（Vapor）模式**的组件库。仓库包含两部分：
 
-- **宿主工程**（根目录）：可直接用 HBuilderX 打开运行，演示 6 个组件的全部用法。
+- **宿主工程**（根目录）：可直接用 HBuilderX 打开运行，演示各组件的全部用法。
 - **插件包**（`uni_modules/vapor-ui/`）：可独立发布的 uni_modules 组件库。
+
+📖 **在线文档**：<https://githublmy.github.io/vapor-ui/>
 
 | 组件 | 说明 |
 | --- | --- |
