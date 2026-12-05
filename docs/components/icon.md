@@ -55,7 +55,7 @@ pageClass: has-phone-preview
 
 ## 图标来源
 
-图标集来自 iconfont.cn 项目「l-vapor-icon」，共 599 个字形，字体族名 `vapor`。完整清单见 `components/vapor-icon/icons.ts`，名称取自 iconfont 的 `font_class`。
+图标集来自 iconfont.cn 项目「vapor-ui」，共 599 个字形，字体族名 `vapor`。完整清单见 `components/vapor-icon/icons.ts`，名称取自 iconfont 的 `font_class`。
 
 > **实现说明**：蒸汽模式（App 平台）不支持伪元素，字体图标必须 unicode 直显，因此组件不沿用 iconfont 默认的 Font Class 写法，而是由 `icons.ts` 维护「名称 → 码点」映射后直接渲染进 `text` 节点。
 >

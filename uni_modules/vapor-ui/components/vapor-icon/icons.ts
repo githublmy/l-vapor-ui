@@ -2,7 +2,7 @@
  * vapor-icon 图标映射表（自动生成，请勿手工修改）
  *
  * 由 tools/build-icons.js 从 tools/icons/iconfont.json 生成。
- * 数据源：iconfont.cn 项目「l-vapor-icon」（projectId 5258894）。
+ * 数据源：iconfont.cn 项目「vapor-ui」（projectId 5258894）。
  *
  * 蒸汽模式不支持伪元素，字体图标必须 unicode 直显，
  * 因此这里保存「图标名 → 码点」的显式映射，而非 iconfont 的 Font Class 写法。

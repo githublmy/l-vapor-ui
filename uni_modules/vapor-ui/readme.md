@@ -342,7 +342,7 @@
 
 样式变量：`--vapor-icon-default-color`、`--vapor-icon-primary-color`、`--vapor-icon-success-color`、`--vapor-icon-warning-color`、`--vapor-icon-danger-color`、`--vapor-icon-info-color`，以及深色模式对应的 `-dark` 版本。
 
-> **图标来源**：图标集来自 iconfont.cn 项目「l-vapor-icon」（projectId 5258894），共 599 个字形，字体族名 `vapor`。完整清单见 `components/vapor-icon/icons.ts`，名称取自 iconfont 的 `font_class`（官方为去重生成的唯一标识）。
+> **图标来源**：图标集来自 iconfont.cn 项目「vapor-ui」（projectId 5258894），共 599 个字形，字体族名 `vapor`。完整清单见 `components/vapor-icon/icons.ts`，名称取自 iconfont 的 `font_class`（官方为去重生成的唯一标识）。
 >
 > **实现说明**：蒸汽模式（App 平台）不支持伪元素，字体图标必须 unicode 直显，因此组件不沿用 iconfont 默认的 Font Class 写法（`.vapor-xxx::before { content }`），而是由 `icons.ts` 维护「名称 → 码点」映射后直接渲染进 `text` 节点。
 >
