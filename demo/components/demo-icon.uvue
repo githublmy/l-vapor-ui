@@ -1,37 +1,39 @@
 <template>
 	<view class="demo-icon">
+		<text class="db-icon-hint">点击任意图标可复制其名称</text>
+
 		<text class="db-icon-title">基础用法</text>
 
 		<view class="db-icon-row">
 			<view class="db-icon-item">
-				<vapor-icon name="search"></vapor-icon>
+				<vapor-icon name="search" @click="copyIconName('search')"></vapor-icon>
 			</view>
 			<view class="db-icon-item">
-				<vapor-icon name="close"></vapor-icon>
+				<vapor-icon name="close" @click="copyIconName('close')"></vapor-icon>
 			</view>
 			<view class="db-icon-item">
-				<vapor-icon name="home"></vapor-icon>
+				<vapor-icon name="home" @click="copyIconName('home')"></vapor-icon>
 			</view>
 			<view class="db-icon-item">
-				<vapor-icon name="user"></vapor-icon>
+				<vapor-icon name="user" @click="copyIconName('user')"></vapor-icon>
 			</view>
 			<view class="db-icon-item">
-				<vapor-icon name="setting"></vapor-icon>
+				<vapor-icon name="setting" @click="copyIconName('setting')"></vapor-icon>
 			</view>
 			<view class="db-icon-item">
-				<vapor-icon name="star"></vapor-icon>
+				<vapor-icon name="star" @click="copyIconName('star')"></vapor-icon>
 			</view>
 			<view class="db-icon-item">
-				<vapor-icon name="heart"></vapor-icon>
+				<vapor-icon name="heart" @click="copyIconName('heart')"></vapor-icon>
 			</view>
 			<view class="db-icon-item">
-				<vapor-icon name="bell"></vapor-icon>
+				<vapor-icon name="bell" @click="copyIconName('bell')"></vapor-icon>
 			</view>
 			<view class="db-icon-item">
-				<vapor-icon name="camera"></vapor-icon>
+				<vapor-icon name="camera" @click="copyIconName('camera')"></vapor-icon>
 			</view>
 			<view class="db-icon-item">
-				<vapor-icon name="calendar"></vapor-icon>
+				<vapor-icon name="calendar" @click="copyIconName('calendar')"></vapor-icon>
 			</view>
 		</view>
 
@@ -39,16 +41,16 @@
 
 		<view class="db-icon-row">
 			<view class="db-icon-item">
-				<vapor-icon name="star" :size="14"></vapor-icon>
+				<vapor-icon name="star" :size="14" @click="copyIconName('star')"></vapor-icon>
 			</view>
 			<view class="db-icon-item">
-				<vapor-icon name="star" :size="20"></vapor-icon>
+				<vapor-icon name="star" :size="20" @click="copyIconName('star')"></vapor-icon>
 			</view>
 			<view class="db-icon-item">
-				<vapor-icon name="star" :size="28"></vapor-icon>
+				<vapor-icon name="star" :size="28" @click="copyIconName('star')"></vapor-icon>
 			</view>
 			<view class="db-icon-item">
-				<vapor-icon name="star" :size="36"></vapor-icon>
+				<vapor-icon name="star" :size="36" @click="copyIconName('star')"></vapor-icon>
 			</view>
 		</view>
 
@@ -57,16 +59,16 @@
 
 		<view class="db-icon-row">
 			<view class="db-icon-item">
-				<vapor-icon name="star" size="24"></vapor-icon>
+				<vapor-icon name="star" size="24" @click="copyIconName('star')"></vapor-icon>
 			</view>
 			<view class="db-icon-item">
-				<vapor-icon name="star" size="24px"></vapor-icon>
+				<vapor-icon name="star" size="24px" @click="copyIconName('star')"></vapor-icon>
 			</view>
 			<view class="db-icon-item">
-				<vapor-icon name="star" size="40rpx"></vapor-icon>
+				<vapor-icon name="star" size="40rpx" @click="copyIconName('star')"></vapor-icon>
 			</view>
 			<view class="db-icon-item">
-				<vapor-icon name="star" size="1.5rem"></vapor-icon>
+				<vapor-icon name="star" size="1.5rem" @click="copyIconName('star')"></vapor-icon>
 			</view>
 		</view>
 
@@ -74,22 +76,22 @@
 
 		<view class="db-icon-row">
 			<view class="db-icon-item">
-				<vapor-icon name="alert" type="default"></vapor-icon>
+				<vapor-icon name="alert" type="default" @click="copyIconName('alert')"></vapor-icon>
 			</view>
 			<view class="db-icon-item">
-				<vapor-icon name="alert" type="primary"></vapor-icon>
+				<vapor-icon name="alert" type="primary" @click="copyIconName('alert')"></vapor-icon>
 			</view>
 			<view class="db-icon-item">
-				<vapor-icon name="alert" type="success"></vapor-icon>
+				<vapor-icon name="alert" type="success" @click="copyIconName('alert')"></vapor-icon>
 			</view>
 			<view class="db-icon-item">
-				<vapor-icon name="alert" type="warning"></vapor-icon>
+				<vapor-icon name="alert" type="warning" @click="copyIconName('alert')"></vapor-icon>
 			</view>
 			<view class="db-icon-item">
-				<vapor-icon name="alert" type="danger"></vapor-icon>
+				<vapor-icon name="alert" type="danger" @click="copyIconName('alert')"></vapor-icon>
 			</view>
 			<view class="db-icon-item">
-				<vapor-icon name="alert" type="info"></vapor-icon>
+				<vapor-icon name="alert" type="info" @click="copyIconName('alert')"></vapor-icon>
 			</view>
 		</view>
 
@@ -97,13 +99,13 @@
 
 		<view class="db-icon-row">
 			<view class="db-icon-item">
-				<vapor-icon name="heart" color="#fa3534" :size="24"></vapor-icon>
+				<vapor-icon name="heart" color="#fa3534" :size="24" @click="copyIconName('heart')"></vapor-icon>
 			</view>
 			<view class="db-icon-item">
-				<vapor-icon name="star" color="#ff9900" :size="24"></vapor-icon>
+				<vapor-icon name="star" color="#ff9900" :size="24" @click="copyIconName('star')"></vapor-icon>
 			</view>
 			<view class="db-icon-item">
-				<vapor-icon name="like" color="#19be6b" :size="24"></vapor-icon>
+				<vapor-icon name="like" color="#19be6b" :size="24" @click="copyIconName('like')"></vapor-icon>
 			</view>
 		</view>
 
@@ -111,7 +113,7 @@
 
 		<view class="db-icon-row">
 			<view class="db-icon-item">
-				<vapor-icon name="rocket" custom-class="db-icon-custom"></vapor-icon>
+				<vapor-icon name="rocket" custom-class="db-icon-custom" @click="copyIconName('rocket')"></vapor-icon>
 			</view>
 		</view>
 
@@ -125,10 +127,10 @@
 		</view>
 
 		<text class="db-icon-title">全部图标（共 {{ iconNames.length }} 个）</text>
-		<text class="db-icon-hint">名称取自 iconfont 项目的 font_class，详见 components/vapor-icon/icons.ts</text>
+		<text class="db-icon-hint">点击任意图标可复制其名称</text>
 
 		<view class="db-icon-grid">
-			<view class="db-icon-grid-item" v-for="item in iconNames" :key="item">
+			<view class="db-icon-grid-item" v-for="item in iconNames" :key="item" @click="copyIconName(item)">
 				<vapor-icon :name="item" :size="22"></vapor-icon>
 				<text class="db-icon-grid-label">{{ item }}</text>
 			</view>
@@ -142,6 +144,21 @@
 
 	function onIconClick() {
 		uni.showToast({ title: '图标被点击', icon: 'none' })
+	}
+
+	// 点击图标复制其名称，方便快速取用。蒸汽模式下 uni.showToast 可用；
+	// setClipboardData 成功后手动 toast，避免与各端默认提示叠加。
+	function copyIconName(name : string) {
+		uni.setClipboardData({
+			data: name,
+			showToast: false,
+			success() {
+				uni.showToast({ title: `已复制 ${name}`, icon: 'none' })
+			},
+			fail() {
+				uni.showToast({ title: '复制失败', icon: 'none' })
+			}
+		})
 	}
 </script>
 
