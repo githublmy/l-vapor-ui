@@ -104,6 +104,33 @@
 	height: 32px;
 }
 
+/*
+ * 展开箭头：字体图标放在固定尺寸的容器里，由容器整体旋转实现展开 / 收起动画。
+ * 旋转必须落在 view 容器上 —— App 端 text 节点上的 transform 几乎不改变字形的实际位置。
+ * 180ms / ease-out 与改用字体图标前 CSS chevron 的手感保持一致。
+ * 容器尺寸取图标字号（advance width 为整 em，图标盒子正好铺满容器，旋转后仍居中）。
+ */
+.vapor-tree-view__arrow-icon {
+	width: 19px;
+	height: 19px;
+	flex-direction: row;
+	align-items: center;
+	justify-content: center;
+	transition-property: transform;
+	transition-duration: 180ms;
+	transition-timing-function: ease-out;
+}
+
+/* 收起：指向右 */
+.vapor-tree-view__arrow-icon--close {
+	transform: rotate(0deg);
+}
+
+/* 展开：整体旋转 90°，caret-right 变成朝下的三角 */
+.vapor-tree-view__arrow-icon--open {
+	transform: rotate(90deg);
+}
+
 /* 叶子节点占位：与展开箭头图标同宽（箭头字号 19px），保证复选框纵向对齐 */
 .vapor-tree-view__arrow-placeholder {
 	width: 19px;

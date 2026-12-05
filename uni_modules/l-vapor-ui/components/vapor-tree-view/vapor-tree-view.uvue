@@ -13,9 +13,16 @@
 					:class="[props.customNodeClass, (!props.checkable && row.selected) ? 'vapor-tree-view__row--selected' : '']"
 					:style="row.rowStyle"
 					@click="onRowClick(row)">
-					<!-- 展开箭头：字体图标（vapor-icon），收起为 caret-right、展开为 caret-down -->
+					<!--
+						展开箭头：字体图标（vapor-icon）。
+						只用 caret-right 一个字形，展开时把图标容器整体旋转 90°，
+						这样才有旋转过渡；换成 caret-right / caret-down 两个字形直接切换就没有动画了。
+					-->
 					<view class="vapor-tree-view__arrow-hit" @click.stop="onArrowClick(row)">
-						<vapor-icon v-if="row.hasChildren" :name="row.expanded ? 'caret-down' : 'caret-right'" :size="arrowIconSize" type="info" />
+						<view class="vapor-tree-view__arrow-icon" v-if="row.hasChildren"
+							:class="row.expanded ? 'vapor-tree-view__arrow-icon--open' : 'vapor-tree-view__arrow-icon--close'">
+							<vapor-icon name="caret-right" :size="arrowIconSize" type="info" />
+						</view>
 						<view class="vapor-tree-view__arrow-placeholder" v-else></view>
 					</view>
 
