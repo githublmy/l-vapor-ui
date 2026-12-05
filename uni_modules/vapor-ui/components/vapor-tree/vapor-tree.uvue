@@ -70,10 +70,12 @@
 	 *     "android": { "unixVaporVer": "5.38" },
 	 *     "ios": { "unixVaporVer": "5.38" },
 	 *     "harmony": { "unixVaporVer": "5.38" }
-	 *   },
-	 *   "mp": { "weixin": { "unixVer": "5.38" } },
-	 *   "web": { "unixVer": "5.38" }
+	 *   }
 	 * }
+	 *
+	 * 平台范围：组件基于 App 内置 list-view / list-item（虚拟列表）与 input（uni-form 模块）
+	 * 实现，目前仅在 App-Android 端实测通过；iOS / HarmonyOS 使用同一套原生 list-view，
+	 * 尚未实测；小程序 / Web 端暂未适配验证，因此不声明对应平台支持。
 	 *
 	 * 实现要点：
 	 * 1. 逻辑层按展开状态把树拍平成 visibleRows（每行带 level），视图层用 list-view 渲染。
@@ -186,17 +188,18 @@
 		parentNode: TreeNode
 	}
 
-	/** 勾选事件参数 */
+	/** 勾选事件参数；checkedKeys 为对外输出的 key 列表（还原节点原始 key 类型，与 v-model 一致） */
 	type TreeCheckEvent = TreeNodeInfo & {
 		checked: boolean
-		checkedKeys: string[]
+		checkedKeys: any[]
 	}
 
 	/** 展开事件参数（expandAll / collapseAll 时仅包含 key、expanded、expandedKeys） */
 	type TreeExpandEvent = {
 		key: string
 		expanded: boolean
-		expandedKeys: string[]
+		/** 对外输出的已展开 key 列表（还原节点原始 key 类型） */
+		expandedKeys: any[]
 		label?: string
 		level?: number
 		path?: string
@@ -833,12 +836,83 @@
 		innerSelectedKey.value = value == null || value === '' ? '' : String(value)
 	}, { deep: true })
 
-	// 树数据变化（含异步加载完成）时，若开启了默认展开则重新计算展开状态
-	watch(() => props.data, (value: TreeNode[]) => {
-		if (props.defaultExpandAll) {
-			innerExpandedKeys.value = computeDefaultExpandKeys(value, getNodeKey, getChildren, props.defaultExpandLevel)
+	/** 收集整棵树所有节点 key（字符串索引） */
+	function collectAllKeys(items: TreeItem[]): Set<string> {
+		const set = new Set<string>()
+		function visit(nodes: TreeItem[]): void {
+			for (const item of nodes) {
+				set.add(getNodeKey(item.node))
+				visit(item.children)
+			}
 		}
+		visit(items)
+		return set
+	}
+
+	/**
+	 * 树数据变化时（含异步加载完成）调和内部状态：
+	 * - defaultExpandAll 开启：重新按 defaultExpandAll 推导展开状态；
+	 * - 受控 expandedKeys / v-model（数组）存在：以 props 为准重新应用；
+	 * - 否则：只保留仍存在于新树中的选中 / 勾选 / 展开 key，
+	 *   避免 data 整体替换后内部残留失效 key（getCheckedKeys 等返回已不存在的节点）。
+	 */
+	function reconcileStateWithData(): void {
+		if (props.defaultExpandAll) {
+			innerExpandedKeys.value = computeDefaultExpandKeys(props.data, getNodeKey, getChildren, props.defaultExpandLevel)
+			return
+		}
+
+		const keys = collectAllKeys(treeItems.value)
+
+		if (props.expandedKeys.length > 0) {
+			// 受控展开：以 props 为准，避免异步数据加载后丢失父组件预设的展开状态
+			innerExpandedKeys.value = props.expandedKeys.map((key) => String(key))
+		} else if (innerExpandedKeys.value.length > 0) {
+			innerExpandedKeys.value = innerExpandedKeys.value.filter((key) => keys.has(key))
+		}
+
+		if (Array.isArray(props.modelValue)) {
+			// 受控多选：以 v-model 为准
+			innerCheckedKeys.value = props.modelValue.map((key) => String(key))
+			innerSelectedKey.value = ''
+		} else {
+			if (innerSelectedKey.value !== '' && !keys.has(innerSelectedKey.value)) {
+				innerSelectedKey.value = ''
+			}
+			if (innerCheckedKeys.value.length > 0) {
+				innerCheckedKeys.value = innerCheckedKeys.value.filter((key) => keys.has(key))
+			}
+		}
+	}
+
+	// 树数据变化（含异步加载完成）：重新推导展开状态，并丢弃已不存在的选中 / 勾选 key
+	watch(() => props.data, () => {
+		reconcileStateWithData()
 	}, { deep: true })
+
+	// checkable 动态切换：在单选 / 多选两种状态模型之间迁移绑定值
+	watch(() => props.checkable, (checkable: boolean) => {
+		if (checkable) {
+			// 切到多选：v-model 传数组则作为初始勾选，否则清空
+			innerCheckedKeys.value = Array.isArray(props.modelValue)
+				? props.modelValue.map((key) => String(key))
+				: []
+			innerSelectedKey.value = ''
+		} else {
+			// 切回单选：v-model 作为选中 key，清空勾选
+			innerSelectedKey.value = props.modelValue == null || props.modelValue === ''
+				? ''
+				: String(props.modelValue)
+			innerCheckedKeys.value = []
+		}
+	})
+
+	// defaultExpandAll 动态开启：立即展开全部（含层级上限）
+	watch(() => props.defaultExpandAll, (on: boolean) => {
+		if (on) {
+			innerExpandedKeys.value = computeDefaultExpandKeys(props.data, getNodeKey, getChildren, props.defaultExpandLevel)
+		}
+	})
 
 	function currentExpandedKeys(): string[] {
 		return innerExpandedKeys.value
@@ -994,7 +1068,8 @@
 			key: row.key,
 			label: row.label,
 			expanded: expanded,
-			expandedKeys: innerExpandedKeys.value,
+			// 对外输出还原节点原始 key 类型，与 v-model / 受控 expandedKeys 保持一致
+			expandedKeys: toRawKeys(innerExpandedKeys.value),
 			level: row.level,
 			path: row.path,
 			pathLabels: row.pathLabels,
@@ -1038,14 +1113,15 @@
 		innerCheckedKeys.value = Array.from(set)
 		// 完全勾选的 key 列表（不含半选态节点）
 		const fullyCheckedKeys = getFullyCheckedKeys()
-		// v-model：多选模式输出「完全勾选」的 key 数组（不含半选态节点）
-		emit('update:modelValue', toRawKeys(fullyCheckedKeys))
-		emit('change', toRawKeys(fullyCheckedKeys))
+		// v-model：多选模式输出「完全勾选」的 key 数组（不含半选态节点），还原原始类型
+		const rawCheckedKeys = toRawKeys(fullyCheckedKeys)
+		emit('update:modelValue', rawCheckedKeys)
+		emit('change', rawCheckedKeys)
 		emit('check', {
 			key: row.key,
 			label: row.label,
 			checked: next,
-			checkedKeys: fullyCheckedKeys,
+			checkedKeys: rawCheckedKeys,
 			level: row.level,
 			path: row.path,
 			pathLabels: row.pathLabels,
@@ -1148,13 +1224,13 @@
 	}
 
 	/**
-	 * 获取半选节点的 id 列表
+	 * 获取半选节点的 key 列表（对外输出还原节点原始 key 类型，与 v-model 一致）
 	 *
 	 * 半选 = 该节点自身未勾选，但存在被勾选的后代（自底向上推导）。
 	 * 折叠起来的节点同样会被统计。
 	 */
-	function getIndeterminateKeys(): string[] {
-		return treeIndex.value.indeterminateKeys.slice()
+	function getIndeterminateKeys(): any[] {
+		return toRawKeys(treeIndex.value.indeterminateKeys)
 	}
 
 	/**
@@ -1194,7 +1270,7 @@
 		emit('expand', {
 			key: '',
 			expanded: true,
-			expandedKeys: keys
+			expandedKeys: toRawKeys(keys)
 		})
 	}
 
@@ -1208,6 +1284,23 @@
 		})
 	}
 
+	/**
+	 * 获取当前选中的 key（对外输出还原节点原始 key 类型，与 v-model 一致）
+	 *
+	 * 树数据刷新后若原选中节点已不存在，返回 null，避免残留失效 key。
+	 */
+	function getSelectedKey(): any {
+		const key = innerSelectedKey.value
+		if (key == null || key === '') {
+			return null
+		}
+		// 数据整体替换后节点可能已不在树中
+		if (!treeIndex.value.infoMap.has(key)) {
+			return null
+		}
+		return toRawKey(key)
+	}
+
 	/** 对外暴露的方法，父组件通过 ref 调用 */
 	defineExpose({
 		// 加载状态
@@ -1215,11 +1308,12 @@
 		isLoading: () => isLoading.value,
 		expandAll,
 		collapseAll,
-		getCheckedKeys: () => getFullyCheckedKeys(),
-		getSelectedKey: () => innerSelectedKey.value,
+		// key 类方法统一输出节点原始 key 类型，与 v-model / change 事件保持一致
+		getCheckedKeys: () => toRawKeys(getFullyCheckedKeys()),
+		getSelectedKey: () => getSelectedKey(),
+		getIndeterminateKeys: () => getIndeterminateKeys(),
 		// 查询方法
 		getSelectedNode: () => getSelectedNode(),
-		getIndeterminateKeys: () => getIndeterminateKeys(),
 		getIndeterminateNodes: () => getIndeterminateNodes(),
 		getCheckedNodes: () => getCheckedNodes()
 	})

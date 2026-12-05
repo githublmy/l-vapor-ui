@@ -1,1 +1,0 @@
-import{d as s,o as a,c as o,w as e,e as t,u as r,_ as c,k as d}from"./index-CoZ7iKdh.js";import{D as m}from"./demo-cell.Dm_wVo9u.js";import"./vapor-icon.Cle7eWjA.js";const p=d(s({__name:"cell",setup:s=>(s,d)=>{const p=c;return a(),o(p,{class:"demo-page-host"},{default:e((()=>[t(r(m))])),_:1})}}),[["__scopeId","data-v-2b1f555b"]]);export{p as default};

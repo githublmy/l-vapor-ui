@@ -123,7 +123,8 @@
 		return joinClasses(classes, props.customClass)
 	})
 
-	// 内部 text 不继承父级样式，需独立携带尺寸与配色类
+	// 内部 text 不继承父级样式，需独立携带尺寸与配色类；
+	// customClass 同时挂到内部文本，便于外部样式定制可见文字的外观
 	const innerClass = computed<string>(() => {
 		const classes: string[] = [
 			`vapor-tag__inner--${props.type}`,
@@ -132,7 +133,7 @@
 		if (!props.plain) {
 			classes.push('vapor-tag__inner--filled')
 		}
-		return classes.join(' ')
+		return joinClasses(classes, props.customClass)
 	})
 </script>
 

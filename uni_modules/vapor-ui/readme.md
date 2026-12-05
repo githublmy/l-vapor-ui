@@ -204,15 +204,15 @@
 | 事件 | 说明 | 参数 |
 | --- | --- | --- |
 | `node-click` | 单选模式下点击了节点文本 | `{ key, label, node, level, path, pathLabels, pathKeys, parentKey, parentKeys, parentLabel, parentPath, parentNode }` |
-| `check` | 多选模式下勾选状态变化 | 同上 + `checked`、`checkedKeys`（不含半选态） |
-| `expand` | 展开状态变化 | 同上 + `expanded`、`expandedKeys` |
+| `check` | 多选模式下勾选状态变化 | 同上 + `checked`、`checkedKeys`（不含半选态，还原节点原始 key 类型） |
+| `expand` | 展开状态变化 | 同上 + `expanded`、`expandedKeys`（还原节点原始 key 类型） |
 | `change` | 选中值变化，与 `v-model` 一致 | 单选为节点原始 key，多选为已勾选 key 数组 |
 
-组件方法（通过 ref 调用）：`setLoading(visible)`、`isLoading()`、`expandAll()`、`collapseAll()`、`getCheckedKeys()`、`getCheckedNodes()`、`getIndeterminateKeys()`、`getIndeterminateNodes()`、`getSelectedKey()`、`getSelectedNode()`。
+组件方法（通过 ref 调用）：`setLoading(visible)`、`isLoading()`、`expandAll()`、`collapseAll()`、`getCheckedKeys()`、`getCheckedNodes()`、`getIndeterminateKeys()`、`getIndeterminateNodes()`、`getSelectedKey()`、`getSelectedNode()`。其中 `getCheckedKeys()`、`getIndeterminateKeys()`、`getSelectedKey()` 与 `v-model` / `change` 事件一致，返回节点原始 key 类型（如数字 id 返回数字）；节点对象里的 `key` 为内部字符串索引，原始值见 `rawKey`。
 
 样式变量：`--vapor-tree-row-bg`、`--vapor-tree-selected-bg`、`--vapor-tree-primary`、`--vapor-tree-primary-text` 等，可在组件上通过 `custom-class` 覆盖。
 
-> `vapor-tree` 目前仅在 App-Android 端实测通过，iOS / HarmonyOS / 小程序 / Web 端待验证；组件基于内置 `list-view` / `list-item` 实现，二者必须写在同一个 `.uvue` 文件内，否则 `list-item` 不会复用。
+> `vapor-tree` 目前仅在 App-Android 端实测通过；iOS / HarmonyOS 基于同一套原生 `list-view` / `list-item`，尚未实测；小程序 / Web 端暂未适配验证。组件基于内置 `list-view` / `list-item` 实现，二者必须写在同一个 `.uvue` 文件内，否则 `list-item` 不会复用。
 
 > **基座依赖**：`searchable` 搜索框使用内置 `input` 组件，App 端属 `uni-form` 模块。App 端若提示「uni-form 模块不存在，请重新打自定义基座」，说明当前基座是在引入本组件之前制作的、不含该模块，需要重新制作包含 `uni-form` 的自定义调试基座；不开启 `searchable` 时组件不渲染 `input`，不依赖该模块。
 >

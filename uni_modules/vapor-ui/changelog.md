@@ -1,3 +1,8 @@
+## 1.0.3 (2026-12-05)
+- 修复 tree：`getCheckedKeys()` / `getIndeterminateKeys()` / `getSelectedKey()` 与 `v-model`、`change` 事件保持一致，统一返回节点原始 key 类型；`check` / `expand` 事件的 `checkedKeys` / `expandedKeys` 同步还原，不再混用内部字符串索引。
+- 优化 tree：树数据异步刷新后调和内部选中 / 勾选 / 展开状态，丢弃已不存在的节点 key，受控 `expandedKeys` / `v-model` 以 props 为准重新应用；`checkable`、`defaultExpandAll` 动态切换时正确迁移状态。
+- 优化 tree：平台声明与实际验证范围对齐，仅声明 App 平台（目前 App-Android 实测通过），小程序 / Web 端不再声明支持。
+- 修复 tag：`customClass` 同时作用到内部文本，便于外部样式定制可见文字外观。
 ## 1.0.2 (2026-12-05)
 优化tree组件
 ## 1.0.1 (2026-12-05)

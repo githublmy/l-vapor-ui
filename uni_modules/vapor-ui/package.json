@@ -1,7 +1,7 @@
 {
 	"id": "vapor-ui",
 	"displayName": "vapor-ui 蒸汽模式组件库",
-	"version": "1.0.2",
+	"version": "1.0.3",
 	"description": "面向 uni-app x 蒸汽模式的组件库示例，包含按钮、文本、标签、卡片、单元格、树形视图、输入框、图标等组件。",
 	"keywords": [
         "uni-app-x",

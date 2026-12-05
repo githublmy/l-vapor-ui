@@ -1,1 +1,0 @@
-import{d as a,o as s,c as e,w as d,e as o,u as t,_ as r,k as c}from"./index-CoZ7iKdh.js";import{D as m}from"./demo-card.CvIRDMYh.js";const f=c(a({__name:"card",setup:a=>(a,c)=>{const f=r;return s(),e(f,{class:"demo-page-host"},{default:d((()=>[o(t(m))])),_:1})}}),[["__scopeId","data-v-8dd78fe2"]]);export{f as default};
