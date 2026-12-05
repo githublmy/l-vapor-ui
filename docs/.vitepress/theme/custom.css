@@ -22,15 +22,15 @@
   }
 
   /*
-   * 右侧手机框宽度 360px，与内容区之间留 32px 间隙。
+   * 右侧手机框宽度 377px（375 屏宽 + 描边），与内容区之间留 32px 间隙。
    * 手机框要贴在「内容区右缘」而不是「视口右缘」：
    * 视口右侧本来就有 (100vw - 布局最大宽度) / 2 的外边距，
    * 若直接让内容区铺到视口右缘，页内目录会跑到手机框下面。
-   * 因此内容区右侧额外让出：外边距 + 间隙 32px + 手机框 360px + 间隙 32px = 424px，
+   * 因此内容区右侧额外让出：外边距 + 间隙 32px + 手机框 377px + 间隙 32px = 441px，
    * 手机框再用同样的外边距 + 32px 偏移，两者正好错开且右缘对齐导航栏。
    */
   .Layout.has-phone-preview .VPContent.has-sidebar {
-    padding-right: calc((100vw - var(--vp-layout-max-width)) / 2 + 424px);
+    padding-right: calc((100vw - var(--vp-layout-max-width)) / 2 + 441px);
   }
 
   /*

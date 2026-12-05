@@ -15,9 +15,11 @@ const { site } = useData()
 const src = computed(() => `${site.value.base}demo/#/pages/component/${props.name}/${props.name}`)
 
 const loading = ref(true)
+const iframeRef = ref(null)
 
 function onLoad() {
   loading.value = false
+  enableScroll()
 }
 
 watch(
@@ -26,6 +28,46 @@ watch(
     loading.value = true
   }
 )
+
+/*
+ * uni-app x 的页面运行时给 .demo-page-host（flex:1）钉了 overflow:hidden，
+ * 内容比手机屏高时会被直接裁掉、无法滚动（典型如 icon 网格 ~8000px）。
+ * iframe 与文档站同域，这里在加载后放开裁剪，让 demo 内容恢复自然滚动。
+ *
+ * 注意：iframe 的 load 事件在壳文档就绪时触发，而 uni-app 是 hash 路由、
+ * .demo-page-host 由前端异步渲染，晚于 load。所以这里轮询等元素出现再改，
+ * 最多等 ~4s；每次 src 变化（切换组件）都会重新触发 onLoad。
+ */
+let scrollTimer = null
+function enableScroll() {
+  if (scrollTimer) {
+    clearTimeout(scrollTimer)
+    scrollTimer = null
+  }
+  let tries = 0
+  const attempt = () => {
+    tries++
+    let hosts = null
+    try {
+      const doc = iframeRef.value?.contentDocument
+      hosts = doc ? doc.querySelectorAll('.demo-page-host') : null
+    } catch (e) {
+      hosts = null
+    }
+    if (hosts && hosts.length) {
+      hosts.forEach((el) => {
+        el.style.overflowY = 'auto'
+        el.style.overflowX = 'hidden'
+        el.style.webkitOverflowScrolling = 'touch'
+      })
+      return
+    }
+    if (tries < 40) {
+      scrollTimer = setTimeout(attempt, 100)
+    }
+  }
+  attempt()
+}
 </script>
 
 <template>
@@ -52,6 +94,7 @@ watch(
         <div v-if="loading" class="phone-preview__loading">加载中…</div>
         <iframe
           class="phone-preview__iframe"
+          ref="iframeRef"
           :src="src"
           :title="title || name"
           loading="lazy"
@@ -79,9 +122,10 @@ watch(
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-width: 360px;
-  height: 70vh;
-  min-height: 420px;
+  /* 375px 屏宽 + 左右各 1px 描边，贴近真机宽度 */
+  max-width: 377px;
+  height: 78vh;
+  min-height: 560px;
   overflow: hidden;
   border: 1px solid var(--vp-c-divider);
   border-radius: 18px;
@@ -164,7 +208,7 @@ watch(
      */
     right: calc((100vw - var(--vp-layout-max-width)) / 2 + 32px);
     z-index: 20;
-    width: 360px;
+    width: 377px;
     height: calc(100vh - var(--vp-nav-height) - 48px);
     margin: 0;
   }
