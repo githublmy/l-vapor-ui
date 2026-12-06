@@ -1,5 +1,20 @@
 # 更新日志
 
+## 1.0.6 (2026-12-06)
+
+新增工具方法（`@/uni_modules/vapor-ui/utils`）：
+
+| 方法 | 说明 |
+| --- | --- |
+| `vaporDate()` | 链式日期：不传参取当前时间，支持任意格式模板与年 / 月 / 日 / 时 / 分 / 秒单位，提供 `startOf` / `endOf` / `add` / `subtract` / `daysInMonth` / `isLeapYear` / `isValid` / `toDate` / `timestamp` 等能力 |
+| `debounce()` | 防抖：支持 `leading` / `trailing` 与等待时间配置，返回最后一次调用结果，并暴露 `cancel()` / `flush()` / `pending()` |
+| `throttle()` | 节流：支持 `leading` / `trailing` 与间隔配置，返回最后一次调用结果，并暴露 `cancel()` / `flush()` / `pending()` |
+| `createId()` | 随机 ID：支持前缀、长度（1–128）与大小写，同一毫秒内连续生成也不重复 |
+
+同时新增「工具」Tab 与时间 / 防抖 / 节流 / ID 四个演示页，文档补充「工具方法」章节。
+
+修复 `vapor-checkbox-group` / `vapor-radio-group` 的值判等：改为先比较类型再比较值，`1` 与 `'1'`、`true` 与 `1` 不再被误判为同一项，与文档中的「按原始值比对」约定一致。
+
 ## 1.0.5 (2026-12-06)
 
 新增表单选择类组件：
