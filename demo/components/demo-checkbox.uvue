@@ -84,8 +84,7 @@
 		</view>
 
 		<view class="db-checkbox-block">
-			<vapor-checkbox v-model="customChecked" label="外部样式类定制方框"
-				custom-box-class="db-checkbox-custom-box" />
+			<vapor-checkbox v-model="customChecked" label="外部样式类定制方框" custom-box-class="db-checkbox-custom-box" />
 		</view>
 
 		<text class="db-checkbox-title">默认插槽（自定义内容）</text>

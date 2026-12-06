@@ -50,6 +50,20 @@ Vue 的静态属性传的是字符串，`hover-stay-time="100"` 传进去的是 
 
 组件文档里的「类型 / 尺寸 / 变体」对照示例会逐个列出可选值，属于演示需要；正常页面无需照搬。
 
+## 枚举值有代码提示
+
+`type` / `size` / `variant` / `direction` / `selectableType` 这类固定取值的属性已声明为字面量联合类型，在 HBuilderX 中输入属性值时会提示可选值：
+
+```html
+<!-- 输入 size=" 后会提示 mini / small / medium / large -->
+<vapor-input v-model="value" size="small" />
+
+<!-- 输入 type=" 后会提示 text / number / digit / idcard / tel / email / url / search / nickname -->
+<vapor-input v-model="value" type="number" />
+```
+
+如果输入时没有提示，可尝试重新编译项目或重启 HBuilderX，让 IDE 重新读取组件类型。
+
 ## 尺寸类属性与单位
 
 支持带单位的写法，数字按像素处理、带单位的字符串原样透传给 CSS：

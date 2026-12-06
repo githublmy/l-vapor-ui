@@ -123,15 +123,15 @@
 		<text class="db-input-title">自定义样式类</text>
 
 		<view class="db-input-block">
-			<vapor-input v-model="customText" placeholder="自定义描边与底色"
-				custom-class="db-input-custom" custom-input-class="db-input-custom-field"></vapor-input>
+			<vapor-input v-model="customText" placeholder="自定义描边与底色" custom-class="db-input-custom"
+				custom-input-class="db-input-custom-field"></vapor-input>
 		</view>
 
 		<text class="db-input-title">事件</text>
 
 		<view class="db-input-block">
-			<vapor-input v-model="eventText" placeholder="输入 / 聚焦 / 确认"
-				@focus="onFocus" @blur="onBlur" @confirm="onConfirm" @clear="onClear"></vapor-input>
+			<vapor-input v-model="eventText" placeholder="输入 / 聚焦 / 确认" @focus="onFocus" @blur="onBlur" @confirm="onConfirm"
+				@clear="onClear"></vapor-input>
 		</view>
 
 		<text class="db-input-info">最近事件：{{ lastEvent || '（无）' }}</text>

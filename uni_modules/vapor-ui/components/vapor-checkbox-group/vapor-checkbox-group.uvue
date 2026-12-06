@@ -23,6 +23,9 @@
 	import { FieldValue, VAPOR_CHECKBOX_GROUP_KEY, isSameFieldValue, useFormGroup } from '../../utils/form-field'
 	import { joinClasses } from '../../utils/style'
 
+	/** 排列方向 */
+	type VaporGroupDirection = 'row' | 'column'
+
 	type Props = {
 		/**
 		 * @description 已选项的值数组，配合 v-model 使用
@@ -38,7 +41,7 @@
 		 * @description 排列方向，可选 row（横向）/ column（纵向）
 		 * @default "column"
 		 */
-		direction? : string
+		direction? : VaporGroupDirection
 		/**
 		 * @description 横向排列时是否允许换行
 		 * @default true

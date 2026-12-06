@@ -216,6 +216,9 @@
 	/** v-model 绑定值：单选为节点 key，多选为 key 数组 */
 	type TreeModelValue = string | number | (string | number)[] | null
 
+	/** 节点可选策略：全部节点可选 / 只可选叶子节点 */
+	type VaporTreeSelectableType = 'all' | 'leaf'
+
 	/** 拍平后的可见行 */
 	type TreeRow = {
 		key: string
@@ -321,7 +324,7 @@
 		 *   "web": { "unixVer": "5.38" }
 		 * }
 		 */
-		selectableType?: string,
+		selectableType?: VaporTreeSelectableType,
 		/**
 		 * @description 主题色，覆盖组件库主色，影响复选框选中态底色与边框、选中行背景、搜索命中文字高亮、搜索清除按钮与加载指示器；支持 #RRGGBB 与 #RGB 两种写法，留空则使用组件库主题色；默认值为空字符串
 		 * @uniPlatform {

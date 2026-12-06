@@ -1,5 +1,16 @@
 # 更新日志
 
+## 1.0.8 (2026-12-06)
+
+优化组件属性的代码提示：
+
+- `vapor-input` 的 `type` / `confirmType` / `size` / `variant`
+- `vapor-textarea` 的 `confirmType` / `size` / `variant`
+- `vapor-checkbox-group` / `vapor-radio-group` 的 `direction`，`vapor-radio-group` 的 `type`
+- `vapor-tree` 的 `selectableType`
+
+以上属性由普通字符串改为字面量联合类型，在 HBuilderX 中输入属性值时可直接提示可选值。
+
 ## 1.0.7 (2026-12-06)
 
 新增 Pinia 状态持久化插件 `createPersistedState()`（`@/uni_modules/vapor-ui/utils`）：

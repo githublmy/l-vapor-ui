@@ -1,3 +1,5 @@
+## 1.0.8 (2026-12-06)
+- 优化组件属性类型：`vapor-input` 的 `type` / `confirmType` / `size` / `variant`，`vapor-textarea` 的 `confirmType` / `size` / `variant`，`vapor-checkbox-group` / `vapor-radio-group` 的 `direction`、`vapor-radio-group` 的 `type`、`vapor-tree` 的 `selectableType` 改为字面量联合类型，HBuilderX 编辑模板时会提示可选值。
 ## 1.0.7 (2026-12-06)
 - 新增 Pinia 状态持久化插件 `createPersistedState()`：通过 `defineStore` 的 `persist` 选项开启，支持整个 state 或 `paths` 指定字段、全局 / store 级 `prefix`、完整 `key` 与写入防抖 `debounce`；store 首次创建时自动从 `uni.getStorageSync` 恢复，状态变化后写回，仅持久化 `ref` state。
 ## 1.0.6 (2026-12-06)

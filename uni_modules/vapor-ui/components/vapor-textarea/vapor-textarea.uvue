@@ -57,6 +57,13 @@
 
 	import { joinClasses, normalizeSize } from '../../utils/style'
 
+	/** 键盘右下角按钮文案 */
+	type VaporTextareaConfirmType = 'return' | 'send' | 'search' | 'next' | 'go' | 'done'
+	/** 尺寸档 */
+	type VaporTextareaSize = 'mini' | 'small' | 'medium' | 'large'
+	/** 外观样式 */
+	type VaporTextareaVariant = 'outlined' | 'filled' | 'underline'
+
 	type Props = {
 		/**
 		 * @description 绑定值，配合 v-model 使用
@@ -117,7 +124,7 @@
 		 * @description 键盘右下角按钮文案，可选 return / send / search / next / go / done
 		 * @default "return"
 		 */
-		confirmType? : string
+		confirmType? : VaporTextareaConfirmType
 		/**
 		 * @description 光标颜色，留空使用系统默认
 		 * @default ""
@@ -137,12 +144,12 @@
 		 * @description 尺寸档，可选 mini / small / medium / large
 		 * @default "medium"
 		 */
-		size? : string
+		size? : VaporTextareaSize
 		/**
 		 * @description 外观样式，可选 outlined（描边）/ filled（浅灰底）/ underline（下划线）
 		 * @default "outlined"
 		 */
-		variant? : string
+		variant? : VaporTextareaVariant
 		/**
 		 * @description 常态边框颜色（下划线变体为底边颜色），留空使用组件库默认边框色；聚焦时不换色
 		 * @default ""

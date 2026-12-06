@@ -63,6 +63,8 @@ import { vaporDate, debounce, throttle, createId, createPersistedState } from '@
 
 **布尔属性为 `true` 时用简写**：`clearable` 而不是 `clearable="true"` / `:clearable="true"`；需要显式 `false` 时用 `:plain="false"`。组件的默认值无需重复传（例如 `type` 默认 `primary`、`size` 默认 `medium`、`variant` 默认 `solid` / `outlined`、`border` 默认开启）。
 
+**枚举值有代码提示**：`type` / `size` / `variant` / `direction` / `selectableType` 等固定取值属性声明为字面量联合类型，在 HBuilderX 中输入属性值时可直接选择可选值。
+
 ### 尺寸类属性与单位
 
 `vapor-input` 的 `labelWidth` 支持带单位的写法，数字按像素处理、带单位的字符串原样透传给 CSS：

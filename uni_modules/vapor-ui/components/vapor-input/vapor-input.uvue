@@ -81,6 +81,15 @@
 	import VaporIcon from '../vapor-icon/vapor-icon.uvue'
 	import { joinClasses, normalizeSize } from '../../utils/style'
 
+	/** 输入类型 */
+	type VaporInputType = 'text' | 'number' | 'digit' | 'idcard' | 'tel' | 'email' | 'url' | 'search' | 'nickname'
+	/** 键盘右下角按钮文案 */
+	type VaporInputConfirmType = 'done' | 'go' | 'next' | 'search' | 'send' | 'return'
+	/** 尺寸档 */
+	type VaporInputSize = 'mini' | 'small' | 'medium' | 'large'
+	/** 外观样式 */
+	type VaporInputVariant = 'outlined' | 'filled' | 'underline'
+
 	type Props = {
 		/**
 		 * @description 绑定值，配合 v-model 使用
@@ -91,7 +100,7 @@
 		 * @description 输入类型，可选 text / number / digit / idcard / tel / email / url / search / nickname
 		 * @default "text"
 		 */
-		type? : string
+		type? : VaporInputType
 		/**
 		 * @description 是否为密码类型：输入内容以掩码显示（内置 input 的 password 属性，type 的合法值不含 password）
 		 * @default false
@@ -136,7 +145,7 @@
 		 * @description 键盘右下角按钮文案，可选 done / go / next / search / send / return
 		 * @default "done"
 		 */
-		confirmType? : string
+		confirmType? : VaporInputConfirmType
 		/**
 		 * @description 软键盘弹出时是否自动上推页面
 		 * @default true
@@ -151,12 +160,12 @@
 		 * @description 尺寸档，可选 mini / small / medium / large
 		 * @default "medium"
 		 */
-		size? : string
+		size? : VaporInputSize
 		/**
 		 * @description 外观样式，可选 outlined（描边）/ filled（浅灰底）/ underline（下划线）
 		 * @default "outlined"
 		 */
-		variant? : string
+		variant? : VaporInputVariant
 		/**
 		 * @description 左侧标签文案
 		 * @default ""
@@ -295,7 +304,7 @@
 	 * 字体图标的字形只占 em 框的 0.78 左右，与文字同字号会显得偏小，
 	 * 因此前后缀图标取文字字号的 1.15 倍左右，清除叉号再略大一档。
 	 */
-	function iconSizeOf(size : string, mini : number, small : number, medium : number, large : number) : number {
+	function iconSizeOf(size : VaporInputSize, mini : number, small : number, medium : number, large : number) : number {
 		if (size == 'mini') {
 			return mini
 		}
