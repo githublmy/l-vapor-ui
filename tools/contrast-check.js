@@ -48,6 +48,17 @@ function findFillException(fg, bg) {
 	return FILL_TEXT_EXCEPTIONS.find((e) => e.fg === fg && e.bg === bg);
 }
 
+/* 品牌填充规则：实心按钮 / 实心标签的 --solid/--filled，以及 switch on 轨道、radio 选中段。
+   这些都是「纯品牌色块 + on-bg 内容」，白字按 WCAG 1.4.11 非文本对比度 3:1 判定，
+   与实心按钮 / 实心标签一致，不能拿页面底色去比（白字对白底必然不达标）。 */
+function isBrandFillRule(rule) {
+	return (
+		/--(solid|filled)/.test(rule.sel) ||
+		rule.sel.includes('__track--on') ||
+		rule.sel.includes('--button--checked')
+	);
+}
+
 /* ---------- 1. 编译 SCSS ---------- */
 function compile() {
 	const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vapor-ui-sass-'));
@@ -219,7 +230,18 @@ function main() {
 		const findBg = (sel) => {
 			const comp = componentOf(sel);
 			const mods = modifiersOf(sel);
-			return bgRules.find((r) => componentOf(r.sel) === comp && modifiersOf(r.sel) === mods);
+			let found = bgRules.find((r) => componentOf(r.sel) === comp && modifiersOf(r.sel) === mods);
+			if (!found) {
+				// 回退：label 用复合修饰符（如 radio 的 --button-checked）表示父容器的组合状态
+				// （--button--checked），拆分后与同组件底色规则配对，避免把这类
+				// 「白字 on 品牌填充」误回退到页面底色。
+				const single = mods.split('+');
+				if (single.length === 1 && single[0].includes('-')) {
+					const key = single[0].split('-').sort().join('+');
+					found = bgRules.find((r) => componentOf(r.sel) === comp && modifiersOf(r.sel) === key);
+				}
+			}
+			return found;
 		};
 
 		for (const rule of pool) {
@@ -232,7 +254,7 @@ function main() {
 				const bg = bgRule ? hexOf(bgRule.decls['background-color']) : PAGE_BG[mode];
 				if (fg && bg) {
 					// 品牌填充上的白字按 3:1 判定，其余文字一律 4.5:1
-					const onFill = !!bgRule && /--(solid|filled)/.test(bgRule.sel) && /^#(ffffff|fff)$/.test(fg);
+					const onFill = !!bgRule && isBrandFillRule(bgRule) && /^#(ffffff|fff)$/.test(fg);
 					const exception = onFill ? findFillException(fg, bg) : null;
 					// 失效控件（--disabled / --placeholder / --muted）按 WCAG 1.4.3 不作对比度要求
 					const inactive = modifiersOf(rule.sel).split('+').some((m) => INACTIVE_MODIFIERS.includes(m));

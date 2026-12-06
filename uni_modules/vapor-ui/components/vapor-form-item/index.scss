@@ -96,7 +96,7 @@
 	flex-shrink: 0;
 	font-size: 14px;
 	line-height: 20px;
-	color: var(--vapor-form-item-required-color, #{$vapor-color-danger});
+	color: var(--vapor-form-item-required-color, #{$vapor-color-danger-text});
 }
 
 .vapor-form-item__required--top {
