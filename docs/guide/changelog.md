@@ -1,5 +1,11 @@
 # 更新日志
 
+## 1.0.11 (2026-12-06)
+
+修复表单 `deleteFormPath()` 的路径安全：
+
+- 删除字段前与 `formPathKey()` / `getFormPath()` / `setFormPath()` / `updateFormPath()` 一致，校验路径全部段，拒绝 `__proto__` / `prototype` / `constructor` 等可能污染原型的路径，避免删除操作穿透原型链。
+
 ## 1.0.10 (2026-12-06)
 
 修复表单校验与树组件两处状态问题：

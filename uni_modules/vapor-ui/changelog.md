@@ -1,3 +1,5 @@
+## 1.0.11 (2026-12-06)
+- 修复 form：`deleteFormPath()` 与 `formPathKey()` / `getFormPath()` / `setFormPath()` / `updateFormPath()` 一致，删除前拒绝 `__proto__` / `prototype` / `constructor` 等可能污染原型的路径段，避免删除操作穿透原型链。
 ## 1.0.10 (2026-12-06)
 - 修复 form 校验放行非法值：`format:'date'` 不再把 `NaN` / `Infinity` 当作合法日期；`number` / `int` / `double` / `long` 拒绝 `Infinity` 与 `0x` / `0b` / `0o` 等非十进制写法；`float` 接受任意有限数值（`1` 与 `1.0` 视为浮点，不再误判失败）。
 - 修复 tree：`defaultExpandAll` 开启时，树数据异步刷新后同样丢弃已不存在的选中 / 勾选 key，避免 `getCheckedKeys()` 等返回失效节点。
