@@ -1,6 +1,11 @@
 import json, struct, os, re, sys
 
-ROOT = r'D:\Project\l-vapor-ui'
+# Windows 中文控制台默认 GBK，无法打印 ✓/❌ 等字符，强制 UTF-8 输出避免 UnicodeEncodeError
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
+
+# 仓库根：以脚本所在 tools/ 目录的上一级为准，跨机器通用
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PLUGIN = os.path.join(ROOT, 'uni_modules', 'vapor-ui')
 TTF = os.path.join(PLUGIN, 'static', 'vapor-icons.ttf')
 TS = os.path.join(PLUGIN, 'components', 'vapor-icon', 'icons.ts')

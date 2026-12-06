@@ -1,7 +1,12 @@
 import json, struct, os, hashlib
 
-BASE = r'D:\Project\l-vapor-ui\uni_modules\vapor-ui\static'
-THEIRS = r'C:\Users\lumengyu\Desktop\download\font_5258894_y6hpork1e4i'
+# 仓库根：以脚本所在 tools/ 目录的上一级为准，跨机器通用
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BASE = os.path.join(ROOT, 'uni_modules', 'vapor-ui', 'static')
+# 图标清单源：与 tools/build-icons.js 使用同一份（static 下不再放 iconfont.json）
+JSON_SRC = os.path.join(ROOT, 'tools', 'icons', 'iconfont.json')
+# 从 iconfont.cn「下载至本地」取得的字体目录（机器相关，可用环境变量覆盖）
+THEIRS = os.environ.get('VAPOR_ICONFONT_SRC', r'C:\Users\lumengyu\Desktop\download\font_5258894_y6hpork1e4i')
 
 def read_cmap(path):
     with open(path, 'rb') as f:
@@ -93,7 +98,7 @@ print('  name(4):', font_name(theirs))
 print('码表一致:', cm == ct)
 print('sha 我:', sha(mine)[:16], ' sha 你:', sha(theirs)[:16])
 
-with open(os.path.join(BASE, 'iconfont.json'), encoding='utf-8') as f:
+with open(JSON_SRC, encoding='utf-8') as f:
     meta = json.load(f)
 mapped = {int(g['unicode'], 16) for g in meta['glyphs']}
 print('JSON 映射码点:', len(mapped))

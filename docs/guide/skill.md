@@ -95,7 +95,7 @@ Claude Code 使用同一套 `SKILL.md` 目录规范：
 - 使用 `vapor-input`、`vapor-checkbox`、`vapor-button` 等真实组件；
 - 数值属性用 `:` 绑定，例如 `:maxlength="20"`；
 - 不写后代选择器、`gap` 或 `:active`；
-- 不出现 `vapor-form`、`vapor-list` 之类不存在的组件。
+- 不出现 `vapor-list` 之类不存在的组件。
 
 ## 内容说明
 
