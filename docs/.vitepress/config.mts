@@ -11,6 +11,7 @@ export default defineConfig({
     nav: [
       { text: '指南', link: '/guide/getting-started', activeMatch: '/guide/' },
       { text: '组件', link: '/components/button', activeMatch: '/components/' },
+      { text: '工具', link: '/tools/date', activeMatch: '/tools/' },
       { text: '主题定制', link: '/guide/theming' },
       { text: '更新日志', link: '/guide/changelog' }
     ],
@@ -21,9 +22,19 @@ export default defineConfig({
           items: [
             { text: '快速开始', link: '/guide/getting-started' },
             { text: '属性传值约定', link: '/guide/props-convention' },
-            { text: '工具方法', link: '/guide/utils' },
             { text: '主题定制', link: '/guide/theming' },
             { text: '更新日志', link: '/guide/changelog' }
+          ]
+        }
+      ],
+      '/tools/': [
+        {
+          text: '工具方法',
+          items: [
+            { text: '时间工具', link: '/tools/date' },
+            { text: 'debounce 防抖', link: '/tools/debounce' },
+            { text: 'throttle 节流', link: '/tools/throttle' },
+            { text: 'createId 随机 ID', link: '/tools/id' }
           ]
         }
       ],

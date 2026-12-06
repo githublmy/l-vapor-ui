@@ -6,13 +6,19 @@ const props = defineProps({
   /** 组件名，对应 demo 的路由名，如 button */
   name: { type: String, required: true },
   /** 手机框顶部显示的标题 */
-  title: { type: String, default: '' }
+  title: { type: String, default: '' },
+  /** 自定义 demo 路由（不含 hash），默认按组件约定生成 */
+  path: { type: String, default: '' }
 })
 
 const { site } = useData()
 
-// demo 部署在文档站同域下，用 hash 路由可直接定位到对应组件
-const src = computed(() => `${site.value.base}demo/#/pages/component/${props.name}/${props.name}`)
+// demo 部署在文档站同域下，用 hash 路由可直接定位到对应页面
+// 组件页路由形如 pages/component/button/button，工具页路由形如 pages/tool/date
+const src = computed(() => {
+  const route = props.path || `pages/component/${props.name}/${props.name}`
+  return `${site.value.base}demo/#/${route}`
+})
 
 const loading = ref(true)
 const iframeRef = ref(null)
