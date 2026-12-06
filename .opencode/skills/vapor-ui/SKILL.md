@@ -1,6 +1,6 @@
 ---
 name: vapor-ui
-description: vapor-ui uni-app x 蒸汽模式组件库速查。当用户在 uni-app x / uvue 项目中使用 vapor-* 组件（button/text/tag/card/cell/input/textarea/checkbox/radio/switch/tree/icon），编写或审查蒸汽模式页面，调整主题 CSS 变量，或使用日期 / 防抖 / 节流 / 随机 ID 工具、Pinia 状态持久化插件时使用。
+description: vapor-ui uni-app x 蒸汽模式组件库速查。当用户在 uni-app x / uvue 项目中使用 vapor-* 组件（button/text/tag/card/cell/form/form-item/input/textarea/checkbox/radio/switch/tree/icon），编写或审查蒸汽模式页面，调整主题 CSS 变量，或使用日期 / 防抖 / 节流 / 随机 ID 工具、Pinia 状态持久化插件时使用。
 license: MIT
 ---
 
@@ -11,13 +11,14 @@ license: MIT
 ## 何时使用
 
 - 在 uni-app x / uvue 项目里写页面或组件，需要选择、组合 `vapor-*` 组件。
+- 需要表单字段收集、规则校验、错误提示或标签布局（`vapor-form` / `vapor-form-item`）。
 - 需要确认某个组件的属性、事件、插槽或组件方法。
 - 需要排查蒸汽模式样式问题（后代选择器、`gap`、`:active`、样式不继承）。
 - 需要覆盖主题 CSS 变量，或使用日期 / 防抖 / 节流 / 随机 ID 工具。
 
 ## 工作流
 
-1. 先读 `references/components.md` 找到目标组件的 API，不要凭印象编造属性。
+1. 先读 `references/components.md` 找到目标组件的 API（表单用 `vapor-form` / `vapor-form-item`），不要凭印象编造属性。
 2. 涉及布局或样式时读 `references/constraints.md`，确认符合蒸汽模式限制。
 3. 需要换肤或深色模式时读 `references/theming.md`。
 4. 需要日期、防抖、节流、随机 ID 或 Pinia 持久化时读 `references/utils.md`。
@@ -47,6 +48,7 @@ license: MIT
 | `vapor-tag` | 标签：朴素 / 实心，胶囊圆角 |
 | `vapor-card` | 卡片：标题 / 副标题 / 页头 / 页尾 |
 | `vapor-cell` | 单元格：标题 / 内容值 / 说明 / 箭头 |
+| `vapor-form` / `vapor-form-item` | 表单：字段收集、规则校验、错误提示、标签布局 |
 | `vapor-input` | 单行输入：标签、前后缀、密码、清除 |
 | `vapor-textarea` | 多行输入：字数统计、自动增高 |
 | `vapor-checkbox` / `vapor-checkbox-group` | 多选：数组值、按模板顺序输出 |
