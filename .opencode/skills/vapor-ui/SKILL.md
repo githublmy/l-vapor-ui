@@ -21,12 +21,13 @@ license: MIT
 2. 涉及布局或样式时读 `references/constraints.md`，确认符合蒸汽模式限制。
 3. 需要换肤或深色模式时读 `references/theming.md`。
 4. 需要日期、防抖、节流、随机 ID 或 Pinia 持久化时读 `references/utils.md`。
-5. 生成代码后自查：数值属性是否用 `:` 绑定、是否用了不存在的组件 / 属性、是否违反蒸汽模式约束。
+5. 生成代码后自查：数值属性是否用 `:` 绑定、布尔属性是否用简写、是否显式传了默认值、是否用了不存在的组件 / 属性、是否违反蒸汽模式约束。
 
 ## 硬性约定
 
 - 组件名统一 `vapor-*`，easycom 自动注册，不要手写 import。
 - 数值型属性用 `:` 绑定：`:maxlength="20"`，不要写 `maxlength="20"`。
+- 布尔属性为 `true` 时用简写：`clearable`，不要写 `clearable="true"` 或 `:clearable="true"`；默认值不用显式传（例如 `type` 默认 `primary`、`size` 默认 `medium`、`variant` 默认 `solid` / `outlined`、`border` 默认开启）。
 - 尺寸属性支持数字（按 px）或带单位字符串（`24px` / `300rpx` / `30%`）。
 - 蒸汽模式只支持 class 选择器；不要写后代 / 子代选择器。
 - 样式不继承，文字样式必须落在 `<text>` 自身。
@@ -60,12 +61,12 @@ license: MIT
 ```html
 <template>
 	<view class="page">
-		<vapor-card title="账号设置" :shadow="true">
-			<vapor-cell title="昵称" :value="nickname" :is-link="true" hover @click="editNickname" />
+		<vapor-card title="账号设置" shadow>
+			<vapor-cell title="昵称" :value="nickname" is-link hover @click="editNickname" />
 			<vapor-input v-model="nickname" label="昵称" :maxlength="20" clearable />
 			<vapor-switch v-model="notify" on-text="开" off-text="关" />
 		</vapor-card>
-		<vapor-button type="primary" block @click="save">保存</vapor-button>
+		<vapor-button block @click="save">保存</vapor-button>
 	</view>
 </template>
 ```
@@ -85,6 +86,8 @@ function save() : void {}
 | 错误 | 正确做法 |
 | --- | --- |
 | `maxlength="20"` | `:maxlength="20"` |
+| `clearable="true"` / `:clearable="true"` | `clearable` |
+| 显式传默认值（如 `type="primary"`、`size="medium"`） | 省略不写 |
 | `.parent .child {}` | 用独立 class 或 `custom-class` |
 | 在容器上写 `gap: 12px` | 给子项写 `margin` |
 | 给 `view` 写文字颜色，期望子 `text` 继承 | 把样式写到 `text` 自身 |

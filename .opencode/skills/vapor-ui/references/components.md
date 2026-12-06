@@ -1,6 +1,6 @@
 # 组件 API 速查
 
-所有组件通过 easycom 自动注册，模板中直接写 `<vapor-*>`，不要手写 import。数值型属性用 `:` 绑定。
+所有组件通过 easycom 自动注册，模板中直接写 `<vapor-*>`，不要手写 import。数值型属性用 `:` 绑定；布尔属性为 `true` 时用简写（`clearable`），默认值不用显式传。
 
 ## vapor-button
 

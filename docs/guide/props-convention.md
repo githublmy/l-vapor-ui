@@ -14,6 +14,42 @@ Vue 的静态属性传的是字符串，`hover-stay-time="100"` 传进去的是 
 
 `vapor-input` 的 `labelWidth` 已兼容数字字符串（内部统一转成数字），其余数值属性（`hoverStayTime` / `maxlength` / `indentWidth` / `rowHeight` / `defaultExpandLevel` 等）仍需用 `:` 绑定。
 
+## 布尔属性用简写
+
+布尔属性为 `true` 时只写属性名，不要写 `="true"` 或 `:xxx="true"`：
+
+```html
+<!-- 推荐 -->
+<vapor-input v-model="value" clearable />
+<vapor-cell title="昵称" is-link hover @click="edit" />
+
+<!-- 不推荐 -->
+<vapor-input v-model="value" clearable="true" />
+<vapor-cell title="昵称" :is-link="true" hover @click="edit" />
+```
+
+需要显式传 `false` 时（属性默认值为 `true`）仍用 `:` 绑定：
+
+```html
+<vapor-tag :plain="false">实心标签</vapor-tag>
+```
+
+## 默认值不用显式传
+
+组件属性都有默认值，默认值不需要重复写，例如 `vapor-button` 的 `type` 默认 `primary`、`size` 默认 `medium`、`variant` 默认 `solid`，`vapor-card` 的 `border` 默认开启：
+
+```html
+<!-- 推荐 -->
+<vapor-button>保存</vapor-button>
+<vapor-card title="标题">内容</vapor-card>
+
+<!-- 不推荐 -->
+<vapor-button type="primary" size="medium" variant="solid">保存</vapor-button>
+<vapor-card title="标题" border>内容</vapor-card>
+```
+
+组件文档里的「类型 / 尺寸 / 变体」对照示例会逐个列出可选值，属于演示需要；正常页面无需照搬。
+
 ## 尺寸类属性与单位
 
 支持带单位的写法，数字按像素处理、带单位的字符串原样透传给 CSS：

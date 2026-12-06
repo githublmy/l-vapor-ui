@@ -17,13 +17,13 @@
 
 ```html
 <template>
-	<vapor-button type="primary">按钮</vapor-button>
+	<vapor-button>按钮</vapor-button>
 	<vapor-text type="success">文本</vapor-text>
 	<vapor-tag type="success">已完成</vapor-tag>
-	<vapor-card title="标题" :border="true">
+	<vapor-card title="标题">
 		自定义内容
 	</vapor-card>
-	<vapor-cell title="单元格" value="内容值" :is-link="true"></vapor-cell>
+	<vapor-cell title="单元格" value="内容值" is-link></vapor-cell>
 	<vapor-input v-model="value" placeholder="请输入内容" clearable></vapor-input>
 </template>
 ```
@@ -60,6 +60,8 @@ import { vaporDate, debounce, throttle, createId, createPersistedState } from '@
 ```
 
 `vapor-input` 的 `labelWidth` 已兼容数字字符串（内部统一转成数字），其余数值属性（`hoverStayTime` / `maxlength` / `indentWidth` / `rowHeight` / `defaultExpandLevel` 等）仍需按上面的方式用 `:` 绑定。
+
+**布尔属性为 `true` 时用简写**：`clearable` 而不是 `clearable="true"` / `:clearable="true"`；需要显式 `false` 时用 `:plain="false"`。组件的默认值无需重复传（例如 `type` 默认 `primary`、`size` 默认 `medium`、`variant` 默认 `solid` / `outlined`、`border` 默认开启）。
 
 ### 尺寸类属性与单位
 

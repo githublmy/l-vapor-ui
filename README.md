@@ -75,9 +75,9 @@ import { vaporDate, debounce, throttle, createId, createPersistedState } from '@
 将 `uni_modules/vapor-ui` 目录复制到项目的 `uni_modules/` 下即可，组件按 easycom 规则自动引入，无需 import 与注册：
 
 ```html
-<vapor-button type="primary">按钮</vapor-button>
+<vapor-button>按钮</vapor-button>
 <vapor-tag type="success">已完成</vapor-tag>
-<vapor-card title="标题" :border="true">内容</vapor-card>
+<vapor-card title="标题">内容</vapor-card>
 ```
 
 ## 深色模式

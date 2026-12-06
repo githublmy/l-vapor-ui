@@ -17,13 +17,13 @@ pageClass: has-phone-preview
 ## 基础用法
 
 ```html
-<vapor-cell title="单元格" value="内容值" :is-link="true"></vapor-cell>
+<vapor-cell title="单元格" value="内容值" is-link></vapor-cell>
 ```
 
 ## 自定义标题与内容
 
 ```html
-<vapor-cell title="标题" value="内容值" :is-link="true">
+<vapor-cell title="标题" value="内容值" is-link>
 	<template #title>
 		<text>自定义标题</text>
 	</template>

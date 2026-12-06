@@ -17,7 +17,7 @@ pageClass: has-phone-preview
 ## 基础用法
 
 ```html
-<vapor-card title="标题" :border="true">
+<vapor-card title="标题">
 	自定义内容
 </vapor-card>
 ```

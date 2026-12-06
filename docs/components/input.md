@@ -44,7 +44,7 @@ pageClass: has-phone-preview
 `password` 为 `true` 时输入内容以掩码显示（内置 `input` 的 `password` 属性，uni-app x 的 `type` 合法值不含 `password`）。`passwordToggle` 默认开启，显示「明文 / 密文」切换眼睛图标。
 
 ```html
-<vapor-input v-model="pwd" password password-toggle></vapor-input>
+<vapor-input v-model="pwd" password></vapor-input>
 ```
 
 ## 外观样式
