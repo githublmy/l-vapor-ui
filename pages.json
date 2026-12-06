@@ -37,6 +37,12 @@
 			}
 		},
 		{
+			"path": "pages/tool/persist",
+			"style": {
+				"navigationBarTitleText": "Pinia 持久化"
+			}
+		},
+		{
 			"path": "pages/component/button/button",
 			"style": {
 				"navigationBarTitleText": "vapor-button"

@@ -34,6 +34,19 @@
 
 各组件的属性、事件、插槽与主题变量速查见在线文档。
 
+## 工具方法
+
+```ts
+import { vaporDate, debounce, throttle, createId, createPersistedState } from '@/uni_modules/vapor-ui/utils'
+```
+
+| 方法 | 说明 |
+| --- | --- |
+| `vaporDate()` | 链式日期：格式化、时间边界、日期加减 |
+| `debounce()` / `throttle()` | 防抖 / 节流，支持 `leading` / `trailing` 与 `cancel()` / `flush()` / `pending()` |
+| `createId()` | 随机 ID：支持前缀、长度与大小写 |
+| `createPersistedState()` | Pinia 状态持久化插件：`pinia.use(createPersistedState())` 注册，store 中通过 `persist` 选项声明 |
+
 ## 属性传值约定
 
 **数值型属性要用 `:` 绑定**。Vue 的静态属性传的是字符串，`hover-stay-time="100"` 传进去的是 `"100"`，与声明为 `number` 的属性类型不符，会触发 `Invalid prop: type check failed` 警告：

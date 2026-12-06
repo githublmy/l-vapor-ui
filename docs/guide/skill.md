@@ -2,7 +2,7 @@
 
 给 AI 编码助手用的 vapor-ui 技能包。安装后，AI 在写 uni-app x 页面时会先读 `SKILL.md`，再按需查阅组件 API、蒸汽模式约束、主题变量和工具方法，避免编造组件、属性或写出 App 端不生效的样式。
 
-<a class="skill-download" href="../skills/vapor-ui.zip" download>下载 vapor-ui Skill（zip，约 11 KB）</a>
+<a class="skill-download" href="../skills/vapor-ui.zip" download>下载 vapor-ui Skill（zip，约 12 KB）</a>
 
 包内结构：
 
@@ -13,7 +13,7 @@ vapor-ui/
     ├── components.md         # 13 个组件的属性 / 事件 / 插槽 / 方法
     ├── constraints.md        # 蒸汽模式选择器、继承、布局、点击态等限制
     ├── theming.md            # 主题色板与各组件 CSS 变量
-    └── utils.md              # vaporDate / debounce / throttle / createId
+    └── utils.md              # vaporDate / debounce / throttle / createId / createPersistedState
 ```
 
 > 包内只包含组件库自身的用法，不含更新日志、演示页说明或项目构建脚本。
@@ -105,4 +105,4 @@ Claude Code 使用同一套 `SKILL.md` 目录规范：
 | `references/components.md` | 需要组件属性、事件、插槽、方法时 |
 | `references/constraints.md` | 写样式、布局、点击态，或排查 App 端不生效时 |
 | `references/theming.md` | 改主题色、深色模式、CSS 变量时 |
-| `references/utils.md` | 使用日期、防抖、节流、随机 ID 时 |
+| `references/utils.md` | 使用日期、防抖、节流、随机 ID 或 Pinia 持久化时 |

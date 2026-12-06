@@ -3,3 +3,4 @@ unpackage/
 .hbuilderx/
 .hbuilderv/
 node_modules/
+.workbuddy/

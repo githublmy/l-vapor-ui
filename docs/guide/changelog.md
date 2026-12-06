@@ -1,5 +1,15 @@
 # 更新日志
 
+## 1.0.7 (2026-12-06)
+
+新增 Pinia 状态持久化插件 `createPersistedState()`（`@/uni_modules/vapor-ui/utils`）：
+
+- 通过 `defineStore` 的 `persist` 选项声明持久化，支持整个 state 或 `paths` 指定字段。
+- 支持全局 / store 级 `prefix`、完整 `key` 与写入防抖 `debounce`。
+- store 首次创建时自动从 `uni.getStorageSync` 恢复，状态变化后写回 `uni.setStorageSync`。
+- 仅持久化 `ref` state，自动排除 computed 与 methods；未声明 `persist` 的 store 不受影响。
+- 文档与演示站新增「Pinia 状态持久化」示例页，修改昵称 / 计数即可观察 storage 快照与恢复效果。
+
 ## 1.0.6 (2026-12-06)
 
 新增工具方法（`@/uni_modules/vapor-ui/utils`）：

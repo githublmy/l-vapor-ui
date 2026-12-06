@@ -1,3 +1,5 @@
+## 1.0.7 (2026-12-06)
+- 新增 Pinia 状态持久化插件 `createPersistedState()`：通过 `defineStore` 的 `persist` 选项开启，支持整个 state 或 `paths` 指定字段、全局 / store 级 `prefix`、完整 `key` 与写入防抖 `debounce`；store 首次创建时自动从 `uni.getStorageSync` 恢复，状态变化后写回，仅持久化 `ref` state。
 ## 1.0.6 (2026-12-06)
 - 新增工具方法模块 `@/uni_modules/vapor-ui/utils`：链式日期 `vaporDate()`（默认当前时间，支持任意格式模板、年 / 月 / 日 / 时 / 分 / 秒边界与加减）、防抖 `debounce()`、节流 `throttle()`（均支持 `leading` / `trailing`，返回最后一次调用结果并暴露 `cancel()` / `flush()` / `pending()`）、随机 ID `createId()`（支持前缀、长度与大小写）。
 - 修复多选框组 / 单选框组的值判等：改为先比较类型再比较值，`1` 与 `'1'`、`true` 与 `1` 不再被误判为同一项，与文档「按原始值比对」的约定一致。

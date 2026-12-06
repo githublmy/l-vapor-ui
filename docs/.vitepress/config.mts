@@ -36,7 +36,8 @@ export default defineConfig({
             { text: '时间工具', link: '/tools/date' },
             { text: 'debounce 防抖', link: '/tools/debounce' },
             { text: 'throttle 节流', link: '/tools/throttle' },
-            { text: 'createId 随机 ID', link: '/tools/id' }
+            { text: 'createId 随机 ID', link: '/tools/id' },
+            { text: 'Pinia 状态持久化', link: '/tools/persist' }
           ]
         }
       ],

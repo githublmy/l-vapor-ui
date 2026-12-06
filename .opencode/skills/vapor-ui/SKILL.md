@@ -1,6 +1,6 @@
 ---
 name: vapor-ui
-description: vapor-ui uni-app x 蒸汽模式组件库速查。当用户在 uni-app x / uvue 项目中使用 vapor-* 组件（button/text/tag/card/cell/input/textarea/checkbox/radio/switch/tree/icon），编写或审查蒸汽模式页面，调整主题 CSS 变量，或使用日期 / 防抖 / 节流 / 随机 ID 工具时使用。
+description: vapor-ui uni-app x 蒸汽模式组件库速查。当用户在 uni-app x / uvue 项目中使用 vapor-* 组件（button/text/tag/card/cell/input/textarea/checkbox/radio/switch/tree/icon），编写或审查蒸汽模式页面，调整主题 CSS 变量，或使用日期 / 防抖 / 节流 / 随机 ID 工具、Pinia 状态持久化插件时使用。
 license: MIT
 ---
 
@@ -20,7 +20,7 @@ license: MIT
 1. 先读 `references/components.md` 找到目标组件的 API，不要凭印象编造属性。
 2. 涉及布局或样式时读 `references/constraints.md`，确认符合蒸汽模式限制。
 3. 需要换肤或深色模式时读 `references/theming.md`。
-4. 需要日期、防抖、节流、随机 ID 时读 `references/utils.md`。
+4. 需要日期、防抖、节流、随机 ID 或 Pinia 持久化时读 `references/utils.md`。
 5. 生成代码后自查：数值属性是否用 `:` 绑定、是否用了不存在的组件 / 属性、是否违反蒸汽模式约束。
 
 ## 硬性约定
@@ -97,4 +97,4 @@ function save() : void {}
 - `references/components.md`：组件 API 速查
 - `references/constraints.md`：蒸汽模式约束
 - `references/theming.md`：主题变量
-- `references/utils.md`：工具方法
+- `references/utils.md`：工具方法与 Pinia 持久化

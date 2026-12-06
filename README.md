@@ -21,6 +21,19 @@
 
 完整 API、主题变量与样式约定见 [`uni_modules/vapor-ui/readme.md`](uni_modules/vapor-ui/readme.md)。
 
+## 工具方法
+
+```ts
+import { vaporDate, debounce, throttle, createId, createPersistedState } from '@/uni_modules/vapor-ui/utils'
+```
+
+| 方法 | 说明 |
+| --- | --- |
+| `vaporDate()` | 链式日期：格式化、时间边界、日期加减 |
+| `debounce()` / `throttle()` | 防抖 / 节流，支持 `leading` / `trailing` 与 `cancel()` / `flush()` / `pending()` |
+| `createId()` | 随机 ID：支持前缀、长度与大小写 |
+| `createPersistedState()` | Pinia 状态持久化插件：`pinia.use(createPersistedState())` 注册，store 中通过 `persist` 选项声明 |
+
 ## 环境要求
 
 - HBuilderX 5.38+
@@ -34,6 +47,7 @@
 ├── main.ts
 ├── manifest.json            # 蒸汽模式 / 样式隔离 2.0 配置
 ├── pages.json               # 页面路由
+├── store/                   # Pinia 示例 store（持久化演示）
 ├── pages/                   # 演示页（index + 每组件一页）
 ├── docs/                    # VitePress 文档站（public/demo 为构建产物）
 ├── tools/
@@ -42,6 +56,7 @@
 │   └── contrast-check.js    # 对比度回归检查
 └── uni_modules/vapor-ui/  # 组件库本体
     ├── components/          # vapor-button / text / tag / card / cell / tree / input / icon
+    ├── utils/               # 日期 / 防抖 / 节流 / 随机 ID / Pinia 持久化
     ├── theme.scss           # 唯一色源与尺寸 token
     ├── readme.md            # 组件 API 文档
     └── changelog.md           # 当前组件清单

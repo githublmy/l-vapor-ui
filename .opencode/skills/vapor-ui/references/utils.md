@@ -3,7 +3,7 @@
 从 `@/uni_modules/vapor-ui/utils` 导入：
 
 ```ts
-import { vaporDate, debounce, throttle, createId } from '@/uni_modules/vapor-ui/utils'
+import { vaporDate, debounce, throttle, createId, createPersistedState } from '@/uni_modules/vapor-ui/utils'
 ```
 
 `@` 指向项目根目录，也可用相对路径。
@@ -96,3 +96,34 @@ createId('user-', 12, 'upper')   // user-XXXXXXXXXXXX
 ```
 
 `length` 为 1–128，不含前缀。≤4 位时退化为自增序号（4 位约 168 万次、3 位约 4.7 万次、2 位约 1296 次、1 位约 36 次后回绕）。基于 `Math.random`，非加密安全，仅适合列表 key、临时节点 id。
+
+## createPersistedState（Pinia 持久化）
+
+Pinia 插件，基于 `uni.getStorageSync` / `uni.setStorageSync` 保存 store 状态。组件库不内置 Pinia，项目需自行安装。
+
+```ts
+// main.ts
+import { createPinia } from 'pinia'
+import { createPersistedState } from '@/uni_modules/vapor-ui/utils'
+
+const pinia = createPinia()
+pinia.use(createPersistedState({ prefix: 'pinia', debounce: 0 }))
+```
+
+```ts
+// store
+defineStore('user', () => {
+	const token = ref('')
+	const temp = ref('')
+	return { token, temp }
+}, {
+	persist: {
+		paths: ['token'],   // 只持久化 token；不传则整个 state
+		prefix: 'myapp',    // key: myapp_user
+		key: 'my_user',     // 指定后忽略 prefix 与 store id
+		debounce: 200       // 写入防抖，0 为立即写入
+	}
+})
+```
+
+未声明 `persist` 的 store 不处理；只持久化 `ref` state，computed / methods 不会写入；数据走 JSON，`Date` 等值不能原样恢复。key 优先级：`persist.key` > `persist.prefix` > 全局 `prefix`，默认 `${prefix}_${store.$id}`。
