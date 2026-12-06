@@ -13,7 +13,7 @@
 	"repository": "https://github.com/githublmy/vapor-ui",
 	"engines": {
 		"HBuilderX": "^5.38",
-		"uni-app-x": "^5.31",
+		"uni-app-x": "^5.38",
 		"uni-app": ""
 	},
 	"dcloudext": {

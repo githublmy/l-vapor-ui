@@ -20,7 +20,7 @@
 	 * }
 	 */
 
-	import { FieldValue, VAPOR_CHECKBOX_GROUP_KEY, useFormGroup } from '../../utils/form-field'
+	import { FieldValue, VAPOR_CHECKBOX_GROUP_KEY, isSameFieldValue, useFormGroup } from '../../utils/form-field'
 	import { joinClasses } from '../../utils/style'
 
 	type Props = {
@@ -121,7 +121,7 @@
 		const next : FieldValue[] = []
 		let removed = false
 		for (let i = 0; i < list.length; i++) {
-			if (list[i] == value) {
+			if (isSameFieldValue(list[i], value)) {
 				removed = true
 			} else {
 				next.push(list[i])
@@ -140,7 +140,7 @@
 		const sorted : FieldValue[] = []
 		for (let i = 0; i < order.length; i++) {
 			for (let j = 0; j < values.length; j++) {
-				if (values[j] == order[i]) {
+				if (isSameFieldValue(values[j], order[i])) {
 					sorted.push(values[j])
 				}
 			}
@@ -148,7 +148,7 @@
 		for (let j = 0; j < values.length; j++) {
 			let hit = false
 			for (let i = 0; i < sorted.length; i++) {
-				if (sorted[i] == values[j]) {
+				if (isSameFieldValue(sorted[i], values[j])) {
 					hit = true
 					break
 				}

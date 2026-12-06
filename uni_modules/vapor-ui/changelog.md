@@ -4,7 +4,6 @@
 - 新增 vapor-switch 开关：`v-model` 绑定 boolean，支持轨道内文案（`onText` / `offText`）、禁用、4 档尺寸，`onColor` / `offColor` / `thumbColor` 定制轨道与滑块颜色；滑块位置不依赖绝对定位，由组件按状态输出「滑块在前 / 文案在前」两种子树顺序实现。
 - 组与单项的选中态一律由绑定值推导，组件内部不另存状态；组通过 `provide` 暴露选中判断、开关回调与单项登记，通道名用字符串而非 `Symbol`（uni_modules 插件与宿主工程是两个模块实例，`Symbol` 身份不通用）。
 - 与 uni-app x 内置 checkbox / radio 源码对齐的行为：单项点击用 `@click.stop` 不冒泡；多选组输出的值数组按模板书写顺序排列；单选点已选中的项不取消选中。
-
 ## 1.0.4 (2026-12-05)
 - 新增 vapor-textarea 文本域：多行输入，支持字数统计（`showCount`，超出 `maxlength` 上限时标红）、长度限制（`maxlength`，`-1` 不限制）、自动增高（`autoHeight` + `minHeight` / `maxHeight`）、禁用 / 只读、3 种外观（描边 / 浅灰底 / 下划线）× 4 档尺寸，以及 `focus` / `blur` / `confirm` / `linechange` / `keyboardheightchange` 等事件与 `focus()` / `blur()` 组件方法。
 ## 1.0.3 (2026-12-05)

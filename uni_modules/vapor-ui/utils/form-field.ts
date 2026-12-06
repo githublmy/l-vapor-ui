@@ -53,6 +53,23 @@ export type FormGroupContext = {
 }
 
 /**
+ * 判断两个字段值是否相同：先比类型，再比值。
+ *
+ * 不能直接用 ==：JS 平台会做隐式类型转换，1 == '1'、true == 1 都为真，
+ * 会把类型不同的值误判成同一项。也不能用 ===：UTS 里 === 是引用相等，
+ * Swift 平台还不允许比较基础类型。所以这里显式判型后再用 == 比值。
+ *
+ * @param a 字段值
+ * @param b 字段值
+ */
+export function isSameFieldValue(a : FieldValue, b : FieldValue) : boolean {
+	if (typeof a != typeof b) {
+		return false
+	}
+	return a == b
+}
+
+/**
  * 判断某个值是否命中已选集合。
  * 按原始值比对（string / number / boolean 各按类型相等），不做字符串化，
  * 与 vapor-tree 对外输出节点原始 key 类型的约定一致。
@@ -61,7 +78,7 @@ export type FormGroupContext = {
  * @param target   待判断的值
  */
 export function hasFieldValue(selected : FieldValue[] | FieldValue | null, target : FieldValue) : boolean {
-	if (target == null) {
+	if (target == null || selected == null) {
 		return false
 	}
 	const list : FieldValue[] = []
@@ -73,7 +90,7 @@ export function hasFieldValue(selected : FieldValue[] | FieldValue | null, targe
 		list.push(selected)
 	}
 	for (let i = 0; i < list.length; i++) {
-		if (list[i] == target) {
+		if (isSameFieldValue(list[i], target)) {
 			return true
 		}
 	}
@@ -91,7 +108,8 @@ export function hasFieldValue(selected : FieldValue[] | FieldValue | null, targe
  */
 export function useFormGroup(key: string, selected: () => FieldValue[] | FieldValue | null, onToggle: (value: FieldValue) => void, isDisabled: () => boolean, groupType: () => string) : { context: FormGroupContext, orderedValues: () => FieldValue[] } {
 	/**
-	 * 单项登记顺序：值保留原始类型，判等用 ==，与 hasFieldValue 同一套规则。
+	 * 单项登记顺序：值保留原始类型，判等用 isSameFieldValue（类型 + 值），
+	 * 与 hasFieldValue 同一套规则。
 	 * 组组件在 setup 阶段 provide，早于任一子组件 setup，
 	 * 因此这里的登记顺序就是模板书写顺序。
 	 */
@@ -127,7 +145,7 @@ export function useFormGroup(key: string, selected: () => FieldValue[] | FieldVa
 			let hit = false
 			let index = -1
 			for (let i = 0; i < orderValues.length; i++) {
-				if (orderValues[i] == value) {
+				if (isSameFieldValue(orderValues[i], value)) {
 					hit = true
 					index = i
 					break

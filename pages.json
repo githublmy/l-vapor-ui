@@ -7,6 +7,36 @@
 			}
 		},
 		{
+			"path": "pages/tool/index",
+			"style": {
+				"navigationBarTitleText": "工具方法"
+			}
+		},
+		{
+			"path": "pages/tool/date",
+			"style": {
+				"navigationBarTitleText": "时间工具"
+			}
+		},
+		{
+			"path": "pages/tool/debounce",
+			"style": {
+				"navigationBarTitleText": "debounce"
+			}
+		},
+		{
+			"path": "pages/tool/throttle",
+			"style": {
+				"navigationBarTitleText": "throttle"
+			}
+		},
+		{
+			"path": "pages/tool/id",
+			"style": {
+				"navigationBarTitleText": "createId"
+			}
+		},
+		{
 			"path": "pages/component/button/button",
 			"style": {
 				"navigationBarTitleText": "vapor-button"
@@ -84,6 +114,26 @@
 		"navigationBarTitleText": "vapor-ui",
 		"navigationBarBackgroundColor": "#F8F8F8",
 		"backgroundColor": "#F5F6F8"
+	},
+	"tabBar": {
+		"color": "#909399",
+		"selectedColor": "#2563eb",
+		"backgroundColor": "#ffffff",
+		"borderStyle": "black",
+		"list": [
+			{
+				"pagePath": "pages/index/index",
+				"iconPath": "static/tabbar/component.png",
+				"selectedIconPath": "static/tabbar/component-active.png",
+				"text": "组件"
+			},
+			{
+				"pagePath": "pages/tool/index",
+				"iconPath": "static/tabbar/utils.png",
+				"selectedIconPath": "static/tabbar/utils-active.png",
+				"text": "工具"
+			}
+		]
 	},
 	"uniIdRouter": {}
 }

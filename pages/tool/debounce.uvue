@@ -1,0 +1,97 @@
+<template>
+	<view class="tool-page">
+		<view class="tool-hero">
+			<view class="tool-hero-row">
+				<view class="tool-hero-logo">
+					<vapor-icon name="search" :size="22" type="primary"></vapor-icon>
+				</view>
+				<view class="tool-hero-main">
+					<text class="tool-hero-title">debounce</text>
+					<text class="tool-hero-sub">防抖 · 停止输入后执行</text>
+				</view>
+			</view>
+			<view class="tool-code-block">
+				<text class="tool-code-line">import { debounce } from '@/uni_modules/vapor-ui/utils'</text>
+			</view>
+		</view>
+
+		<view class="tool-card">
+			<view class="tool-head">
+				<text class="tool-name">搜索示例</text>
+				<text class="tool-desc">停止输入 600ms 后执行</text>
+			</view>
+
+			<vapor-input v-model="searchKeyword" placeholder="输入关键词，停止 600ms 后搜索" clearable
+				@change="onSearchChange"></vapor-input>
+
+			<view class="tool-status">
+				<text class="tool-status-label">输入内容</text>
+				<text class="tool-status-value">{{ searchKeyword == '' ? '（空）' : searchKeyword }}</text>
+			</view>
+			<view class="tool-status">
+				<text class="tool-status-label">执行结果</text>
+				<text class="tool-status-value">{{ searchResult }}</text>
+			</view>
+			<view class="tool-status">
+				<text class="tool-status-label">实际执行</text>
+				<text class="tool-status-value">{{ searchCount }} 次</text>
+			</view>
+
+			<view class="tool-actions">
+				<view class="tool-action">
+					<vapor-button size="small" variant="plain" @click="flushSearch">立即执行 flush()</vapor-button>
+				</view>
+				<view class="tool-action">
+					<vapor-button size="small" type="danger" variant="plain" @click="cancelSearch">取消 cancel()</vapor-button>
+				</view>
+			</view>
+
+			<text class="tool-note">连续输入时只保留最后一次调用；flush() 可立即执行等待中的那次，cancel() 会丢弃它。</text>
+
+			<view class="tool-code-block tool-code-block--light">
+				<text class="tool-code-line tool-code-line--light" v-for="line in debounceCode" :key="line">{{ line }}</text>
+			</view>
+		</view>
+	</view>
+</template>
+
+<script setup lang="ts">
+	import { debounce } from '@/uni_modules/vapor-ui/utils'
+
+	const searchKeyword = ref<string>('')
+	const searchResult = ref<string>('等待输入…')
+	const searchCount = ref<number>(0)
+
+	const runSearch = (value : string) => {
+		searchCount.value += 1
+		searchResult.value = value.trim() == '' ? '等待输入…' : `已搜索「${value}」，第 ${searchCount.value} 次执行`
+	}
+	const debouncedSearch = debounce(runSearch, 600)
+
+	function onSearchChange(value : string) {
+		searchResult.value = value.trim() == '' ? '等待输入…' : '等待停止输入 600ms…'
+		debouncedSearch(value)
+	}
+
+	function flushSearch() {
+		debouncedSearch.flush()
+	}
+
+	function cancelSearch() {
+		const hadPending = debouncedSearch.pending()
+		debouncedSearch.cancel()
+		searchResult.value = hadPending ? '已取消本次搜索' : '当前没有等待中的搜索'
+	}
+
+	const debounceCode = [
+		'const search = debounce((value: string) => {',
+		'  // 请求接口',
+		'}, 600)',
+		'search.flush()  // 立即执行',
+		'search.cancel() // 取消等待中的调用'
+	]
+</script>
+
+<style lang="scss">
+	@import './tool-common.scss';
+</style>

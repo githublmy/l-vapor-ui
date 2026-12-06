@@ -1,0 +1,81 @@
+<template>
+	<view class="tool-page">
+		<!-- 品牌头部 -->
+		<view class="tool-hero">
+			<view class="tool-hero-row">
+				<view class="tool-hero-logo">
+					<vapor-icon name="setting" :size="22" type="primary"></vapor-icon>
+				</view>
+				<view class="tool-hero-main">
+					<text class="tool-hero-title">工具方法</text>
+					<text class="tool-hero-sub">4 个纯函数工具，点击查看独立示例</text>
+				</view>
+			</view>
+			<view class="tool-code-block">
+				<text class="tool-code-line">import { vaporDate, debounce, throttle, createId }</text>
+				<text class="tool-code-line">  from '@/uni_modules/vapor-ui/utils'</text>
+			</view>
+		</view>
+
+		<!-- 工具入口 -->
+		<view class="tool-entry" hover-class="tool-entry--hover" :hover-stay-time="100" v-for="item in tools"
+			:key="item.url" @click="goPage(item.url)">
+			<view class="tool-entry-icon">
+				<vapor-icon :name="item.icon" :size="20" type="primary"></vapor-icon>
+			</view>
+			<view class="tool-entry-main">
+				<text class="tool-entry-title">{{ item.name }}</text>
+				<text class="tool-entry-desc">{{ item.desc }}</text>
+			</view>
+			<view class="tool-entry-arrow">
+				<vapor-icon name="right" :size="16" type="info"></vapor-icon>
+			</view>
+		</view>
+	</view>
+</template>
+
+<script setup lang="ts">
+	type ToolItem = {
+		name : string
+		desc : string
+		icon : string
+		url : string
+	}
+
+	const tools : ToolItem[] = [
+		{
+			name: '时间工具',
+			desc: '链式调用，格式化、任意分隔符、当月/当年首尾时间与日期计算',
+			icon: 'calendar',
+			url: '/pages/tool/date'
+		},
+		{
+			name: 'debounce 防抖',
+			desc: '停止输入后执行，支持 flush / cancel',
+			icon: 'search',
+			url: '/pages/tool/debounce'
+		},
+		{
+			name: 'throttle 节流',
+			desc: '固定时间内最多执行一次，支持 flush / cancel',
+			icon: 'thunderbolt',
+			url: '/pages/tool/throttle'
+		},
+		{
+			name: 'createId 随机 ID',
+			desc: '可控位数与大小写，默认位数下同一毫秒不重复',
+			icon: 'key',
+			url: '/pages/tool/id'
+		}
+	]
+
+	function goPage(url : string) {
+		uni.navigateTo({
+			url: url
+		})
+	}
+</script>
+
+<style lang="scss">
+	@import './tool-common.scss';
+</style>

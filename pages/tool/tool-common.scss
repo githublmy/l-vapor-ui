@@ -1,0 +1,402 @@
+/* 工具示例页共用样式：品牌蓝 #2563eb、浅蓝底 #ecf5ff、描边 #e4e7ed */
+
+.tool-page {
+	flex-direction: column;
+	background-color: #f5f6f8;
+	padding: 16px;
+	padding-bottom: 32px;
+}
+
+/* ============ 品牌头部 ============ */
+.tool-hero {
+	flex-direction: column;
+	border-radius: 18px;
+	padding: 20px;
+	background-image: linear-gradient(to right, #2563eb 0%, #1d4ed8 100%);
+}
+
+.tool-hero-row {
+	flex-direction: row;
+	align-items: center;
+}
+
+.tool-hero-logo {
+	flex-direction: row;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	border-radius: 11px;
+	background-color: #ffffff;
+}
+
+.tool-hero-main {
+	flex: 1;
+	flex-direction: column;
+	margin-left: 12px;
+}
+
+.tool-hero-title {
+	font-size: 22px;
+	line-height: 30px;
+	font-weight: 700;
+	color: #ffffff;
+}
+
+.tool-hero-sub {
+	margin-top: 2px;
+	font-size: 12px;
+	line-height: 18px;
+	color: #dbe7ff;
+}
+
+/* ============ 卡片 ============ */
+.tool-card {
+	flex-direction: column;
+	margin-top: 12px;
+	border-radius: 14px;
+	border-width: 1px;
+	border-style: solid;
+	border-color: #e4e7ed;
+	background-color: #ffffff;
+	padding: 16px;
+}
+
+.tool-head {
+	flex-direction: row;
+	align-items: center;
+	margin-bottom: 12px;
+}
+
+.tool-name {
+	font-size: 15px;
+	line-height: 22px;
+	font-weight: 600;
+	color: #303133;
+}
+
+.tool-desc {
+	margin-left: 8px;
+	font-size: 12px;
+	line-height: 18px;
+	color: #6d7077;
+}
+
+/* ============ 工具入口列表 ============ */
+.tool-entry {
+	flex-direction: row;
+	align-items: center;
+	margin-top: 12px;
+	border-radius: 14px;
+	border-width: 1px;
+	border-style: solid;
+	border-color: #e4e7ed;
+	background-color: #ffffff;
+	padding: 14px 16px;
+}
+
+.tool-entry--hover {
+	background-color: #ecf5ff;
+}
+
+.tool-entry-icon {
+	flex-direction: row;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	border-radius: 11px;
+	background-color: #ecf5ff;
+}
+
+.tool-entry-main {
+	flex: 1;
+	flex-direction: column;
+	margin-left: 12px;
+}
+
+.tool-entry-title {
+	font-size: 14px;
+	line-height: 20px;
+	font-weight: 600;
+	color: #303133;
+}
+
+.tool-entry-desc {
+	margin-top: 2px;
+	font-size: 12px;
+	line-height: 18px;
+	color: #6d7077;
+}
+
+.tool-entry-arrow {
+	flex-direction: row;
+	align-items: center;
+	margin-left: 8px;
+}
+
+/* ============ 时间格式化 ============ */
+.tool-clock {
+	flex-direction: column;
+	border-radius: 10px;
+	background-color: #f2f8ff;
+	padding: 12px;
+}
+
+.tool-clock-value {
+	font-size: 20px;
+	line-height: 28px;
+	font-weight: 600;
+	color: #2563eb;
+}
+
+.tool-clock-hint {
+	margin-top: 2px;
+	font-size: 11px;
+	line-height: 17px;
+	color: #6d7077;
+}
+
+.tool-label {
+	margin-top: 14px;
+	margin-bottom: 8px;
+	font-size: 12px;
+	line-height: 18px;
+	color: #6d7077;
+}
+
+.tool-chip-row {
+	flex-direction: row;
+	flex-wrap: wrap;
+}
+
+.tool-chip {
+	flex-direction: row;
+	align-items: center;
+	margin-right: 8px;
+	margin-bottom: 8px;
+	border-radius: 999px;
+	border-width: 1px;
+	border-style: solid;
+	border-color: #e4e7ed;
+	background-color: #ffffff;
+	padding: 5px 10px;
+}
+
+.tool-chip--active {
+	border-color: #2563eb;
+	background-color: #2563eb;
+}
+
+.tool-chip-text {
+	font-size: 12px;
+	line-height: 18px;
+	color: #606266;
+}
+
+.tool-chip-text--active {
+	color: #ffffff;
+}
+
+.tool-actions {
+	flex-direction: row;
+	flex-wrap: wrap;
+	align-items: center;
+	margin-top: 12px;
+}
+
+.tool-action {
+	margin-right: 8px;
+	margin-bottom: 8px;
+}
+
+.tool-result {
+	margin-top: 10px;
+	font-size: 12px;
+	line-height: 18px;
+	color: #303133;
+}
+
+/* ============ 示例列表 ============ */
+.tool-example {
+	flex-direction: column;
+	margin-top: 8px;
+	border-radius: 8px;
+	background-color: #f7f8fa;
+	padding: 8px 10px;
+}
+
+.tool-example-label {
+	font-size: 11px;
+	line-height: 17px;
+	color: #909399;
+}
+
+.tool-example-input {
+	margin-top: 2px;
+	font-size: 12px;
+	line-height: 18px;
+	color: #303133;
+}
+
+.tool-example-output {
+	margin-top: 2px;
+	font-size: 12px;
+	line-height: 18px;
+	color: #2563eb;
+}
+
+/* ============ 状态行 ============ */
+.tool-status {
+	flex-direction: row;
+	align-items: flex-start;
+	margin-top: 8px;
+}
+
+.tool-status-label {
+	width: 84px;
+	font-size: 12px;
+	line-height: 18px;
+	color: #909399;
+}
+
+.tool-status-value {
+	flex: 1;
+	font-size: 12px;
+	line-height: 18px;
+	color: #303133;
+}
+
+.tool-note {
+	margin-top: 10px;
+	font-size: 11px;
+	line-height: 17px;
+	color: #909399;
+}
+
+/* ============ 代码块 ============ */
+.tool-code-block {
+	flex-direction: column;
+	margin-top: 14px;
+	border-radius: 9px;
+	background-color: #1e3a8a;
+	padding: 10px;
+}
+
+.tool-code-block--light {
+	margin-top: 12px;
+	background-color: #f7f8fa;
+}
+
+.tool-code-line {
+	font-size: 11px;
+	line-height: 17px;
+	color: #dbe7ff;
+}
+
+.tool-code-line--light {
+	color: #475569;
+}
+
+/* ============ ID 列表 ============ */
+.tool-id-list {
+	flex-direction: column;
+	margin-top: 8px;
+}
+
+.tool-id-item {
+	flex-direction: row;
+	align-items: center;
+	margin-top: 6px;
+	border-radius: 8px;
+	background-color: #f7f8fa;
+	padding: 8px 10px;
+}
+
+.tool-id-text {
+	font-size: 12px;
+	line-height: 18px;
+	color: #303133;
+}
+
+/* ============ 深色模式 ============ */
+@media (prefers-color-scheme: dark) {
+	.tool-page {
+		background-color: #0f1216;
+	}
+
+	.tool-card,
+	.tool-entry {
+		border-color: #2a2f36;
+		background-color: #1a1e24;
+	}
+
+	.tool-entry--hover {
+		background-color: #1c2a44;
+	}
+
+	.tool-entry-icon {
+		background-color: #1c2a44;
+	}
+
+	.tool-name,
+	.tool-entry-title {
+		color: #f1f5f9;
+	}
+
+	.tool-desc,
+	.tool-entry-desc,
+	.tool-label,
+	.tool-status-label,
+	.tool-note,
+	.tool-clock-hint {
+		color: #94a3b8;
+	}
+
+	.tool-clock {
+		background-color: #1c2a44;
+	}
+
+	.tool-clock-value {
+		color: #60a5fa;
+	}
+
+	.tool-chip {
+		border-color: #2a2f36;
+		background-color: #1a1e24;
+	}
+
+	.tool-chip-text {
+		color: #cbd5e1;
+	}
+
+	.tool-chip--active {
+		border-color: #2563eb;
+		background-color: #2563eb;
+	}
+
+	.tool-chip-text--active {
+		color: #ffffff;
+	}
+
+	.tool-result,
+	.tool-status-value,
+	.tool-example-input,
+	.tool-id-text {
+		color: #f1f5f9;
+	}
+
+	.tool-example,
+	.tool-code-block--light,
+	.tool-id-item {
+		background-color: #151a20;
+	}
+
+	.tool-example-output {
+		color: #60a5fa;
+	}
+
+	.tool-code-line--light {
+		color: #cbd5e1;
+	}
+}

@@ -21,6 +21,7 @@ export default defineConfig({
           items: [
             { text: '快速开始', link: '/guide/getting-started' },
             { text: '属性传值约定', link: '/guide/props-convention' },
+            { text: '工具方法', link: '/guide/utils' },
             { text: '主题定制', link: '/guide/theming' },
             { text: '更新日志', link: '/guide/changelog' }
           ]
