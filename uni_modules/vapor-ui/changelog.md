@@ -1,5 +1,5 @@
 ## 1.0.12 (2026-12-06)
-- 修复 form：`vapor-form-item` 必填星号（`*`）颜色由亮红 `#fa3534` 调整为更深的错误文案色 `#d0271f`，使其在浅色页面底色上的对比度由 3.52:1 提升到 4.95:1，达到 WCAG AA 正文对比度（4.5:1）；显式设置的 `--vapor-form-item-required-color` 不受影响。
+- 修复 form：`vapor-form-item` 必填星号（`*`）颜色由亮红 `#fa3534` 调整为更深的错误文案色 `#d0271f`
 ## 1.0.11 (2026-12-06)
 - 修复 form：`deleteFormPath()` 与 `formPathKey()` / `getFormPath()` / `setFormPath()` / `updateFormPath()` 一致，删除前拒绝 `__proto__` / `prototype` / `constructor` 等可能污染原型的路径段，避免删除操作穿透原型链。
 ## 1.0.10 (2026-12-06)
