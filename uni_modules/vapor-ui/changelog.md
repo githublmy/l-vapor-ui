@@ -1,4 +1,4 @@
-## 1.0.13 (2026-12-06)
+## 1.0.13 (2026-12-07)
 - 新增 axios 风格网络请求模块 `utils/request/`：多实例、请求与响应拦截器、`baseURL` / `params` / `transform*` / `validateStatus`，Promise 化 `uni.request`，支持 `abort()` 与 `createAbortSource()` 令牌中断，失败统一为 `VaporRequestError`（默认仅 2xx 成功）。
 - 调用形态：`http.get('/user', { params })`、`http({ method, url, data })` 均可；请求头统一用 `headers`，官方字段名 `header` 作为别名兼容。
 ## 1.0.12 (2026-12-06)

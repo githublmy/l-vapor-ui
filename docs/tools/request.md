@@ -352,6 +352,8 @@ http.interceptors.response.use(
 
 :::
 
+> `isVaporRequestError(error)` 在这里只起两个作用：说明「拿到的是本库错误」，以及挡住 `error` 为 `null` 时访问 `.status` 直接抛 `TypeError`。若不关心非本库错误，可简化为 `error != null && error.status == 401`。
+
 ### 移除与清空
 
 ::: code-group
@@ -588,6 +590,7 @@ http.interceptors.response.use(
 		return response
 	},
 	(error : any) => {
+		// 若不关心非本库错误，可简化为 error != null && error.status == 401
 		if (isVaporRequestError(error) && error.status == 401) {
 			uni.removeStorageSync(TOKEN_KEY)
 			uni.reLaunch({ url: '/pages/login/login' })
@@ -764,6 +767,7 @@ http.interceptors.response.use(
 		return response
 	},
 	(error) => {
+		// 若不关心非本库错误，可简化为 error != null && error.status == 401
 		if (isVaporRequestError(error) && error.status == 401) {
 			uni.removeStorageSync(TOKEN_KEY)
 			uni.reLaunch({ url: '/pages/login/login' })
