@@ -294,6 +294,12 @@ export function deleteFormPath(source: any, path: VaporFormPath): void {
 	if (tokens.length == 0 || source == null) {
 		return
 	}
+	// 与 formPathKey / getFormPath / setFormPath / updateFormPath 一致，拒绝原型污染路径段
+	for (const token of tokens) {
+		if (isUnsafeToken(token)) {
+			return
+		}
+	}
 	let current: any = source
 	for (let index = 0; index < tokens.length - 1; index++) {
 		if (current == null) {
