@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+	允许 http 明文请求（Android 9+ / targetSdkVersion ≥ 28 的 release 包默认禁止）。
+	提交云端打包或自定义调试基座后生效；标准基座真机运行不读本文件。
+	正式环境建议改用 https，届时删掉 usesCleartextTraffic 即可。
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:tools="http://schemas.android.com/tools"
+	package="io.dcloud.nativeresouce">
+
+	<application android:usesCleartextTraffic="true">
+	</application>
+</manifest>

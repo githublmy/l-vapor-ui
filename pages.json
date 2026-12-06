@@ -43,6 +43,12 @@
 			}
 		},
 		{
+			"path": "pages/tool/request",
+			"style": {
+				"navigationBarTitleText": "网络请求"
+			}
+		},
+		{
 			"path": "pages/component/button/button",
 			"style": {
 				"navigationBarTitleText": "vapor-button"

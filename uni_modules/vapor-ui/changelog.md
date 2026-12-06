@@ -1,3 +1,6 @@
+## 1.0.13 (2026-12-06)
+- 新增 axios 风格网络请求模块 `utils/request/`：多实例、请求与响应拦截器、`baseURL` / `params` / `transform*` / `validateStatus`，Promise 化 `uni.request`，支持 `abort()` 与 `createAbortSource()` 令牌中断，失败统一为 `VaporRequestError`（默认仅 2xx 成功）。
+- 调用形态：`http.get('/user', { params })`、`http({ method, url, data })` 均可；请求头统一用 `headers`，官方字段名 `header` 作为别名兼容。
 ## 1.0.12 (2026-12-06)
 - 修复 form：`vapor-form-item` 必填星号（`*`）颜色由亮红 `#fa3534` 调整为更深的错误文案色 `#d0271f`
 ## 1.0.11 (2026-12-06)

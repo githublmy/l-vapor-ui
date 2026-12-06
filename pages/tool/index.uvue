@@ -8,7 +8,7 @@
 				</view>
 				<view class="tool-hero-main">
 					<text class="tool-hero-title">工具方法</text>
-					<text class="tool-hero-sub">4 个纯函数工具与 Pinia 持久化示例，点击查看独立示例</text>
+					<text class="tool-hero-sub">纯函数工具、Pinia 持久化与网络请求示例，点击查看独立示例</text>
 				</view>
 			</view>
 		</view>
@@ -68,6 +68,12 @@
 			desc: 'createPersistedState 注册、paths 字段选择与重启恢复',
 			icon: 'database',
 			url: '/pages/tool/persist'
+		},
+		{
+			name: '网络请求',
+			desc: 'axios 风格封装、全局拦截器、token 注入、abort 中断',
+			icon: 'cloud',
+			url: '/pages/tool/request'
 		}
 	]
 

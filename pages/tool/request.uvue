@@ -1,0 +1,234 @@
+<template>
+	<view class="tool-page">
+		<view class="tool-hero">
+			<view class="tool-hero-row">
+				<view class="tool-hero-logo">
+					<vapor-icon name="cloud" :size="22" type="primary"></vapor-icon>
+				</view>
+				<view class="tool-hero-main">
+					<text class="tool-hero-title">网络请求</text>
+					<text class="tool-hero-sub">axios 风格封装 · 全局拦截器 · 多实例 · abort</text>
+				</view>
+			</view>
+		</view>
+
+		<!-- 服务配置 -->
+		<view class="tool-card">
+			<view class="tool-head">
+				<text class="tool-name">服务配置</text>
+				<text class="tool-desc">先启动 node 测试接口</text>
+			</view>
+
+			<text class="tool-label">接口地址（真机改成电脑局域网 IP）</text>
+			<vapor-input v-model="baseUrlInput" placeholder="http://192.168.1.10:3000" clearable></vapor-input>
+			<view class="tool-actions">
+				<view class="tool-action">
+					<vapor-button size="small" @click="applyBaseURL">应用地址</vapor-button>
+				</view>
+				<view class="tool-action">
+					<vapor-button size="small" variant="plain" @click="checkHealth">测试连通</vapor-button>
+				</view>
+			</view>
+
+			<text class="tool-label">登录（获取 token 后全局拦截器自动携带）</text>
+			<view class="tool-row">
+				<vapor-input v-model="username" placeholder="用户名"></vapor-input>
+				<vapor-input v-model="password" placeholder="密码"></vapor-input>
+			</view>
+			<view class="tool-actions">
+				<view class="tool-action">
+					<vapor-button size="small" @click="doLogin">登录</vapor-button>
+				</view>
+				<view class="tool-action">
+					<vapor-button size="small" variant="plain" @click="doClearToken">清除 token</vapor-button>
+				</view>
+			</view>
+		</view>
+
+		<!-- 基础请求 -->
+		<view class="tool-card">
+			<view class="tool-head">
+				<text class="tool-name">基础请求</text>
+				<text class="tool-desc">GET / params / POST 对象格式</text>
+			</view>
+
+			<text class="tool-label">用户列表关键字（作为 params 发送）</text>
+			<vapor-input v-model="keyword" placeholder="例如 vapor" clearable></vapor-input>
+
+			<text class="tool-label">POST 请求体内容</text>
+			<vapor-input v-model="payload" placeholder="任意文本" clearable></vapor-input>
+
+			<view class="tool-actions">
+				<view class="tool-action">
+					<vapor-button size="small" @click="doHello">GET hello</vapor-button>
+				</view>
+				<view class="tool-action">
+					<vapor-button size="small" @click="doUsers">GET users + params</vapor-button>
+				</view>
+				<view class="tool-action">
+					<vapor-button size="small" @click="doEcho">POST echo（对象格式）</vapor-button>
+				</view>
+			</view>
+		</view>
+
+		<!-- 错误与中断 -->
+		<view class="tool-card">
+			<view class="tool-head">
+				<text class="tool-name">错误与中断</text>
+				<text class="tool-desc">非 2xx / 业务码 / abort</text>
+			</view>
+
+			<view class="tool-actions">
+				<view class="tool-action">
+					<vapor-button size="small" type="warning" variant="plain" @click="doHttpError">HTTP 404</vapor-button>
+				</view>
+				<view class="tool-action">
+					<vapor-button size="small" type="warning" variant="plain" @click="doBusinessError">业务码错误</vapor-button>
+				</view>
+			</view>
+
+			<text class="tool-label">慢请求（默认 5 秒，可中断）</text>
+			<view class="tool-actions">
+				<view class="tool-action">
+					<vapor-button size="small" type="danger" @click="doSlow">发起慢请求</vapor-button>
+				</view>
+				<view class="tool-action">
+					<vapor-button size="small" type="danger" variant="plain" @click="abortSlow">abort 中断</vapor-button>
+				</view>
+			</view>
+		</view>
+	</view>
+</template>
+
+<script setup lang="ts">
+	import {
+		getBaseURL,
+		setBaseURL,
+		getToken,
+		clearToken,
+		request,
+		requestWithAbort,
+		getHello,
+		getUsers,
+		postEcho,
+		login
+	} from '@/api'
+	import type { ApiResult, ApiPromise } from '@/api'
+
+	const baseUrlInput = ref<string>(getBaseURL())
+	const username = ref<string>('vapor')
+	const password = ref<string>('123456')
+	const keyword = ref<string>('')
+	const payload = ref<string>('hello from vapor-ui')
+
+	let slowPending : ApiPromise<any> | null = null
+
+	function applyBaseURL() {
+		setBaseURL(baseUrlInput.value)
+		console.log('[request] baseURL => ' + getBaseURL())
+	}
+
+	async function checkHealth() {
+		try {
+			const res = await getHello()
+			console.log('[hello]', res)
+			} catch (error) {
+			console.error('[hello ERROR]', error)
+			}
+	}
+
+	async function doLogin() {
+		try {
+			const res = await login(username.value, password.value)
+			console.log('[login]', res)
+			console.log('[token]', getToken())
+			} catch (error) {
+			console.error('[login ERROR]', error)
+			}
+	}
+
+	function doClearToken() {
+		clearToken()
+		console.log('[request] token cleared')
+	}
+
+	async function doHello() {
+		try {
+			const res = await getHello()
+			console.log('[hello]', res)
+			} catch (error) {
+			console.error('[hello ERROR]', error)
+			}
+	}
+
+	async function doUsers() {
+		try {
+			const res = await getUsers(keyword.value)
+			console.log('[users]', res)
+			} catch (error) {
+			console.error('[users ERROR]', error)
+			}
+	}
+
+	async function doEcho() {
+		try {
+			const res = await postEcho({ message : payload.value })
+			console.log('[echo]', res)
+			} catch (error) {
+			console.error('[echo ERROR]', error)
+			}
+	}
+
+	async function doHttpError() {
+		try {
+			const res = await request<ApiResult>({ url : '/api/error/404' })
+			console.log('[404]', res)
+			} catch (error) {
+			console.error('[404 ERROR]', error)
+			}
+	}
+
+	async function doBusinessError() {
+		try {
+			const res = await request<ApiResult>({ url : '/api/error/business' })
+			console.log('[business]', res)
+			} catch (error) {
+			console.error('[business ERROR]', error)
+			}
+	}
+
+	function doSlow() {
+		if (slowPending != null) {
+			console.log('[request] 已有进行中的慢请求')
+			return
+		}
+		console.log('[request] slow request started')
+		const pending = requestWithAbort<ApiResult>({ url : '/api/slow', params : { ms : 5000 } })
+		slowPending = pending
+		pending.then(function(res : ApiResult) {
+			slowPending = null
+			console.log('[slow]', res)
+			}).catch(function(error : any) {
+			slowPending = null
+			console.error('[slow ERROR]', error)
+			})
+	}
+
+	function abortSlow() {
+		if (slowPending == null) {
+			console.log('[request] 当前没有进行中的慢请求')
+			return
+		}
+		slowPending.abort('页面主动中断')
+		console.log('[request] abort() called')
+	}
+</script>
+
+<style lang="scss">
+	@import './tool-common.scss';
+
+	.tool-row {
+		flex-direction: row;
+		align-items: center;
+	}
+</style>

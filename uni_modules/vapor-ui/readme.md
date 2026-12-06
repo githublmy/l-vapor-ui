@@ -46,6 +46,98 @@ import { vaporDate, debounce, throttle, createId, createPersistedState } from '@
 | `debounce()` / `throttle()` | 防抖 / 节流，支持 `leading` / `trailing` 与 `cancel()` / `flush()` / `pending()` |
 | `createId()` | 随机 ID：支持前缀、长度与大小写 |
 | `createPersistedState()` | Pinia 状态持久化插件：`pinia.use(createPersistedState())` 注册，store 中通过 `persist` 选项声明 |
+| `vaporRequest` / `createVaporRequest()` | axios 风格网络请求：多实例、请求/响应拦截器、`baseURL` / `params` / `transform`、Promise 化、可中断；实现集中在 `utils/request/` |
+
+### 网络请求
+
+请求模块按职责拆分在 `utils/request/`：`types.ts` 类型、`validate.ts` 校验、`error.ts` 错误类型、`interceptors.ts` 拦截器管理器、`utils.ts` 内部工具、`request.ts` 实现、`index.ts` 统一出口。
+
+```ts
+import { vaporRequest, createVaporRequest, isVaporRequestError, createAbortSource, isAbortError } from '@/uni_modules/vapor-ui/utils'
+
+// 多实例：各实例的 defaults 与拦截器互不影响
+const http = createVaporRequest({ baseURL: 'https://api.example.com', timeout: 10000 })
+
+http.interceptors.request.use((config) => {
+  config.headers = config.headers || {}
+  config.headers['Authorization'] = 'Bearer token'
+  return config
+})
+
+// 拦截器支持异步：返回 Promise 即可
+http.interceptors.response.use(
+  (res) => res,
+  (error) => {
+    if (isVaporRequestError(error) && error.status === 401) {
+      // 统一处理登录失效
+    }
+    return Promise.reject(error)
+  }
+)
+
+// 返回的 Promise 额外带 abort() / getTask()，与 RequestTask.abort() 同名
+// 中断后以 ERR_ABORTED 拒绝，可用 isAbortError() 判断；发起前中断则不会真正发送请求
+const pending = http.get<User>('/user', { params: { id: 1 } })
+// pending.abort('用户中断')
+
+// 令牌方式：一个 token 可以交给任意请求
+const source = createAbortSource()
+const p2 = http.get('/slow', { abortToken: source.token })
+source.abort('页面卸载')
+try {
+  await p2
+} catch (error) {
+  if (isAbortError(error)) console.log(error.message)
+}
+
+const res = await http.post<LoginResult>('/login', { username: 'a', password: 'b' })
+console.log(res.data, res.status)
+
+// 对象格式：实例本身可直接调用，method 任意大小写（get / Get / GET / post ...），内部统一转大写
+await http<User>({
+  method: 'get',
+  url: '/user',
+  params: { id: 1 }
+})
+
+// 快捷方法也接受对象格式
+await http.post<LoginResult>({
+  url: '/login',
+  data: { username: 'a', password: 'b' },
+  params: { source: 'app' }
+})
+
+// 对象格式 + 独立请求体：第二个参数一律是 body，配置放第三个参数（不会被当成配置）
+await http.post('/login', { username: 'a', password: 'b' }, { timeout: 5000 })
+```
+
+- 默认仅 2xx 视为成功，其余走 `reject`，错误对象为 `VaporRequestError`，包含 `code` / `status` / `response` / `config`；`response.config` 与 `error.config` 都不含内部字段，可直接 `JSON.stringify`；
+- 快捷方法对象入参时，**第二个参数永远是请求体**，配置请放第三个参数；`method` 以快捷方法为准（`http.post({ url, method: 'get' })` 仍发 POST）；
+- `abort()` 可重复调用：中断后 `getTask()` 返回 `null`，即使原生 `task.abort()` 抛异常，Promise 也一定会以 `ERR_ABORTED` 结束，不会挂住；
+- 中断时机：**在请求发出前 `abort()`，全部请求拦截器都不会执行**（链头有检查点，与 axios 的 `throwIfCancellationRequested` 等价），因此不会出现 `loading++` 或刷新 token 之类的副作用；但中断错误仍会流过响应拦截器的 `rejected` 分支，需要在里面收尾的写法（如 `if (isAbortError(e)) loading--`）照旧有效；
+- 请求头统一用 `headers`（复数），值会被转成字符串（App 端只接受字符串），`null` 值直接丢弃；官方 `uni.request` 的字段名是 `header`（单数），照官方示例粘贴过来也能用，首次使用会提示一次改用 `headers`，两者同时存在时以 `headers` 为准；请求体为普通对象时默认转 JSON，即使关了 `transformRequest` 也会兜底转一次；`response.config.headers` / `error.config.headers` 反映的是真正发出去的请求头（含 transform 补的 `Content-Type`）；
+- 流式响应：`enableChunked: true` + `responseType: 'arraybuffer'` + `onChunkReceived: (res) => {...}`，内部注册到 `RequestTask.onChunkReceived`，`res.data` 是 `ArrayBuffer`；`onHeadersReceived` 可读响应头 / 重定向状态码；
+- 响应对象不再包含 `request`（原生 Task 完成后已销毁），需要中断请用 Promise 上的 `abort()`；
+- 请求拦截器「后加先执行」、响应拦截器「先加先执行」，与 axios 一致；
+- 配置里的自定义字段（如 `loading` / `retry` / `meta`）会原样合并进 `config`，拦截器可直接读取，不会被丢弃；
+- `validateStatus: null` 表示不校验状态码（全部 resolve），`transformRequest: null` / `transformResponse: null` 表示关闭该转换；不传（`undefined`）才回退默认值。同属「值语义」的 `data` / `params` / `paramsSerializer` / `abortToken` 也是这个规则 —— `params: null` 会真正清掉实例 defaults 里继承来的查询参数；而 `timeout` / `dataType` 这类描述性字段仍是 `null` 视同没传，避免被一次 `{ timeout: null }` 抹掉默认值；
+- `transformResponse` 在状态码校验**之前**执行（与 axios 一致），因此非 2xx 的 `error.response.data` 也已是转换后的结构；
+- uni-app x 的 `RequestOptions` 没有平台透传键（`enableHttp2` / `enableHttpDNS` / `redirect` 等只在微信基础库或 App-vue 存在），因此不再提供 `native`；需要新字段时在 `types.ts` 与 `request.ts` 各补一行，并对照官方 `utssdk/interface.uts`；
+- 请求体转换：普通对象默认转 JSON 并补 `Content-Type: application/json`；显式设置 `Content-Type: application/x-www-form-urlencoded` 时自动转成 `k=v&k=v`（key / value 都做 `encodeURIComponent`，数组按重复 key 展开），不用再手写 `transformRequest`；
+- GET 请求请用 `params`：`data` 在 App 端由官方拼到 query，数组会被编码成 JSON 文本，格式与 `params` 的 `key[]=a` 不一致；`GET` / `HEAD` 带了 `data` 时会在控制台提示（只告警，不阻断）；
+- 流式响应记得配 `responseType: 'arraybuffer'`：chunk 回调恒为 `ArrayBuffer`，未设置时最终响应体仍按 `dataType` 解析，SSE 那段文本会被当成 JSON 而以 `100001` 失败；`enableChunked` 缺 `responseType` 或缺 `onChunkReceived` 时都会在控制台提示；
+- 空响应体接口（`DELETE` / 204）建议显式设 `dataType: 'text'`，默认 `json` 在 App 端解析空串会以 `100001` 失败；
+- 失败文案优先取官方错误码的中文映射（`getRequestErrorText()`），未收录的错误码才回退到原始 `errMsg`（官方是英文）；
+
+### 业务层示例
+
+项目根目录提供了可直接参考的完整示例：
+
+- `utils/request.ts`：单文件封装请求实例与全局拦截器（注入 `X-Request-Id` / `X-Token` / `Authorization`，业务码非 0 转 `VaporRequestError`，日志就地打印），默认导出 `request(config)`，另给 `requestWithAbort(config)`；
+- `api/http.ts`：只写接口函数，`import request from '@/utils/request'`，形如 `export function getHello() { return request({ url: '/api/hello', method: 'get' }) }`；
+- `pages/tool/request.uvue`：示例页，覆盖 GET/POST、对象格式调用、params、登录 token 注入、非 2xx、业务码错误、`abort()` 中断；页面只放操作控件，各请求处与拦截器内直接就地 `console.log` / `console.error` 打印原始对象；
+- `scripts/mock-api.js`：零依赖 Node 测试接口，运行 `node scripts/mock-api.js` 后监听 `0.0.0.0:3000` 并打印电脑可用的局域网地址（示例默认 `http://192.168.1.10:3000`），手机与电脑同一 Wi-Fi 即可真机联调；
+- `tools/verify-request.mjs`：请求模块回归测试，`node tools/verify-request.mjs` 直接跑（借 `docs/node_modules` 的 esbuild 把 TS 打成 CJS，不需要 typescript / HBuilderX），覆盖 URL 与 params、默认 transform、状态码表、配置合并空值语义、完整请求链路、错误模型、拦截器顺序、`abort()` 与令牌解绑；
 
 ## 属性传值约定
 

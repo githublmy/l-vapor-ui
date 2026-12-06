@@ -1,6 +1,6 @@
 ---
 name: vapor-ui
-description: vapor-ui uni-app x 蒸汽模式组件库速查。当用户在 uni-app x / uvue 项目中使用 vapor-* 组件（button/text/tag/card/cell/form/form-item/input/textarea/checkbox/radio/switch/tree/icon），编写或审查蒸汽模式页面，调整主题 CSS 变量，或使用日期 / 防抖 / 节流 / 随机 ID 工具、Pinia 状态持久化插件时使用。
+description: vapor-ui uni-app x 蒸汽模式组件库速查。当用户在 uni-app x / uvue 项目中使用 vapor-* 组件（button/text/tag/card/cell/form/form-item/input/textarea/checkbox/radio/switch/tree/icon），编写或审查蒸汽模式页面，调整主题 CSS 变量，使用日期 / 防抖 / 节流 / 随机 ID 工具、Pinia 状态持久化插件，或用 vaporRequest 发请求、写拦截器、中断请求、封装 request 时使用。
 license: MIT
 ---
 
@@ -15,6 +15,7 @@ license: MIT
 - 需要确认某个组件的属性、事件、插槽或组件方法。
 - 需要排查蒸汽模式样式问题（后代选择器、`gap`、`:active`、样式不继承）。
 - 需要覆盖主题 CSS 变量，或使用日期 / 防抖 / 节流 / 随机 ID 工具。
+- 需要发 HTTP 请求、注入 token、统一处理业务码与 401、中断请求，或封装 `request`。
 
 ## 工作流
 
@@ -22,7 +23,8 @@ license: MIT
 2. 涉及布局或样式时读 `references/constraints.md`，确认符合蒸汽模式限制。
 3. 需要换肤或深色模式时读 `references/theming.md`。
 4. 需要日期、防抖、节流、随机 ID 或 Pinia 持久化时读 `references/utils.md`。
-5. 生成代码后自查：数值属性是否用 `:` 绑定、布尔属性是否用简写、是否显式传了默认值、是否用了不存在的组件 / 属性、是否违反蒸汽模式约束。
+5. 需要发请求、写拦截器、中断或封装 request 时读 `references/request.md`。
+6. 生成代码后自查：数值属性是否用 `:` 绑定、布尔属性是否用简写、是否显式传了默认值、是否用了不存在的组件 / 属性、是否违反蒸汽模式约束。
 
 ## 硬性约定
 
@@ -103,3 +105,4 @@ function save() : void {}
 - `references/constraints.md`：蒸汽模式约束
 - `references/theming.md`：主题变量
 - `references/utils.md`：工具方法与 Pinia 持久化
+- `references/request.md`：网络请求 vaporRequest（拦截器、中断、业务封装）
