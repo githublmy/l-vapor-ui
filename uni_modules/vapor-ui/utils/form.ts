@@ -494,13 +494,20 @@ function formRuleMessage(rule: VaporFormRule, label: string, override?: string):
 	return formatFormRuleMessage(template, rule, label)
 }
 
+/** 十进制数字字面量：可选正负号、整数/小数与科学计数法，拒绝 0x/0b/0o 等非十进制写法 */
+const DECIMAL_NUMBER_PATTERN = /^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$/
+
 /** 判断字符串是否能当数字用（兼容输入框常见的字符串值） */
 function isNumericValue(value: any): boolean {
 	if (typeof value == 'number') {
-		return !isNaN(value)
+		return isFinite(value)
 	}
 	if (typeof value == 'string' && value.trim() != '') {
-		return !isNaN(Number(value))
+		const trimmed = value.trim()
+		if (!DECIMAL_NUMBER_PATTERN.test(trimmed)) {
+			return false
+		}
+		return isFinite(Number(trimmed))
 	}
 	return false
 }
@@ -529,11 +536,9 @@ function isValidFormFormat(value: any, format: string): boolean {
 		return numberValue == Math.floor(numberValue)
 	}
 	if (format == 'float') {
-		if (!isNumericValue(value)) {
-			return false
-		}
-		const numberValue = Number(value)
-		return numberValue != Math.floor(numberValue)
+		// JS 中 1 与 1.0 是同一数值：float 接受任意有限数值（含整数），
+		// 避免「1.0 也是浮点」却被误判为校验失败
+		return isNumericValue(value)
 	}
 	if (format == 'boolean' || format == 'bool') {
 		return isBooleanValue(value)
@@ -545,7 +550,9 @@ function isValidFormFormat(value: any, format: string): boolean {
 		return typeof value == 'object' && !Array.isArray(value)
 	}
 	if (format == 'date') {
-		return value instanceof Date || (typeof value == 'string' && value != '' && !isNaN(new Date(value).getTime())) || typeof value == 'number'
+		return value instanceof Date
+			|| (typeof value == 'string' && value != '' && !isNaN(new Date(value).getTime()))
+			|| (typeof value == 'number' && isFinite(value))
 	}
 	if (format == 'timestamp') {
 		if (!isNumericValue(value)) {

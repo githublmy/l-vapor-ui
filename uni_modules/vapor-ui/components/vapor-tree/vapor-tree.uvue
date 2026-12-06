@@ -861,20 +861,20 @@
 	 *   避免 data 整体替换后内部残留失效 key（getCheckedKeys 等返回已不存在的节点）。
 	 */
 	function reconcileStateWithData(): void {
-		if (props.defaultExpandAll) {
-			innerExpandedKeys.value = computeDefaultExpandKeys(props.data, getNodeKey, getChildren, props.defaultExpandLevel)
-			return
-		}
-
 		const keys = collectAllKeys(treeItems.value)
 
-		if (props.expandedKeys.length > 0) {
+		if (props.defaultExpandAll) {
+			// 默认展开：重新按 defaultExpandAll 推导展开状态
+			innerExpandedKeys.value = computeDefaultExpandKeys(props.data, getNodeKey, getChildren, props.defaultExpandLevel)
+		} else if (props.expandedKeys.length > 0) {
 			// 受控展开：以 props 为准，避免异步数据加载后丢失父组件预设的展开状态
 			innerExpandedKeys.value = props.expandedKeys.map((key) => String(key))
 		} else if (innerExpandedKeys.value.length > 0) {
 			innerExpandedKeys.value = innerExpandedKeys.value.filter((key) => keys.has(key))
 		}
 
+		// 选中 / 勾选 key 清理与 defaultExpandAll 无关：数据刷新后必须丢弃已不存在的节点 key，
+		// 避免旧数据里已删除的节点残留在 checkedKeys / selectedKey（getCheckedKeys 等返回失效节点）
 		if (Array.isArray(props.modelValue)) {
 			// 受控多选：以 v-model 为准
 			innerCheckedKeys.value = props.modelValue.map((key) => String(key))

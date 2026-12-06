@@ -1,3 +1,7 @@
+## 1.0.10 (2026-12-06)
+- 修复 form 校验放行非法值：`format:'date'` 不再把 `NaN` / `Infinity` 当作合法日期；`number` / `int` / `double` / `long` 拒绝 `Infinity` 与 `0x` / `0b` / `0o` 等非十进制写法；`float` 接受任意有限数值（`1` 与 `1.0` 视为浮点，不再误判失败）。
+- 修复 tree：`defaultExpandAll` 开启时，树数据异步刷新后同样丢弃已不存在的选中 / 勾选 key，避免 `getCheckedKeys()` 等返回失效节点。
+- 修复 form：`setRules()` 只清真正变化的字段的错误提示，不再误清其他字段的校验红字，与 `watch(props.rules)` 行为一致。
 ## 1.0.9 (2026-12-06)
 - 新增 `vapor-form` 表单与 `vapor-form-item` 表单项：`v-model` 绑定整份表单数据，表单项通过 `prop` 对应字段路径，支持嵌套对象与数组下标路径（如 `profile.nickname`、`users[0].name`）。
 - 校验规则支持 `required`、`format` / `arrayType`（string / number / int / float / boolean / array / object / email / url / idcard / date / timestamp 等）、`range`、`pattern`、`minimum` / `maximum`、`exclusiveMinimum` / `exclusiveMaximum`、`minLength` / `maxLength`、`validateExpression` 与 `validateFunction`，失败文案支持 `{label}` 等占位符。

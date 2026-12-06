@@ -700,13 +700,20 @@
 	 */
 	function setRules(rules : VaporFormRules | null) : void {
 		validationSequence += 1
+		const prevEffective = mergeRuleMaps(props.rules, localRules.value)
 		if (rules == null) {
 			localRules.value = null
 		} else {
 			localRules.value = mergeRuleMaps(localRules.value, rules)
 		}
+		const nextEffective = mergeRuleMaps(props.rules, localRules.value)
+		// 只清真正变化的字段，避免更新单个字段规则时误清其他字段的校验红字（与 watch(props.rules) 行为一致）
 		for (const field of fields.value) {
-			field.clearValidate()
+			const prevGroup = lookupRuleGroupFrom(prevEffective, field.prop)
+			const nextGroup = lookupRuleGroupFrom(nextEffective, field.prop)
+			if (!ruleGroupEqual(prevGroup, nextGroup)) {
+				field.clearValidate()
+			}
 		}
 	}
 
