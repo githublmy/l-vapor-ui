@@ -12,6 +12,7 @@ export default defineConfig({
       { text: '指南', link: '/guide/getting-started', activeMatch: '/guide/' },
       { text: '组件', link: '/components/button', activeMatch: '/components/' },
       { text: '工具', link: '/tools/date', activeMatch: '/tools/' },
+      { text: 'AI Skill', link: '/guide/skill', activeMatch: '/guide/skill' },
       { text: '主题定制', link: '/guide/theming' },
       { text: '更新日志', link: '/guide/changelog' }
     ],
@@ -22,6 +23,7 @@ export default defineConfig({
           items: [
             { text: '快速开始', link: '/guide/getting-started' },
             { text: '属性传值约定', link: '/guide/props-convention' },
+            { text: 'AI Skill 速查', link: '/guide/skill' },
             { text: '主题定制', link: '/guide/theming' },
             { text: '更新日志', link: '/guide/changelog' }
           ]
@@ -65,6 +67,10 @@ export default defineConfig({
             { text: 'Radio 单选框', link: '/components/radio' },
             { text: 'Switch 开关', link: '/components/switch' }
           ]
+        },
+        {
+          text: 'AI 辅助',
+          items: [{ text: 'AI Skill 速查', link: '/guide/skill' }]
         }
       ]
     },

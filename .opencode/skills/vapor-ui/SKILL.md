@@ -1,0 +1,100 @@
+---
+name: vapor-ui
+description: vapor-ui uni-app x 蒸汽模式组件库速查。当用户在 uni-app x / uvue 项目中使用 vapor-* 组件（button/text/tag/card/cell/input/textarea/checkbox/radio/switch/tree/icon），编写或审查蒸汽模式页面，调整主题 CSS 变量，或使用日期 / 防抖 / 节流 / 随机 ID 工具时使用。
+license: MIT
+---
+
+# vapor-ui
+
+面向 uni-app x **蒸汽（Vapor）模式**的组件库。组件通过 easycom 自动注册，模板里直接写 `<vapor-*>`，不需要 import 与注册。
+
+## 何时使用
+
+- 在 uni-app x / uvue 项目里写页面或组件，需要选择、组合 `vapor-*` 组件。
+- 需要确认某个组件的属性、事件、插槽或组件方法。
+- 需要排查蒸汽模式样式问题（后代选择器、`gap`、`:active`、样式不继承）。
+- 需要覆盖主题 CSS 变量，或使用日期 / 防抖 / 节流 / 随机 ID 工具。
+
+## 工作流
+
+1. 先读 `references/components.md` 找到目标组件的 API，不要凭印象编造属性。
+2. 涉及布局或样式时读 `references/constraints.md`，确认符合蒸汽模式限制。
+3. 需要换肤或深色模式时读 `references/theming.md`。
+4. 需要日期、防抖、节流、随机 ID 时读 `references/utils.md`。
+5. 生成代码后自查：数值属性是否用 `:` 绑定、是否用了不存在的组件 / 属性、是否违反蒸汽模式约束。
+
+## 硬性约定
+
+- 组件名统一 `vapor-*`，easycom 自动注册，不要手写 import。
+- 数值型属性用 `:` 绑定：`:maxlength="20"`，不要写 `maxlength="20"`。
+- 尺寸属性支持数字（按 px）或带单位字符串（`24px` / `300rpx` / `30%`）。
+- 蒸汽模式只支持 class 选择器；不要写后代 / 子代选择器。
+- 样式不继承，文字样式必须落在 `<text>` 自身。
+- 不支持 `gap`，间距用 `margin`。
+- App 端不支持 `:active` 伪类，点击态用 `hover-class`。
+- 组件根节点定制用 `custom-class` 或组件提供的 `customXxxClass`，也可以直接写内联 `style`。
+- 图标统一用 `vapor-icon`，不要混用其他图标库。
+- `vapor-tree` 目前仅在 App-Android 实测通过；输入类组件在 App 端依赖 `uni-form` 模块。
+
+## 组件速查
+
+| 组件 | 用途 |
+| --- | --- |
+| `vapor-button` | 按钮：5 类型 × 5 变体 × 4 尺寸，图标、加载、禁用 |
+| `vapor-icon` | 图标：599 个内置字形，6 档配色 |
+| `vapor-text` | 文本：5 类型 × 4 字号，省略、前后缀 |
+| `vapor-tag` | 标签：朴素 / 实心，胶囊圆角 |
+| `vapor-card` | 卡片：标题 / 副标题 / 页头 / 页尾 |
+| `vapor-cell` | 单元格：标题 / 内容值 / 说明 / 箭头 |
+| `vapor-input` | 单行输入：标签、前后缀、密码、清除 |
+| `vapor-textarea` | 多行输入：字数统计、自动增高 |
+| `vapor-checkbox` / `vapor-checkbox-group` | 多选：数组值、按模板顺序输出 |
+| `vapor-radio` / `vapor-radio-group` | 单选：单值、按钮形态 |
+| `vapor-switch` | 开关：boolean、轨道文案 |
+| `vapor-tree` | 树形：展开 / 单选 / 多选半选 / 搜索 / 虚拟列表 |
+
+完整属性见 `references/components.md`。
+
+## 典型写法
+
+```html
+<template>
+	<view class="page">
+		<vapor-card title="账号设置" :shadow="true">
+			<vapor-cell title="昵称" :value="nickname" :is-link="true" hover @click="editNickname" />
+			<vapor-input v-model="nickname" label="昵称" :maxlength="20" clearable />
+			<vapor-switch v-model="notify" on-text="开" off-text="关" />
+		</vapor-card>
+		<vapor-button type="primary" block @click="save">保存</vapor-button>
+	</view>
+</template>
+```
+
+```ts
+import { ref } from 'vue'
+
+const nickname = ref('')
+const notify = ref(true)
+
+function editNickname() : void {}
+function save() : void {}
+```
+
+## 常见错误
+
+| 错误 | 正确做法 |
+| --- | --- |
+| `maxlength="20"` | `:maxlength="20"` |
+| `.parent .child {}` | 用独立 class 或 `custom-class` |
+| 在容器上写 `gap: 12px` | 给子项写 `margin` |
+| 给 `view` 写文字颜色，期望子 `text` 继承 | 把样式写到 `text` 自身 |
+| 用 `:active` 做点击态 | 用 `hover-class` |
+| 手写 `import VaporButton from ...` | 直接用 `<vapor-button>` |
+| 自造 `vapor-list` 等不存在的组件 | 先查上面的组件清单 |
+
+## 参考文件
+
+- `references/components.md`：组件 API 速查
+- `references/constraints.md`：蒸汽模式约束
+- `references/theming.md`：主题变量
+- `references/utils.md`：工具方法

@@ -1,0 +1,278 @@
+# 组件 API 速查
+
+所有组件通过 easycom 自动注册，模板中直接写 `<vapor-*>`，不要手写 import。数值型属性用 `:` 绑定。
+
+## vapor-button
+
+按钮：5 类型 × 5 变体 × 4 尺寸。
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `text` | string | `''` | 文字；默认插槽优先 |
+| `type` | `primary \| success \| info \| warning \| danger` | `primary` | 配色 |
+| `variant` | `solid \| plain \| dashed \| soft \| text` | `solid` | 变体 |
+| `size` | `mini \| small \| medium \| large` | `medium` | 尺寸 |
+| `round` | boolean | `false` | 胶囊圆角 |
+| `block` | boolean | `false` | 宽度撑满 |
+| `disabled` | boolean | `false` | 禁用，不派发 click |
+| `loading` | boolean | `false` | 加载态，不派发 click |
+| `icon` | string | `''` | 图标名，取 vapor-icon 名称 |
+| `iconSize` | number \| string | `''` | 图标尺寸，留空跟随字号档 |
+| `hover` | boolean | `true` | 按压态 |
+| `hoverStayTime` | number | `60` | 按压态保留毫秒 |
+| `customClass` | string | `''` | 根节点样式类 |
+
+事件：`click(UniPointerEvent)`。插槽：`default`，作用域 `text/type/variant/size/disabled/loading`。
+
+## vapor-icon
+
+图标：599 个内置字形，6 档配色。
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `name` | string | `''` | 图标名；不存在时不渲染 |
+| `size` | number \| string | `16` | 数字按 px，带单位原样透传 |
+| `type` | `default \| primary \| success \| warning \| danger \| info` | `default` | 配色 |
+| `color` | string | `''` | 自定义颜色，优先级高于 type |
+| `onBg` | boolean | `false` | 压在品牌色块上的前景色 |
+| `customClass` | string | `''` | 根节点样式类 |
+
+事件：`click(UniPointerEvent)`。
+
+## vapor-text
+
+文本：5 类型 × 4 字号。
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `text` | string | `''` | 内容；默认插槽优先 |
+| `type` | `default \| primary \| success \| warning \| error` | `default` | 配色 |
+| `size` | `mini \| small \| medium \| large` | `medium` | 字号 |
+| `bold` | boolean | `false` | 加粗 |
+| `decoration` | `none \| underline \| line-through` | `none` | 装饰线 |
+| `color` | string | `''` | 自定义颜色，优先级高于 type |
+| `lines` | number | `-1` | 最大行数，超出省略 |
+| `userSelect` | boolean | `false` | 可选中 |
+| `prefix` / `suffix` | string | `''` | 前后缀文本 |
+| `customClass` | string | `''` | 根节点样式类 |
+
+插槽：`default`，作用域 `text/type/size`。
+
+## vapor-tag
+
+标签：朴素 / 实心，胶囊圆角，4 档尺寸。
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `text` | string | `''` | 文字；默认插槽优先 |
+| `type` | `primary \| success \| warning \| danger \| info` | `primary` | 配色 |
+| `plain` | boolean | `true` | true 浅底彩字，false 实心 |
+| `round` | boolean | `false` | 胶囊圆角 |
+| `size` | `mini \| small \| medium \| large` | `medium` | 尺寸 |
+| `customClass` | string | `''` | 根节点样式类 |
+
+插槽：`default`，作用域 `text/type/plain/round/size`。
+
+## vapor-card
+
+卡片：标题 / 副标题 / 边框 / 阴影 / 点击态。
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `title` | string | `''` | 标题 |
+| `subtitle` | string | `''` | 副标题 |
+| `border` | boolean | `true` | 边框 |
+| `shadow` | boolean | `false` | 阴影 |
+| `hover` | boolean | `false` | 可点击，派发 click |
+| `hoverStayTime` | number | `100` | 点击态保留毫秒 |
+| `customClass` | string | `''` | 根节点样式类 |
+| `customTitleClass` / `customSubtitleClass` / `customBodyClass` | string | `''` | 局部样式类 |
+
+事件：`click(UniPointerEvent)`，仅 `hover` 为 true 时派发。
+插槽：`default`（作用域 `title/subtitle`）、`header`（`title/subtitle`）、`footer`（`title`）。
+
+## vapor-cell
+
+单元格：标题 / 内容值 / 说明 / 箭头 / 点击态。
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `title` | string | `''` | 左侧标题 |
+| `value` | string | `''` | 右侧内容值 |
+| `label` | string | `''` | 标题下方说明 |
+| `isLink` | boolean | `false` | 右侧箭头 |
+| `hover` | boolean | `false` | 可点击，派发 click |
+| `hoverStayTime` | number | `100` | 点击态保留毫秒 |
+| `customClass` | string | `''` | 根节点样式类 |
+| `customLeftClass` / `customRightClass` / `customTitleClass` / `customValueClass` / `customLabelClass` | string | `''` | 局部样式类 |
+
+事件：`click(UniPointerEvent)`，仅 `hover` 为 true 时派发。
+插槽：`title`、`label`、`value`（各自带同名作用域 prop）。
+
+## vapor-input
+
+单行输入框：标签、前后缀、密码、清除、三种外观、四档尺寸。
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `modelValue` | string | `''` | 绑定值，配合 `v-model` |
+| `type` | `text \| number \| digit \| idcard \| tel \| email \| url \| search \| nickname` | `text` | 输入类型 |
+| `password` | boolean | `false` | 密码掩码 |
+| `passwordToggle` | boolean | `true` | 明文 / 密文切换 |
+| `placeholder` | string | `''` | 占位文案 |
+| `disabled` | boolean | `false` | 禁用 |
+| `readonly` | boolean | `false` | 只读，外观不置灰 |
+| `clearable` | boolean | `false` | 清除按钮 |
+| `maxlength` | number | `-1` | 最大长度，-1 不限 |
+| `focus` | boolean | `false` | 自动聚焦 |
+| `confirmType` | string | `done` | 键盘确认文案 |
+| `adjustPosition` | boolean | `true` | 键盘弹出上推页面 |
+| `cursorColor` | string | `''` | 光标颜色 |
+| `size` | `mini \| small \| medium \| large` | `medium` | 尺寸 |
+| `variant` | `outlined \| filled \| underline` | `outlined` | 外观 |
+| `label` | string | `''` | 左侧标签 |
+| `labelWidth` | number \| string | `0` | 标签宽度，0 自适应 |
+| `prefix` / `suffix` | string | `''` | 前后缀文本 |
+| `prefixIcon` / `suffixIcon` | string | `''` | 前后缀图标名 |
+| `themeColor` | string | `''` | 常态边框色，聚焦不换色 |
+| `customClass` | string | `''` | 根节点样式类 |
+| `customInputClass` / `customLabelClass` / `customPrefixClass` / `customSuffixClass` / `customClearClass` | string | `''` | 局部样式类 |
+
+事件：`change(value: string)`、`input`、`focus`、`blur`、`confirm`、`clear`。
+插槽：`prefix`、`suffix`。方法：`focus()`、`blur()`、`clear()`。
+
+## vapor-textarea
+
+多行输入框：字数统计、自动增高、三种外观、四档尺寸。
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `modelValue` | string | `''` | 绑定值 |
+| `placeholder` | string | `''` | 占位文案 |
+| `maxlength` | number | `-1` | 最大长度 |
+| `showCount` | boolean | `false` | 字数统计 |
+| `disabled` | boolean | `false` | 禁用 |
+| `readonly` | boolean | `false` | 只读 |
+| `focus` | boolean | `false` | 自动聚焦 |
+| `autoHeight` | boolean | `false` | 自动增高，固定 height 失效 |
+| `height` | number \| string | `0` | 固定高度，0 按档位 |
+| `minHeight` / `maxHeight` | number \| string | `0` | 自动增高范围 |
+| `confirmType` | string | `return` | 键盘确认文案 |
+| `cursorColor` | string | `''` | 光标颜色 |
+| `cursorSpacing` | number | `0` | 光标与键盘距离 px |
+| `adjustPosition` | boolean | `true` | 键盘弹出上推页面 |
+| `size` | `mini \| small \| medium \| large` | `medium` | 尺寸 |
+| `variant` | `outlined \| filled \| underline` | `outlined` | 外观 |
+| `themeColor` | string | `''` | 常态边框色 |
+| `customClass` | string | `''` | 根节点样式类 |
+| `customInputClass` / `customCountClass` | string | `''` | 局部样式类 |
+
+事件：`change(value: string)`、`input`、`focus`、`blur`、`confirm`、`linechange`、`keyboardheightchange`。
+方法：`focus()`、`blur()`。
+
+## vapor-checkbox / vapor-checkbox-group
+
+多选：组内收集为数组，单项也可独立使用。
+
+单项属性：
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `value` | string \| number \| boolean | `''` | 组内取值标识 |
+| `modelValue` | boolean | `false` | 独立使用时选中态 |
+| `label` | string | `''` | 文案；默认插槽优先 |
+| `disabled` | boolean | `false` | 禁用 |
+| `shape` | `square \| circle` | `square` | 形状 |
+| `size` | `mini \| small \| medium \| large` | `medium` | 尺寸 |
+| `themeColor` | string | `''` | 选中填充色 |
+| `customClass` / `customBoxClass` / `customLabelClass` | string | `''` | 样式类 |
+
+单项事件：`change`、`click`。插槽：`default`。
+
+组属性：
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `modelValue` | `Array<string \| number \| boolean>` | `[]` | 已选值数组 |
+| `disabled` | boolean | `false` | 整组禁用 |
+| `direction` | `row \| column` | `column` | 排列方向 |
+| `wrap` | boolean | `true` | 横向换行 |
+| `customClass` | string | `''` | 组容器样式类 |
+
+组事件：`change(value: FieldValue[])`，按模板顺序输出。
+
+## vapor-radio / vapor-radio-group
+
+单选：组内收集为单值，单项也可独立使用。
+
+单项属性：
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `value` | string \| number \| boolean | `''` | 组内取值标识 |
+| `modelValue` | boolean | `false` | 独立使用时选中态 |
+| `label` | string | `''` | 文案；默认插槽优先 |
+| `disabled` | boolean | `false` | 禁用 |
+| `size` | `mini \| small \| medium \| large` | `medium` | 尺寸 |
+| `type` | `default \| button` | `''` | 形态；空串跟随组 |
+| `themeColor` | string | `''` | 选中颜色 |
+| `customClass` / `customBoxClass` / `customLabelClass` | string | `''` | 样式类 |
+
+单项事件：`change`、`click`。插槽：`default`。
+
+组属性：
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `modelValue` | string \| number \| boolean | `''` | 被选值 |
+| `disabled` | boolean | `false` | 整组禁用 |
+| `direction` | `row \| column` | `column` | 排列方向 |
+| `wrap` | boolean | `true` | 横向换行 |
+| `type` | `default \| button` | `''` | 组内形态 |
+| `customClass` | string | `''` | 组容器样式类 |
+
+组事件：`change(value: FieldValue)`。
+
+## vapor-switch
+
+开关：boolean 绑定，轨道文案，四档尺寸，颜色定制。
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `modelValue` | boolean | `false` | 是否开启 |
+| `disabled` | boolean | `false` | 禁用 |
+| `size` | `mini \| small \| medium \| large` | `medium` | 尺寸 |
+| `offColor` / `onColor` | string | `''` | 关闭 / 开启轨道色 |
+| `thumbColor` | string | `''` | 滑块色 |
+| `onText` / `offText` | string | `''` | 轨道内文案 |
+| `customClass` / `customTrackClass` / `customThumbClass` | string | `''` | 样式类 |
+
+事件：`change(value: boolean)`、`click(value: boolean)`。
+
+## vapor-tree
+
+树形视图：展开 / 单选 / 多选半选 / 搜索 / 虚拟列表。
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `data` | Array | `[]` | 节点默认 `{ id, label, children, disabled }` |
+| `v-model` | string \| number \| Array \| null | `null` | 单选为 key，多选为已勾选 key 数组 |
+| `treeProps` | Object | `{}` | 字段映射 `{ key, label, children, disabled }`，支持属性名或函数 |
+| `checkable` | boolean | `false` | 显示复选框（多选） |
+| `selectableType` | `all \| leaf` | `all` | 可选策略 |
+| `searchable` | boolean | `false` | 显示搜索框 |
+| `expandedKeys` | Array | `[]` | 受控展开 key 列表 |
+| `defaultExpandAll` | boolean | `false` | 默认展开全部 |
+| `defaultExpandLevel` | number | `0` | 默认展开层级，0 不限 |
+| `loading` | boolean | `false` | 加载态 |
+| `loadingText` | string | `加载中...` | 加载文案 |
+| `themeColor` | string | `''` | 主题色覆盖 |
+| `indentWidth` | number | `18` | 每级缩进 px |
+| `rowHeight` | number | `44` | 行高 px |
+| `emptyText` | string | `暂无数据` | 空态文案 |
+| `customClass` / `customNodeClass` / `customLabelClass` / `customSearchClass` | string | `''` | 样式类 |
+
+事件：`node-click`、`check`、`expand`、`change`，回调对象含 `key/label/node/level/path/pathLabels/pathKeys/parentKey/parentKeys/parentLabel/parentPath/parentNode`。
+方法：`setLoading`、`isLoading`、`expandAll`、`collapseAll`、`getCheckedKeys`、`getCheckedNodes`、`getIndeterminateKeys`、`getIndeterminateNodes`、`getSelectedKey`、`getSelectedNode`。
+
+> `vapor-tree` 仅在 App-Android 实测通过，iOS / HarmonyOS / 小程序未验证；搜索框依赖 `uni-form` 模块。

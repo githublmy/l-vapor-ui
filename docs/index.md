@@ -12,6 +12,9 @@ hero:
     - theme: alt
       text: 组件总览
       link: /components/button
+    - theme: alt
+      text: AI Skill
+      link: /guide/skill
 
 features:
   - title: 蒸汽模式原生适配

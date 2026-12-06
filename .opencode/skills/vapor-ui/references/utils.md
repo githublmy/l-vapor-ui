@@ -1,0 +1,98 @@
+# 工具方法
+
+从 `@/uni_modules/vapor-ui/utils` 导入：
+
+```ts
+import { vaporDate, debounce, throttle, createId } from '@/uni_modules/vapor-ui/utils'
+```
+
+`@` 指向项目根目录，也可用相对路径。
+
+## vaporDate
+
+链式日期工具，不传参数取当前时间。
+
+```ts
+vaporDate(input?: number | string | Date | null): VaporDate
+```
+
+入参：毫秒时间戳、10 位秒级时间戳、日期字符串（`YYYY-MM-DD` / `YYYY/MM/DD`，可带 `HH:mm[:ss[.SSS]]`，日期与时间用空格或 `T`）、`Date`。纯数字字符串少于 10 位视为非法。未传取当前时间，显式 `null` 非法。
+
+格式化：
+
+```ts
+vaporDate().format('YYYY-MM-DD HH:mm:ss')
+```
+
+| token | 含义 | 示例 |
+| --- | --- | --- |
+| `YYYY` / `YY` | 四位 / 两位年 | `2026` / `26` |
+| `MM` / `M` | 两位 / 一位月 | `01` / `1` |
+| `DD` / `D` | 两位 / 一位日 | `02` / `2` |
+| `HH` / `H` | 两位 / 一位时（24h） | `03` / `3` |
+| `mm` / `m` | 两位 / 一位分 | `04` / `4` |
+| `ss` / `s` | 两位 / 一位秒 | `05` / `5` |
+| `SSS` | 三位毫秒 | `006` |
+
+方法：
+
+| 方法 | 说明 |
+| --- | --- |
+| `startOf(unit)` / `endOf(unit)` | `day` / `month` / `year` 边界 |
+| `startOfDay()` / `endOfDay()` | 当天 `00:00:00.000` / `23:59:59.999` |
+| `startOfMonth()` / `endOfMonth()` | 当月首 / 末日 |
+| `startOfYear()` / `endOfYear()` | 当年首 / 末日 |
+| `daysInMonth()` | 当月天数 |
+| `isLeapYear()` | 是否闰年 |
+| `add(amount, unit)` / `subtract(amount, unit)` | 单位 `year/month/day/hour/minute/second`，数量可为负 |
+| `toDate()` | 新 `Date`，非法返回 `null` |
+| `valueOf()` / `timestamp()` | 毫秒时间戳，非法返回 `NaN` |
+| `isValid()` | 是否合法 |
+
+所有方法返回新实例，不修改原对象。非法时间不抛异常：`format()` 返回 `''`，`daysInMonth()` 返回 `0`，`isLeapYear()` 返回 `false`。年月加减会按目标月份天数收敛（1 月 31 日 + 1 月 = 2 月最后一天）。
+
+## debounce
+
+```ts
+debounce(fn, wait = 300, options?: { leading?: boolean; trailing?: boolean })
+```
+
+连续调用停止 `wait` 毫秒后执行一次。默认 `leading: false`、`trailing: true`。
+
+```ts
+const search = debounce((kw: string) => { /* ... */ }, 300)
+search('vapor')
+search.cancel()   // 取消等待
+search.flush()    // 立即执行等待中的调用
+search.pending()  // 是否有等待中的调用
+```
+
+## throttle
+
+```ts
+throttle(fn, wait = 300, options?: { leading?: boolean; trailing?: boolean })
+```
+
+`wait` 毫秒内最多执行一次。默认 `leading: true`、`trailing: true`。同样返回 `cancel()` / `flush()` / `pending()`。
+
+```ts
+const onScroll = throttle((e: any) => { /* ... */ }, 100)
+```
+
+两者都保留原函数 `this` 与参数，调用返回原函数最近一次执行结果。
+
+## createId
+
+```ts
+createId(prefix = '', length = 16, idCase: 'lower' | 'upper' = 'lower')
+```
+
+由「随机串 + 自增序号」组成，同一毫秒连续生成也不重复。
+
+```ts
+createId()                       // 16 位小写
+createId('user-', 12)            // user-xxxxxxxxxxxx
+createId('user-', 12, 'upper')   // user-XXXXXXXXXXXX
+```
+
+`length` 为 1–128，不含前缀。≤4 位时退化为自增序号（4 位约 168 万次、3 位约 4.7 万次、2 位约 1296 次、1 位约 36 次后回绕）。基于 `Math.random`，非加密安全，仅适合列表 key、临时节点 id。

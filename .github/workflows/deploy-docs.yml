@@ -16,6 +16,8 @@ on:
       - 'uni.scss'
       - 'tools/build-demo.mjs'
       - 'tools/demo-integrity.mjs'
+      - 'tools/pack-skill.mjs'
+      - '.opencode/skills/**'
       - '.github/workflows/deploy-docs.yml'
   workflow_dispatch:
 
@@ -117,6 +119,10 @@ jobs:
       - name: Install docs dependencies
         working-directory: docs
         run: npm ci
+
+      # 技能包源文件在 skills/vapor-ui，构建前重新打包，保证下载地址始终是最新内容。
+      - name: Pack AI skill
+        run: node tools/pack-skill.mjs
 
       # npm run build 会先执行 demo:check，校验 index.html 引用和 assets 残留。
       - name: Build docs
