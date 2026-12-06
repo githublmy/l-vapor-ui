@@ -80,6 +80,7 @@
 
 	import VaporIcon from '../vapor-icon/vapor-icon.uvue'
 	import { joinClasses, normalizeSize } from '../../utils/style'
+	import { VAPOR_FORM_FIELD_KEY, VaporFormFieldContext } from '../../utils/form'
 
 	/** 输入类型 */
 	type VaporInputType = 'text' | 'number' | 'digit' | 'idcard' | 'tel' | 'email' | 'url' | 'search' | 'nickname'
@@ -300,6 +301,12 @@
 	const inputRef = ref<UniInputElement | null>(null)
 
 	/**
+	 * 所属表单项：放在 vapor-form-item 内时自动接上失焦校验，
+	 * 不在表单里时为 null，组件行为与原来完全一致。
+	 */
+	const formField = inject<VaporFormFieldContext | null>(VAPOR_FORM_FIELD_KEY, null)
+
+	/**
 	 * 图标尺寸：跟随输入框字号档位。
 	 * 字体图标的字形只占 em 框的 0.78 左右，与文字同字号会显得偏小，
 	 * 因此前后缀图标取文字字号的 1.15 倍左右，清除叉号再略大一档。
@@ -411,6 +418,10 @@
 
 	function onBlur(event: UniInputBlurEvent) {
 		emit('blur', event)
+		// 失焦时把最新值交给表单项，按 blur 触发时机校验
+		if (formField != null) {
+			formField.onFieldBlur(event.detail.value)
+		}
 	}
 
 	function onConfirm(event: UniInputConfirmEvent) {

@@ -30,7 +30,7 @@
 
 ## 组件清单
 
-共 12 个组件：`vapor-button`、`vapor-text`、`vapor-tag`、`vapor-card`、`vapor-cell`、`vapor-tree`、`vapor-input`、`vapor-textarea`、`vapor-checkbox`、`vapor-radio`、`vapor-switch`、`vapor-icon`（另有 `vapor-checkbox-group`、`vapor-radio-group` 两个组组件，与单项配套使用）。
+共 14 个组件：`vapor-button`、`vapor-text`、`vapor-tag`、`vapor-card`、`vapor-cell`、`vapor-tree`、`vapor-input`、`vapor-textarea`、`vapor-checkbox`、`vapor-radio`、`vapor-switch`、`vapor-icon`、`vapor-form`、`vapor-form-item`（另有 `vapor-checkbox-group`、`vapor-radio-group` 两个组组件，与单项配套使用）。
 
 各组件的属性、事件、插槽与主题变量速查见在线文档。
 

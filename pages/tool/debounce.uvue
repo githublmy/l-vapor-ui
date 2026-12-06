@@ -10,9 +10,6 @@
 					<text class="tool-hero-sub">防抖 · 停止输入后执行</text>
 				</view>
 			</view>
-			<view class="tool-code-block">
-				<text class="tool-code-line">import { debounce } from '@/uni_modules/vapor-ui/utils'</text>
-			</view>
 		</view>
 
 		<view class="tool-card">

@@ -159,7 +159,7 @@
 	/* 演示块根节点：自带内边距，既可独立成页也可嵌入 playground 右侧预览区 */
 	.demo-button {
 		flex-direction: column;
-		padding: 16px;
+		padding: 0 16px 16px;
 	}
 
 	.db-btn-title {

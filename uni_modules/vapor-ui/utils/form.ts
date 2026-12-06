@@ -1,0 +1,775 @@
+/**
+ * vapor-form 表单公共逻辑
+ *
+ * 参考 uni-app x 官方 uni-forms-x 的职责划分：
+ *   - vapor-form 持有表单数据（v-model）与规则表，负责字段注册、整表校验与重置；
+ *   - vapor-form-item 负责字段路径、标签布局与错误展示，并通过 provide 暴露
+ *     字段上下文，让插槽里的输入类组件可以主动上报值变化 / 失焦。
+ *
+ * 与官方实现的差异：
+ *   - 不接入 Standard Schema（Valibot / Zod），只实现 DB Schema 风格的 rules；
+ *   - 校验规则直接在这里实现，不引入官方 validate.js 的 class 写法；
+ *   - 数值 / 布尔格式对「输入框常见的字符串值」更宽松：`18` 与 `'18'` 都可通过
+ *     number / int，避免为了校验再把 v-model 的值改类型。
+ *
+ * 关键约定：
+ *   - 表单模型、规则表都是普通对象，字段路径支持 `profile.nickname`、
+ *     `users[0].name`、`users.0.name` 与 `['users', 0, 'name']` 四种写法；
+ *   - 通道名用字符串而不是 Symbol：uni_modules 插件与宿主工程是两个模块实例，
+ *     Symbol 身份不通用；
+ *   - 字段的选中态 / 值一律以表单模型为准，表单项不另存业务状态。
+ */
+
+/** 字段路径中的一段：对象属性名或数组下标 */
+export type VaporFormPathToken = string | number
+
+/** 字段路径：点号字符串、数组下标字符串或路径数组 */
+export type VaporFormPath = string | VaporFormPathToken[]
+
+/** 校验触发时机 */
+export type VaporFormTrigger = 'bind' | 'blur' | 'submit'
+
+/** 表单模型，按字段路径读写 */
+export type VaporFormModel = any
+
+/** 表单规则表，键为字段路径 */
+export type VaporFormRules = any
+
+/** 单条校验规则（DB Schema 风格） */
+export type VaporFormRule = {
+	required?: boolean
+	range?: any[]
+	format?: string
+	arrayType?: string
+	pattern?: string | RegExp
+	minimum?: number
+	maximum?: number
+	exclusiveMinimum?: boolean
+	exclusiveMaximum?: boolean
+	minLength?: number
+	maxLength?: number
+	errorMessage?: string
+	message?: string
+	trigger?: VaporFormTrigger
+	validateTrigger?: VaporFormTrigger
+	validateExpression?: any
+	validateFunction?: any
+}
+
+/** 一个字段的规则组：规则数组 + 可选的标签与触发时机 */
+export type VaporFormRuleGroup = {
+	rules?: VaporFormRule[]
+	label?: string
+	trigger?: VaporFormTrigger
+	validateTrigger?: VaporFormTrigger
+}
+
+/** 校验失败项 */
+export type VaporFormIssue = {
+	key: string
+	path: VaporFormPathToken[]
+	errorMessage: string
+}
+
+/** 表单项向表单注册的字段上下文，同时通过 provide 提供给插槽里的控件 */
+export type VaporFormFieldContext = {
+	prop: VaporFormPath
+	key: string
+	getValue: () => any
+	setValue: (value: any) => void
+	onFieldChange: (value?: any, force?: boolean) => Promise<VaporFormIssue | null>
+	onFieldBlur: (value?: any) => Promise<VaporFormIssue | null>
+	validate: (trigger?: VaporFormTrigger, force?: boolean, notify?: boolean) => Promise<VaporFormIssue | null>
+	clearValidate: () => void
+	setError: (issue: VaporFormIssue | null) => void
+	getRules: () => VaporFormRule[] | null
+	getLabel: () => string
+	skipNextChange: () => void
+}
+
+/** 表单向下提供的上下文 */
+export type VaporFormContext = {
+	registerField: (field: VaporFormFieldContext) => void
+	unregisterField: (field: VaporFormFieldContext) => void
+	getFieldValue: (prop: VaporFormPath) => any
+	setFieldValue: (prop: VaporFormPath, value: any) => void
+	getFieldRules: (prop: VaporFormPath, itemRules?: VaporFormRule[] | null) => VaporFormRuleGroup
+	shouldValidateField: (trigger: VaporFormTrigger, prop: VaporFormPath, itemTrigger?: string, itemRules?: VaporFormRule[] | null) => boolean
+	validateFieldValue: (prop: VaporFormPath, value: any, itemRules?: VaporFormRule[] | null, itemTrigger?: string, trigger?: VaporFormTrigger) => Promise<VaporFormIssue | null>
+	notifyValidation: (issue: VaporFormIssue | null, emitEvent?: boolean) => void
+	notifyModelChange: () => void
+	getBorder: () => boolean
+	getLabelWidth: () => number | string
+	getLabelPosition: () => string
+	getLabelAlign: () => string
+	getErrorTypes: () => string[]
+	getModel: () => VaporFormModel
+}
+
+/** vapor-form 向下提供的通道名 */
+export const VAPOR_FORM_CONTEXT_KEY = 'vaporForm'
+
+/** vapor-form-item 向下提供的通道名 */
+export const VAPOR_FORM_FIELD_KEY = 'vaporFormItem'
+
+/* ------------------------------------------------------------------ */
+/* 路径工具                                                            */
+/* ------------------------------------------------------------------ */
+
+/**
+ * 判断路径段是否可能污染对象原型。
+ * @param token 路径段
+ */
+function isUnsafeToken(token: VaporFormPathToken): boolean {
+	return token == '__proto__' || token == 'prototype' || token == 'constructor'
+}
+
+/**
+ * 枚举普通对象自身的字段名。
+ * @param value 任意值，不是对象时返回空数组
+ */
+export function formObjectKeys(value: any): string[] {
+	if (value == null || typeof value != 'object') {
+		return []
+	}
+	return Object.keys(value)
+}
+
+/**
+ * 把路径归一化为路径段数组。
+ * 支持 `users[0].name`、`users.0.name`、`['users', 0, 'name']` 三种写法。
+ * @param path 字段路径
+ */
+export function normalizeFormPath(path: VaporFormPath): VaporFormPathToken[] {
+	if (Array.isArray(path)) {
+		const result: VaporFormPathToken[] = []
+		for (const item of path) {
+			if (typeof item == 'number') {
+				result.push(item)
+			} else if (typeof item == 'string') {
+				if (item == '') {
+					continue
+				}
+				result.push(/^\d+$/.test(item) ? Number(item) : item)
+			}
+		}
+		return result
+	}
+	if (path == null || path == '') {
+		return []
+	}
+	const tokens: VaporFormPathToken[] = []
+	const parts = path.replace(/\[(\d+)\]/g, '.$1').split('.')
+	for (const part of parts) {
+		if (part == '') {
+			continue
+		}
+		tokens.push(/^\d+$/.test(part) ? Number(part) : part)
+	}
+	return tokens
+}
+
+/**
+ * 把路径归一化为用于比较 / 索引的字符串键。
+ * @param path 字段路径
+ */
+export function formPathKey(path: VaporFormPath): string {
+	const tokens = normalizeFormPath(path)
+	const parts: string[] = []
+	for (const token of tokens) {
+		if (isUnsafeToken(token)) {
+			return ''
+		}
+		parts.push(token.toString())
+	}
+	return parts.join('.')
+}
+
+/**
+ * 读取路径上的值，不存在时返回 undefined。
+ * @param source 数据源
+ * @param path 字段路径
+ */
+export function getFormPath(source: any, path: VaporFormPath): any {
+	const tokens = normalizeFormPath(path)
+	for (const token of tokens) {
+		if (isUnsafeToken(token)) {
+			return undefined
+		}
+		if (source == null) {
+			return undefined
+		}
+		source = source[token]
+	}
+	return source
+}
+
+/**
+ * 原地写入路径上的值，缺失的中间对象 / 数组会自动补齐。
+ * @param source 数据源
+ * @param path 字段路径
+ * @param value 要写入的值
+ */
+export function setFormPath(source: any, path: VaporFormPath, value: any): void {
+	const tokens = normalizeFormPath(path)
+	if (tokens.length == 0 || source == null) {
+		return
+	}
+	let current: any = source
+	for (let index = 0; index < tokens.length; index++) {
+		const token = tokens[index]
+		if (isUnsafeToken(token)) {
+			return
+		}
+		if (index == tokens.length - 1) {
+			current[token] = value
+			return
+		}
+		const nextToken = tokens[index + 1]
+		if (current[token] == null || typeof current[token] != 'object') {
+			current[token] = typeof nextToken == 'number' ? [] : {}
+		}
+		current = current[token]
+	}
+}
+
+/** 复制一层容器，数组复制为数组，对象复制为普通对象 */
+function copyFormContainer(value: any, array: boolean): any {
+	if (array) {
+		return Array.isArray(value) ? value.slice() : []
+	}
+	const result: any = {}
+	if (value == null || typeof value != 'object') {
+		return result
+	}
+	for (const key of formObjectKeys(value)) {
+		if (key == '__proto__' || key == 'prototype' || key == 'constructor') {
+			continue
+		}
+		result[key] = value[key]
+	}
+	return result
+}
+
+/**
+ * 返回写入后的新对象，不修改入参。用于 v-model 需要新引用的场景。
+ * @param source 数据源
+ * @param path 字段路径
+ * @param value 要写入的值
+ */
+export function updateFormPath(source: any, path: VaporFormPath, value: any): any {
+	const tokens = normalizeFormPath(path)
+	if (tokens.length == 0 || source == null) {
+		return source
+	}
+	const result = copyFormContainer(source, Array.isArray(source))
+	let currentResult: any = result
+	let currentSource: any = source
+	for (let index = 0; index < tokens.length; index++) {
+		const token = tokens[index]
+		if (isUnsafeToken(token)) {
+			return source
+		}
+		if (index == tokens.length - 1) {
+			currentResult[token] = value
+			break
+		}
+		const nextToken = tokens[index + 1]
+		const sourceChild = currentSource != null && typeof currentSource == 'object' ? currentSource[token] : null
+		const child = copyFormContainer(sourceChild, typeof nextToken == 'number')
+		currentResult[token] = child
+		currentResult = child
+		currentSource = sourceChild
+	}
+	return result
+}
+
+/**
+ * 删除路径上的字段。
+ * @param source 数据源
+ * @param path 字段路径
+ */
+export function deleteFormPath(source: any, path: VaporFormPath): void {
+	const tokens = normalizeFormPath(path)
+	if (tokens.length == 0 || source == null) {
+		return
+	}
+	let current: any = source
+	for (let index = 0; index < tokens.length - 1; index++) {
+		if (current == null) {
+			return
+		}
+		current = current[tokens[index]]
+	}
+	if (current != null) {
+		delete current[tokens[tokens.length - 1]]
+	}
+}
+
+/**
+ * 深拷贝表单模型。Date 原样保留，避免被当成空对象。
+ * @param value 任意值
+ */
+export function cloneFormModel(value: any): any {
+	if (value == null || typeof value != 'object') {
+		return value
+	}
+	if (value instanceof Date) {
+		return new Date(value.getTime())
+	}
+	if (Array.isArray(value)) {
+		const list: any[] = []
+		for (const item of value) {
+			list.push(cloneFormModel(item))
+		}
+		return list
+	}
+	const result: any = {}
+	for (const key of formObjectKeys(value)) {
+		if (key == '__proto__' || key == 'prototype' || key == 'constructor') {
+			continue
+		}
+		result[key] = cloneFormModel(value[key])
+	}
+	return result
+}
+
+/**
+ * 判断值是否为空：null / undefined / 空字符串 / 空数组 / 空对象（format 为 object 时）。
+ * @param value 待判断的值
+ * @param format 规则里的 format
+ */
+export function isEmptyFormValue(value: any, format?: string): boolean {
+	if (value == null) {
+		return true
+	}
+	if (typeof value == 'string' && value.length == 0) {
+		return true
+	}
+	if (Array.isArray(value) && value.length == 0) {
+		return true
+	}
+	if (format == 'object' && typeof value == 'object' && formObjectKeys(value).length == 0) {
+		return true
+	}
+	return false
+}
+
+/** 判断两个字段值是否相同：先比类型再比值 */
+export function isSameFormValue(a: any, b: any): boolean {
+	if (typeof a != typeof b) {
+		return false
+	}
+	return a == b
+}
+
+/* ------------------------------------------------------------------ */
+/* 规则读取                                                            */
+/* ------------------------------------------------------------------ */
+
+/** 从规则组 / 规则数组里取出规则列表 */
+export function formGroupRules(group: VaporFormRuleGroup | VaporFormRule[] | null | undefined): VaporFormRule[] {
+	if (group == null) {
+		return []
+	}
+	if (Array.isArray(group)) {
+		return group
+	}
+	return group.rules ?? []
+}
+
+/**
+ * 表单项自己的规则会替换表单上的规则列表，但保留表单规则组里的 label。
+ * @param formGroup 表单 rules 里该字段的规则组
+ * @param itemRules 表单项自己的规则；null 表示沿用表单规则
+ */
+export function resolveFormRuleGroup(formGroup: VaporFormRuleGroup | VaporFormRule[] | null | undefined, itemRules: VaporFormRule[] | null | undefined): VaporFormRuleGroup {
+	const normalized: VaporFormRuleGroup = Array.isArray(formGroup) ? { rules: formGroup } : (formGroup ?? { rules: [] })
+	if (itemRules == null) {
+		return normalized
+	}
+	if (normalized.label != null && normalized.label != '') {
+		return { rules: itemRules, label: normalized.label }
+	}
+	return { rules: itemRules }
+}
+
+/** 按触发时机筛选规则：submit 取全部，bind / blur 取未设置或匹配的规则 */
+export function formRulesForTrigger(group: VaporFormRuleGroup | VaporFormRule[] | null | undefined, trigger: VaporFormTrigger): VaporFormRule[] {
+	const rules = formGroupRules(group)
+	if (trigger == 'submit') {
+		return rules
+	}
+	const filtered: VaporFormRule[] = []
+	for (const rule of rules) {
+		const configured = rule.validateTrigger ?? rule.trigger
+		if (configured == null || configured == trigger) {
+			filtered.push(rule)
+		}
+	}
+	return filtered
+}
+
+/** 当前字段在指定触发时机下是否有可执行的规则 */
+export function hasFormRulesForTrigger(group: VaporFormRuleGroup | VaporFormRule[] | null | undefined, trigger: VaporFormTrigger): boolean {
+	return formRulesForTrigger(group, trigger).length > 0
+}
+
+/* ------------------------------------------------------------------ */
+/* 校验实现                                                            */
+/* ------------------------------------------------------------------ */
+
+const EMAIL_PATTERN = /^\S+?@\S+?\.\S+?$/
+const IDCARD_PATTERN = /^[1-9]\d{5}(18|19|([23]\d))\d{2}((0[1-9])|(10|11|12))(([0-2][1-9])|10|20|30|31)\d{3}[0-9Xx]$/
+const URL_PATTERN = /^(?!mailto:)(?:(?:http|https|ftp):\/\/|\/\/)(?:\S+(?::\S*)?@)?(?:(?:(?:[1-9]\d?|1\d\d|2[01]\d|22[0-3])(?:\.(?:1?\d{1,2}|2[0-4]\d|25[0-5])){2}(?:\.(?:[0-9]\d?|1\d\d|2[0-4]\d|25[0-4]))|(?:(?:[a-z\u00a1-\uffff0-9]+-*)*[a-z\u00a1-\uffff0-9]+)(?:\.(?:[a-z\u00a1-\uffff0-9]+-*)*[a-z\u00a1-\uffff0-9]+)*(?:\.(?:[a-z\u00a1-\uffff]{2,})))|localhost)(?::\d{2,5})?(?:(?:\/|\?|#)[^\s]*)?$/i
+
+/**
+ * 把规则里的占位符替换成实际值。
+ * @param template 文案模板
+ * @param rule 当前规则
+ * @param label 字段标签
+ */
+function formatFormRuleMessage(template: string, rule: VaporFormRule, label: string): string {
+	let text = template
+	text = text.replace(/\{label\}/g, label)
+	if (rule.minLength != null) {
+		text = text.replace(/\{minLength\}/g, rule.minLength.toString())
+	}
+	if (rule.maxLength != null) {
+		text = text.replace(/\{maxLength\}/g, rule.maxLength.toString())
+	}
+	if (rule.minimum != null) {
+		text = text.replace(/\{minimum\}/g, rule.minimum.toString())
+	}
+	if (rule.maximum != null) {
+		text = text.replace(/\{maximum\}/g, rule.maximum.toString())
+	}
+	return text
+}
+
+/** 规则未写 errorMessage 时的兜底文案 */
+function defaultFormRuleMessage(rule: VaporFormRule, label: string): string {
+	if (rule.required == true) {
+		return label + '必填'
+	}
+	if (rule.format != null && rule.format != '') {
+		return label + '格式不正确'
+	}
+	if (rule.arrayType != null && rule.arrayType != '') {
+		return label + '元素格式不正确'
+	}
+	if (rule.range != null) {
+		return label + '超出可选范围'
+	}
+	if (rule.minimum != null || rule.maximum != null) {
+		if (rule.minimum != null && rule.maximum != null) {
+			return label + '必须介于 {minimum} 和 {maximum} 之间'
+		}
+		if (rule.minimum != null) {
+			return label + '不能小于 {minimum}'
+		}
+		return label + '不能大于 {maximum}'
+	}
+	if (rule.minLength != null || rule.maxLength != null) {
+		if (rule.minLength != null && rule.maxLength != null) {
+			return label + '长度必须在 {minLength} 到 {maxLength} 之间'
+		}
+		if (rule.minLength != null) {
+			return label + '长度不能少于 {minLength}'
+		}
+		return label + '长度不能超过 {maxLength}'
+	}
+	if (rule.pattern != null) {
+		return label + '格式不匹配'
+	}
+	return label + '校验未通过'
+}
+
+/**
+ * 取规则的失败文案：override > errorMessage > message > 兜底文案。
+ * override 用于自定义校验函数返回的文案，避免在 UTS 里做对象展开。
+ */
+function formRuleMessage(rule: VaporFormRule, label: string, override?: string): string {
+	const template = override ?? rule.errorMessage ?? rule.message ?? defaultFormRuleMessage(rule, label)
+	return formatFormRuleMessage(template, rule, label)
+}
+
+/** 判断字符串是否能当数字用（兼容输入框常见的字符串值） */
+function isNumericValue(value: any): boolean {
+	if (typeof value == 'number') {
+		return !isNaN(value)
+	}
+	if (typeof value == 'string' && value.trim() != '') {
+		return !isNaN(Number(value))
+	}
+	return false
+}
+
+/** 判断字符串是否能当布尔值用 */
+function isBooleanValue(value: any): boolean {
+	if (typeof value == 'boolean') {
+		return true
+	}
+	return value == 'true' || value == 'false' || value == 1 || value == 0 || value == '1' || value == '0'
+}
+
+/** 按 format 校验类型 / 格式 */
+function isValidFormFormat(value: any, format: string): boolean {
+	if (format == '' || format == 'string' || format == 'password') {
+		return typeof value == 'string'
+	}
+	if (format == 'number' || format == 'double' || format == 'long') {
+		return isNumericValue(value)
+	}
+	if (format == 'integer' || format == 'int') {
+		if (!isNumericValue(value)) {
+			return false
+		}
+		const numberValue = Number(value)
+		return numberValue == Math.floor(numberValue)
+	}
+	if (format == 'float') {
+		if (!isNumericValue(value)) {
+			return false
+		}
+		const numberValue = Number(value)
+		return numberValue != Math.floor(numberValue)
+	}
+	if (format == 'boolean' || format == 'bool') {
+		return isBooleanValue(value)
+	}
+	if (format == 'array') {
+		return Array.isArray(value)
+	}
+	if (format == 'object') {
+		return typeof value == 'object' && !Array.isArray(value)
+	}
+	if (format == 'date') {
+		return value instanceof Date || (typeof value == 'string' && value != '' && !isNaN(new Date(value).getTime())) || typeof value == 'number'
+	}
+	if (format == 'timestamp') {
+		if (!isNumericValue(value)) {
+			return false
+		}
+		const numberValue = Number(value)
+		if (numberValue != Math.floor(numberValue)) {
+			return false
+		}
+		return Math.abs(numberValue).toString().length <= 16
+	}
+	if (format == 'file') {
+		return value != null && typeof value == 'object' && typeof value.url == 'string'
+	}
+	if (format == 'email') {
+		return typeof value == 'string' && EMAIL_PATTERN.test(value) && value.length < 255
+	}
+	if (format == 'url') {
+		return typeof value == 'string' && URL_PATTERN.test(value)
+	}
+	if (format == 'idcard') {
+		return typeof value == 'string' && IDCARD_PATTERN.test(value)
+	}
+	if (format == 'url-https') {
+		return typeof value == 'string' && URL_PATTERN.test(value) && value.indexOf('https://') == 0
+	}
+	if (format == 'url-scheme') {
+		return typeof value == 'string' && value.indexOf('://') > 0
+	}
+	if (format == 'url-web') {
+		return typeof value == 'string' && (value.indexOf('http://') == 0 || value.indexOf('https://') == 0)
+	}
+	return true
+}
+
+/** range 规则：单个值命中即可；数组值要求每个元素都命中 */
+function isFormValueInRange(value: any, range: any[]): boolean {
+	const list: any[] = []
+	for (const item of range) {
+		if (item != null && typeof item == 'object' && item.value !== undefined) {
+			list.push(item.value)
+		} else {
+			list.push(item)
+		}
+	}
+	if (Array.isArray(value)) {
+		for (const element of value) {
+			let hit = false
+			for (const item of list) {
+				if (isSameFormValue(element, item)) {
+					hit = true
+					break
+				}
+			}
+			if (!hit) {
+				return false
+			}
+		}
+		return true
+	}
+	for (const item of list) {
+		if (isSameFormValue(value, item)) {
+			return true
+		}
+	}
+	return false
+}
+
+/** 判断一条规则是否命中，命中时返回失败文案，未命中返回空串 */
+async function checkFormRule(rule: VaporFormRule, value: any, allData: any, label: string): Promise<string> {
+	// 与官方一致：同一时刻只按一种类型校验，优先级 required > format > arrayType > range > number > length > pattern
+	if (rule.required == true && isEmptyFormValue(value, rule.format)) {
+		return formRuleMessage(rule, label)
+	}
+	if (rule.format != null && rule.format != '') {
+		if (!isValidFormFormat(value, rule.format)) {
+			return formRuleMessage(rule, label)
+		}
+	} else if (rule.arrayType != null && rule.arrayType != '') {
+		if (!Array.isArray(value)) {
+			return formRuleMessage(rule, label)
+		}
+		for (const element of value) {
+			if (!isValidFormFormat(element, rule.arrayType)) {
+				return formRuleMessage(rule, label)
+			}
+		}
+	} else if (rule.range != null) {
+		if (!isFormValueInRange(value, rule.range)) {
+			return formRuleMessage(rule, label)
+		}
+	} else if (rule.minimum != null || rule.maximum != null) {
+		if (!isNumericValue(value)) {
+			return formRuleMessage(rule, label)
+		}
+		const numberValue = Number(value)
+		if (rule.minimum != null) {
+			const tooSmall = rule.exclusiveMinimum == true ? numberValue <= rule.minimum : numberValue < rule.minimum
+			if (tooSmall) {
+				return formRuleMessage(rule, label)
+			}
+		}
+		if (rule.maximum != null) {
+			const tooLarge = rule.exclusiveMaximum == true ? numberValue >= rule.maximum : numberValue > rule.maximum
+			if (tooLarge) {
+				return formRuleMessage(rule, label)
+			}
+		}
+	} else if (rule.minLength != null || rule.maxLength != null) {
+		if (typeof value != 'string' && !Array.isArray(value)) {
+			return formRuleMessage(rule, label)
+		}
+		const length = value.length
+		if (rule.minLength != null && length < rule.minLength) {
+			return formRuleMessage(rule, label)
+		}
+		if (rule.maxLength != null && length > rule.maxLength) {
+			return formRuleMessage(rule, label)
+		}
+	} else if (rule.pattern != null) {
+		let matched = false
+		if (typeof value == 'string') {
+			try {
+				if (typeof rule.pattern == 'string') {
+					matched = new RegExp(rule.pattern).test(value)
+				} else {
+					matched = (rule.pattern as RegExp).test(value)
+				}
+			} catch (error) {
+				matched = false
+			}
+		}
+		if (!matched) {
+			return formRuleMessage(rule, label)
+		}
+	}
+
+	// 自定义表达式：返回 false 时失败，文案取 errorMessage
+	if (rule.validateExpression != null && typeof rule.validateExpression == 'function') {
+		const exprResult: any = rule.validateExpression(value, allData, Date.now())
+		if (exprResult == false) {
+			return formRuleMessage(rule, label)
+		}
+	}
+
+	// 自定义函数：返回 true / callback() 通过；返回 false / 字符串 / callback('原因') 失败
+	if (rule.validateFunction != null && typeof rule.validateFunction == 'function') {
+		let callbackMessage: string = ''
+		let callbackCalled: boolean = false
+		const callback = (message?: string): void => {
+			callbackCalled = true
+			if (message != null) {
+				callbackMessage = message
+			}
+		}
+		try {
+			const result: any = await rule.validateFunction(rule, value, allData, callback)
+			if (callbackCalled) {
+				if (callbackMessage != '') {
+					return formRuleMessage(rule, label, callbackMessage)
+				}
+			} else if (typeof result == 'string' && result != '') {
+				return formRuleMessage(rule, label, result)
+			} else if (result == false) {
+				return formRuleMessage(rule, label)
+			}
+		} catch (error) {
+			const errorValue: any = error
+			const message: string = errorValue != null && errorValue.message != null ? errorValue.message.toString() : ''
+			return formRuleMessage(rule, label, message != '' ? message : undefined)
+		}
+	}
+
+	return ''
+}
+
+/**
+ * 校验单个字段，返回第一条失败项；通过时返回 null。
+ *
+ * @param value 字段值
+ * @param group 规则组或规则数组
+ * @param trigger 触发时机
+ * @param allData 整份表单数据，供 validateFunction / validateExpression 使用
+ * @param defaultLabel 字段标签，规则组没有 label 时使用
+ * @param prop 字段路径
+ */
+export async function validateFormRules(
+	value: any,
+	group: VaporFormRuleGroup | VaporFormRule[] | null | undefined,
+	trigger: VaporFormTrigger,
+	allData: any,
+	defaultLabel: string,
+	prop: VaporFormPath
+): Promise<VaporFormIssue | null> {
+	const key = formPathKey(prop)
+	if (key == '') {
+		return null
+	}
+	const rules = formRulesForTrigger(group, trigger)
+	if (rules.length == 0) {
+		return null
+	}
+	const groupLabel = group != null && !Array.isArray(group) ? (group.label ?? '') : ''
+	const label = groupLabel != '' ? groupLabel : defaultLabel
+	let hasRequired = false
+	for (const rule of rules) {
+		if (rule.required == true) {
+			hasRequired = true
+			break
+		}
+	}
+	// 没有必填规则时，空值直接通过，不触发 format / length 等规则
+	if (!hasRequired && isEmptyFormValue(value)) {
+		return null
+	}
+	for (const rule of rules) {
+		const message = await checkFormRule(rule, value, allData, label)
+		if (message != '') {
+			return {
+				key: key,
+				path: normalizeFormPath(prop),
+				errorMessage: message
+			}
+		}
+	}
+	return null
+}

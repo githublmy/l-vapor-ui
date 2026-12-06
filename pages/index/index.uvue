@@ -3,12 +3,12 @@
 		<!-- 品牌头部 -->
 		<view class="hero">
 			<view class="hero-logo">
-				<vapor-icon name="thunderbolt" :size="24" type="primary"></vapor-icon>
+				<vapor-icon name="thunderbolt" :size="18" type="primary"></vapor-icon>
 			</view>
 			<text class="hero-title">vapor-ui</text>
 			<text class="hero-sub">uni-app x 蒸汽模式组件库</text>
 			<view class="hero-meta">
-				<text class="hero-meta-text">12 个组件</text>
+				<text class="hero-meta-text">14 个组件</text>
 				<text class="hero-meta-dot">·</text>
 				<text class="hero-meta-text">599 个图标字形</text>
 			</view>
@@ -77,8 +77,9 @@
 		},
 		{
 			title: '表单组件',
-			desc: '输入框、文本域、多选、单选与开关',
+			desc: '输入框、选择控件与表单校验',
 			items: [
+				{ name: 'vapor-form 表单', desc: '字段收集、规则校验与错误提示', icon: 'edit-square', url: '/pages/component/form/form' },
 				{ name: 'vapor-input 输入框', desc: '标签、前后缀、密码与清除', icon: 'edit', url: '/pages/component/input/input' },
 				{ name: 'vapor-textarea 文本域', desc: '多行输入、字数统计与自动增高', icon: 'file-text', url: '/pages/component/textarea/textarea' },
 				{ name: 'vapor-checkbox 多选框', desc: '多项选择、方形 / 圆形与禁用', icon: 'check-square', url: '/pages/component/checkbox/checkbox' },
@@ -117,7 +118,7 @@
 		flex-direction: column;
 		align-items: flex-start;
 		border-radius: 18px;
-		padding: 20px;
+		padding: 14px;
 		background-image: linear-gradient(to right, #2563eb 0%, #1d4ed8 100%);
 	}
 
@@ -125,22 +126,22 @@
 		flex-direction: row;
 		align-items: center;
 		justify-content: center;
-		width: 44px;
-		height: 44px;
-		border-radius: 12px;
+		width: 34px;
+		height: 34px;
+		border-radius: 9px;
 		background-color: #ffffff;
 	}
 
 	.hero-title {
-		margin-top: 14px;
-		font-size: 26px;
-		line-height: 34px;
+		margin-top: 8px;
+		font-size: 22px;
+		line-height: 28px;
 		font-weight: 700;
 		color: #ffffff;
 	}
 
 	.hero-sub {
-		margin-top: 4px;
+		margin-top: 2px;
 		font-size: 14px;
 		line-height: 22px;
 		color: #dbe7ff;
@@ -149,7 +150,7 @@
 	.hero-meta {
 		flex-direction: row;
 		align-items: center;
-		margin-top: 12px;
+		margin-top: 8px;
 	}
 
 	.hero-meta-text {

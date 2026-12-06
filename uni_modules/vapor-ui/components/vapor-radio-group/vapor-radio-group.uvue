@@ -124,7 +124,8 @@
 
 	// 组不另存状态：选中值即 modelValue，避免受控 / 非受控两套来源
 	// type 经组上下文下发：单项未自行设置 type 时跟随组
-	useFormGroup(VAPOR_RADIO_GROUP_KEY, () => props.modelValue, onToggle, () => props.disabled, () => props.type as string)
+	// direction 也下发：横向排列的单项不需要纵向行距
+	useFormGroup(VAPOR_RADIO_GROUP_KEY, () => props.modelValue, onToggle, () => props.disabled, () => props.type as string, () => props.direction as string)
 </script>
 
 <style lang="scss">

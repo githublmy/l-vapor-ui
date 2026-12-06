@@ -56,6 +56,7 @@
 	 */
 
 	import { joinClasses, normalizeSize } from '../../utils/style'
+	import { VAPOR_FORM_FIELD_KEY, VaporFormFieldContext } from '../../utils/form'
 
 	/** 键盘右下角按钮文案 */
 	type VaporTextareaConfirmType = 'return' | 'send' | 'search' | 'next' | 'go' | 'done'
@@ -222,6 +223,9 @@
 
 	const textareaRef = ref<UniTextareaElement | null>(null)
 
+	/** 所属表单项：放在 vapor-form-item 内时自动接上失焦校验 */
+	const formField = inject<VaporFormFieldContext | null>(VAPOR_FORM_FIELD_KEY, null)
+
 	/** 原生输入框是否处于不可编辑状态（内置 textarea 无 readonly 属性，用 disabled 实现） */
 	const isDisabled = computed<boolean>(() => {
 		return props.disabled || props.readonly
@@ -331,6 +335,10 @@
 
 	function onBlur(event: UniTextareaBlurEvent) {
 		emit('blur', event)
+		// 失焦时把最新值交给表单项，按 blur 触发时机校验
+		if (formField != null) {
+			formField.onFieldBlur(event.detail.value)
+		}
 	}
 
 	function onConfirm(event: UniInputConfirmEvent) {

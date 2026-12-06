@@ -276,3 +276,44 @@
 方法：`setLoading`、`isLoading`、`expandAll`、`collapseAll`、`getCheckedKeys`、`getCheckedNodes`、`getIndeterminateKeys`、`getIndeterminateNodes`、`getSelectedKey`、`getSelectedNode`。
 
 > `vapor-tree` 仅在 App-Android 实测通过，iOS / HarmonyOS / 小程序未验证；搜索框依赖 `uni-form` 模块。
+
+## vapor-form / vapor-form-item
+
+表单容器 + 表单项：`v-model` 绑定整份表单数据，表单项 `prop` 对应字段路径（支持嵌套对象与数组下标）。控件照常用 `v-model` 绑定到同一字段。
+
+### vapor-form 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `modelValue` | object | `null` | 表单数据 |
+| `rules` | object | `{}` | 规则表，键为字段路径 |
+| `errorType` | string \| string[] | `'message'` | 错误展示：`message` / `border-bottom` / `toast` / `none`；数组可同时启用 |
+| `validateTrigger` | `bind \| blur \| submit` | `submit` | 默认触发时机 |
+| `labelPosition` | `left \| top` | `left` | 标签位置 |
+| `labelWidth` | number \| string | `''` | 左布局标签宽度 |
+| `labelAlign` | `left \| center \| right` | `left` | 标签对齐 |
+| `border` | boolean | `false` | 字段分隔线 |
+| `customClass` | string | `''` | 样式类 |
+
+事件：`update:modelValue`、`validate(errors | null)`、`submit({ detail: { value, errors } })`。
+
+方法：`validate(keepItem?, callback?)`、`validateField(names?, callback?)`、`clearValidate(names?)`、`resetFields(names?)`、`reset(names?)`、`setRules(rules | null)`、`setValue(prop, value)`、`submit(keepItem?, callback?)`。
+
+### vapor-form-item 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `prop` | string | `''` | 字段路径，支持 `a.b`、`list[0].x` |
+| `rules` | array \| null | `null` | 当前字段规则，覆盖表单同名规则列表 |
+| `required` | boolean | `false` | 显示红色 `*`（必填仍由 rules 决定） |
+| `label` / `description` | string | `''` | 标签 / 说明 |
+| `showArrow` | boolean | `false` | 左布局行尾箭头 |
+| `labelWidth` / `labelAlign` / `labelPosition` / `validateTrigger` | — | `''` | 不设置时跟随表单 |
+| `errorMessage` | string \| boolean | `''` | 手动覆盖错误文案，`false` 隐藏 |
+| `customClass` / `customLabelClass` / `customDescriptionClass` / `customRequiredClass` / `customContentClass` / `customErrorMessageClass` / `customErrorClass` | string | `''` | 样式类 |
+
+插槽：`default`（控件）、`label`（自定义标签）。
+
+规则字段：`required`、`format`、`arrayType`、`range`、`pattern`、`minimum` / `maximum`、`exclusiveMinimum` / `exclusiveMaximum`、`minLength` / `maxLength`、`errorMessage` / `message`、`trigger` / `validateTrigger`、`validateExpression`、`validateFunction`。`format` 支持 `string` / `number` / `int` / `float` / `boolean` / `array` / `object` / `email` / `url` / `idcard` / `date` / `timestamp` 等。
+
+> `vapor-input` / `vapor-textarea` 在表单项内失焦会自动触发 blur 校验；其他控件由表单项监听绑定数据变化完成 bind 校验。自定义控件可 `inject(VAPOR_FORM_FIELD_KEY)` 后调用 `onFieldChange(value)` / `onFieldBlur(value)`。

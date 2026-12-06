@@ -39,6 +39,13 @@ export type FormGroupContext = {
 	 */
 	groupType() : string
 	/**
+	 * 组的排列方向。单项据此决定是否保留纵向行距：
+	 * 横向（row）排列时单项之间上下无需留白，多余的 margin-bottom
+	 * 会把单项整体顶高，导致表单里与标签不同中线。
+	 * 返回空串表示不在组内或组未设置方向。
+	 */
+	direction() : string
+	/**
 	 * 登记单项并返回它在组内的序号（登记顺序即模板书写顺序）。
 	 * 按钮形态的单选项据此判断自己是不是首段 / 末段，好把圆角补在组的外侧。
 	 */
@@ -105,8 +112,9 @@ export function hasFieldValue(selected : FieldValue[] | FieldValue | null, targe
  * @param onToggle   点击单项时回调，参数为被点击字段的值；写回绑定值与派发事件由组组件完成
  * @param isDisabled 组级禁用的 getter
  * @param groupType  组级形态的 getter（如 radio-group 的 type），空串表示未设置
+ * @param groupDirection  组排列方向的 getter（row / column）
  */
-export function useFormGroup(key: string, selected: () => FieldValue[] | FieldValue | null, onToggle: (value: FieldValue) => void, isDisabled: () => boolean, groupType: () => string) : { context: FormGroupContext, orderedValues: () => FieldValue[] } {
+export function useFormGroup(key: string, selected: () => FieldValue[] | FieldValue | null, onToggle: (value: FieldValue) => void, isDisabled: () => boolean, groupType: () => string, groupDirection: () => string) : { context: FormGroupContext, orderedValues: () => FieldValue[] } {
 	/**
 	 * 单项登记顺序：值保留原始类型，判等用 isSameFieldValue（类型 + 值），
 	 * 与 hasFieldValue 同一套规则。
@@ -140,6 +148,9 @@ export function useFormGroup(key: string, selected: () => FieldValue[] | FieldVa
 		},
 		groupType() : string {
 			return groupType()
+		},
+		direction() : string {
+			return groupDirection()
 		},
 		track(value: FieldValue) : number {
 			let hit = false

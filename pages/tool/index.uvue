@@ -11,11 +11,6 @@
 					<text class="tool-hero-sub">4 个纯函数工具与 Pinia 持久化示例，点击查看独立示例</text>
 				</view>
 			</view>
-			<view class="tool-code-block">
-				<text class="tool-code-line">import { vaporDate, debounce, throttle, createId }</text>
-				<text class="tool-code-line">  from '@/uni_modules/vapor-ui/utils'</text>
-				<text class="tool-code-line">import { createPersistedState } from '@/uni_modules/vapor-ui/utils'</text>
-			</view>
 		</view>
 
 		<!-- 工具入口 -->

@@ -109,6 +109,12 @@
 			}
 		},
 		{
+			"path": "pages/component/form/form",
+			"style": {
+				"navigationBarTitleText": "vapor-form"
+			}
+		},
+		{
 			"path": "pages/component/icon/icon",
 			"style": {
 				"navigationBarTitleText": "vapor-icon"

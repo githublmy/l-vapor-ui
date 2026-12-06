@@ -1,3 +1,8 @@
+## 1.0.9 (2026-12-06)
+- 新增 `vapor-form` 表单与 `vapor-form-item` 表单项：`v-model` 绑定整份表单数据，表单项通过 `prop` 对应字段路径，支持嵌套对象与数组下标路径（如 `profile.nickname`、`users[0].name`）。
+- 校验规则支持 `required`、`format` / `arrayType`（string / number / int / float / boolean / array / object / email / url / idcard / date / timestamp 等）、`range`、`pattern`、`minimum` / `maximum`、`exclusiveMinimum` / `exclusiveMaximum`、`minLength` / `maxLength`、`validateExpression` 与 `validateFunction`，失败文案支持 `{label}` 等占位符。
+- 支持 `label-position` / `label-width` / `label-align` / `border` / `show-arrow` 布局，`validate-trigger`（bind / blur / submit）与 `error-type`（message / border-bottom / toast / none，可传字符串或数组同时启用多种）错误提示，并提供 `validate` / `validateField` / `clearValidate` / `resetFields` / `setRules` / `setValue` / `submit` 方法。
+- `vapor-input` / `vapor-textarea` 放在表单项内时，失焦会自动通知表单项完成 blur 校验；其余控件由表单项监听绑定数据变化完成 bind 校验。
 ## 1.0.8 (2026-12-06)
 - 优化组件属性类型：`vapor-input` 的 `type` / `confirmType` / `size` / `variant`，`vapor-textarea` 的 `confirmType` / `size` / `variant`，`vapor-checkbox-group` / `vapor-radio-group` 的 `direction`、`vapor-radio-group` 的 `type`、`vapor-tree` 的 `selectableType` 改为字面量联合类型，HBuilderX 编辑模板时会提示可选值。
 ## 1.0.7 (2026-12-06)

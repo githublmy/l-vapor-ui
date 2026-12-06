@@ -182,8 +182,20 @@
 		return 13
 	})
 
+	/**
+	 * 所属组是否横向排列。横向时单项之间上下不需要留白，
+	 * 纵向行距的 margin-bottom 会把单项整体顶高，在表单里表现为与标签不同中线，
+	 * 因此横向组内由 --row 类去掉行距。
+	 */
+	const isRowGroup = computed<boolean>(() => {
+		return group != null && group.direction() == 'row'
+	})
+
 	const rootClass = computed<string>(() => {
 		const classes : string[] = ['vapor-checkbox--' + props.shape, 'vapor-checkbox--' + props.size]
+		if (isRowGroup.value) {
+			classes.push('vapor-checkbox--row')
+		}
 		if (isChecked.value) {
 			classes.push('vapor-checkbox--checked')
 		}

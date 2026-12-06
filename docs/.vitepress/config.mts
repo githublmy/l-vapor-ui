@@ -62,6 +62,7 @@ export default defineConfig({
         {
           text: '表单组件',
           items: [
+            { text: 'Form 表单', link: '/components/form' },
             { text: 'Input 输入框', link: '/components/input' },
             { text: 'Textarea 文本域', link: '/components/textarea' },
             { text: 'Checkbox 多选框', link: '/components/checkbox' },

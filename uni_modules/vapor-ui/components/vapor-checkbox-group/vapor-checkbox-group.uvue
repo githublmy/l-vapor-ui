@@ -110,7 +110,8 @@
 
 	// 组不另存状态：选中值即 modelValue，避免受控 / 非受控两套来源
 	// provide 在 setup 阶段完成，早于任一子组件 setup，单项登记顺序即模板书写顺序
-	const formGroup = useFormGroup(VAPOR_CHECKBOX_GROUP_KEY, () => selectedValues.value, onToggle, () => props.disabled, () => '')
+	// direction 下发：横向排列的单项不需要纵向行距
+	const formGroup = useFormGroup(VAPOR_CHECKBOX_GROUP_KEY, () => selectedValues.value, onToggle, () => props.disabled, () => '', () => props.direction as string)
 
 	/**
 	 * 单项点击后的取值：已选则移除，未选则追加。

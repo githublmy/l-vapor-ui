@@ -7,17 +7,23 @@
 
 📖 **在线文档**：<https://githublmy.github.io/vapor-ui/>
 
+共 14 个组件（另有 `vapor-checkbox-group`、`vapor-radio-group` 两个组组件，与单项配套使用）：
+
 | 组件 | 说明 |
 | --- | --- |
 | `vapor-button` | 按钮：`type` / `variant` / `size` / `round` / `block` / `disabled` / `loading` |
+| `vapor-icon` | 图标：内置 iconfont 字形库，`name` / `size` / `type` / `color` / `on-bg` |
 | `vapor-text` | 文本：`type` / `size` / `bold` / `decoration` / `color` / `lines` / `userSelect` |
 | `vapor-tag` | 标签：`type` / `plain` / `round` / `size` |
 | `vapor-card` | 卡片：`title` / `subtitle` / `border` / `shadow` / `hover` |
 | `vapor-cell` | 单元格：`title` / `value` / `label` / `isLink` / `hover` |
 | `vapor-tree` | 树形视图：展开收起 / 单选 / 复选多选与半选 / 搜索 / 禁用 / 加载态 |
+| `vapor-form` + `vapor-form-item` | 表单：`v-model` 绑定整份表单数据，表单项 `prop` 对应字段路径（支持嵌套对象与数组下标）；规则校验、标签布局、错误提示与 `validate` / `resetFields` 等方法 |
 | `vapor-input` | 输入框：`v-model` / `label` / `prefix` / `suffix` / `clearable` / `disabled` / `readonly` / `variant` / `size` |
 | `vapor-textarea` | 文本域：`v-model` / `maxlength` / `showCount` / `autoHeight` / `disabled` / `readonly` / `variant` / `size` |
-| `vapor-icon` | 图标：内置 iconfont 字形库，`name` / `size` / `type` / `color` / `on-bg` |
+| `vapor-checkbox` + `vapor-checkbox-group` | 多选框：单项以 `value` 标识，组 `v-model` 绑定已选项的值数组；方形 / 圆形、`direction` / `wrap` 排列、组级禁用 |
+| `vapor-radio` + `vapor-radio-group` | 单选框：组 `v-model` 绑定被选项的单值；支持 `type="button"` 连体按钮形态与组级禁用 |
+| `vapor-switch` | 开关：`v-model` 绑定 boolean；轨道内文案、4 档尺寸与轨道 / 滑块配色定制 |
 
 完整 API、主题变量与样式约定见 [`uni_modules/vapor-ui/readme.md`](uni_modules/vapor-ui/readme.md)。
 
@@ -55,7 +61,7 @@ import { vaporDate, debounce, throttle, createId, createPersistedState } from '@
 │   ├── demo-integrity.mjs   # demo 产物完整性检查
 │   └── contrast-check.js    # 对比度回归检查
 └── uni_modules/vapor-ui/  # 组件库本体
-    ├── components/          # vapor-button / text / tag / card / cell / tree / input / icon
+    ├── components/          # 14 个组件 + checkbox-group / radio-group
     ├── utils/               # 日期 / 防抖 / 节流 / 随机 ID / Pinia 持久化
     ├── theme.scss           # 唯一色源与尺寸 token
     ├── readme.md            # 组件 API 文档

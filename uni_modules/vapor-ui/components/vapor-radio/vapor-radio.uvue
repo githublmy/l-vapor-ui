@@ -214,6 +214,15 @@
 		return group != null && group.groupType() == 'button'
 	})
 
+	/**
+	 * 所属组是否横向排列。横向时单项之间上下不需要留白，
+	 * 纵向行距的 margin-bottom 会把单项整体顶高，在表单里表现为与标签不同中线，
+	 * 因此横向组内由 --row 类去掉行距。
+	 */
+	const isRowGroup = computed<boolean>(() => {
+		return group != null && group.direction() == 'row'
+	})
+
 	const boxSize = computed<number>(() => {
 		if (props.size == 'mini') {
 			return 15
@@ -242,6 +251,9 @@
 
 	const rootClass = computed<string>(() => {
 		const classes : string[] = ['vapor-radio--' + props.size]
+		if (isRowGroup.value) {
+			classes.push('vapor-radio--row')
+		}
 		if (isChecked.value) {
 			classes.push('vapor-radio--checked')
 		}
@@ -254,6 +266,9 @@
 	/** 按钮形态的根节点类：尺寸档定内边距，首末段补外侧圆角，选中填主题色，禁用整体置灰 */
 	const buttonRootClass = computed<string>(() => {
 		const classes : string[] = ['vapor-radio--button--' + props.size]
+		if (isRowGroup.value) {
+			classes.push('vapor-radio--row')
+		}
 		// 连体分段：圆角只落在组的外侧，首段左圆、末段右圆；只有一段时两侧都圆
 		if (isFirstItem.value) {
 			classes.push('vapor-radio--button--first')

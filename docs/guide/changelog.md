@@ -1,5 +1,15 @@
 # 更新日志
 
+## 1.0.9 (2026-12-06)
+
+新增 `vapor-form` 表单与 `vapor-form-item` 表单项：
+
+- `v-model` 绑定整份表单数据，表单项通过 `prop` 对应字段路径，支持嵌套对象与数组下标路径（如 `profile.nickname`、`users[0].name`）。
+- 支持 `required`、`format` / `arrayType`、`range`、`pattern`、数值范围、长度范围、自定义表达式与校验函数，失败文案支持 `{label}` 等占位符。
+- 支持左标签 / 顶部标签布局、`label-width` / `label-align` / `border` / `show-arrow`，以及 `validate-trigger`（bind / blur / submit）与 `error-type`（message / border-bottom / toast / none，支持字符串或数组）。
+- 提供 `validate` / `validateField` / `clearValidate` / `resetFields` / `setRules` / `setValue` / `submit` 方法。
+- `vapor-input` / `vapor-textarea` 在表单项内失焦会自动触发 blur 校验；其余控件由表单项监听数据变化完成 bind 校验。
+
 ## 1.0.8 (2026-12-06)
 
 优化组件属性的代码提示：
