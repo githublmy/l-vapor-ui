@@ -6,6 +6,8 @@ export default defineConfig({
   description: '面向 uni-app x 蒸汽（Vapor）模式的组件库',
   base: '/vapor-ui/',
   lang: 'zh-CN',
+  // README 是仓库维护说明，不发布到文档站
+  srcExclude: ['README.md'],
   head: [['link', { rel: 'icon', href: '/vapor-ui/favicon.svg', type: 'image/svg+xml' }]],
   themeConfig: {
     nav: [

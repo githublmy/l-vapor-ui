@@ -106,15 +106,3 @@ Claude Code 使用同一套 `SKILL.md` 目录规范：
 | `references/constraints.md` | 写样式、布局、点击态，或排查 App 端不生效时 |
 | `references/theming.md` | 改主题色、深色模式、CSS 变量时 |
 | `references/utils.md` | 使用日期、防抖、节流、随机 ID 时 |
-
-## 更新
-
-技能源文件在仓库 `.opencode/skills/vapor-ui/`。修改后重新打包：
-
-```bash
-node tools/pack-skill.mjs
-```
-
-脚本会把 `.opencode/skills/vapor-ui/` 重新压缩到 `docs/public/skills/vapor-ui.zip`，文档站的下载按钮始终指向最新包。
-
-也可以直接查看仓库源文件：[.opencode/skills/vapor-ui/SKILL.md](https://github.com/githublmy/vapor-ui/blob/main/.opencode/skills/vapor-ui/SKILL.md)。
